@@ -1420,7 +1420,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202611261215";
+const APP_VERSION="202611300615";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2507,11 +2507,13 @@ function fotoSig(tr){return tr.map(t=>t.key).sort().join("|")}
 function fotoStand(a,uId,Q){const tr=fotoTreffer(a,uId,Q);if(!tr.length)return{tr,stand:null};const s=getSub(a,uId);const fc=s.fotoCheck;
  return{tr,stand:fc&&fc.sig===fotoSig(tr)?fc.status:"offen"}}
 function fotoAuffaellig(a){if(a.abgabe==="keine")return 0;const Q=fotoQuellen();return zielgruppe(a).filter(u=>fotoStand(a,u,Q).stand==="offen").length}
-function fotoPill(a,u){const{tr,stand}=fotoStand(a,u.id);if(!stand)return"";const wer=[...new Set(tr.map(t=>t.typ==="s"?U(t.u).vn:"deinem Material"))];
+/* Nach „nicht in Ordnung“ eine neue Datei abgegeben? Dann kein Kennzeichen mehr in der Übersicht, Hinweis bleibt bei der ursprünglichen Datei */
+function fotoNeuerUpload(a,uId){const s=getSub(a,uId);const fc=s.fotoCheck;return!!(fc&&fc.status==="nicht"&&fc.zeit&&msgs(s).some(m=>m.von==="s"&&m.typ!=="zw"&&(m.files||[]).length&&m.zeit>fc.zeit))}
+function fotoPill(a,u){const{tr,stand}=fotoStand(a,u.id);if(!stand||(stand==="nicht"&&fotoNeuerUpload(a,u.id)))return"";const wer=[...new Set(tr.map(t=>t.typ==="s"?U(t.u).vn:"deinem Material"))];
  const txt=stand==="offen"?`Foto auch bei ${wer.slice(0,2).join(", ")}${wer.length>2?` +${wer.length-2}`:""}`:stand==="nicht"?"Foto: nicht in Ordnung":"Foto geprüft";
  return `<button type="button" class="fotopill ${stand}" data-act="foto-vgl" data-a="${a.id}" data-u="${u.id}" title="Foto-Check: nur du siehst diesen Hinweis">${ico("copy")}${esc(txt)}</button>`}
 function fotoHinweis(a,u){const{tr,stand}=fotoStand(a,u.id);if(!stand||stand==="ok")return"";const ident=tr.some(t=>t.art==="identisch");
- return `<div class="note warn flex" style="align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>${stand==="nicht"?"Du hast dieses Foto als <b>nicht in Ordnung</b> vermerkt.":`Dieses Foto ist ${ident?"<b>identisch</b>":"<b>sehr ähnlich</b>"} mit ${tr.length} anderen Abgabe${tr.length>1?"n":""} oder Unterlage${tr.length>1?"n":""}.`} Nur du siehst diesen Hinweis.</span><button class="btn small" data-act="foto-vgl" data-a="${a.id}" data-u="${u.id}">Vergleichen</button></div>`}
+ return `<div class="note warn flex" style="align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>${stand==="nicht"?`Du hast dieses Foto als <b>nicht in Ordnung</b> vermerkt.${fotoNeuerUpload(a,u.id)?` Inzwischen hat ${esc(u.vn)} eine neue Datei abgegeben.`:""}`:`Dieses Foto ist ${ident?"<b>identisch</b>":"<b>sehr ähnlich</b>"} mit ${tr.length} anderen Abgabe${tr.length>1?"n":""} oder Unterlage${tr.length>1?"n":""}.`} Nur du siehst diesen Hinweis.</span><button class="btn small" data-act="foto-vgl" data-a="${a.id}" data-u="${u.id}">Vergleichen</button></div>`}
 function fotoKarte(t,a0){const a=t.a;const src=a?bildVon(t.f,a):(t.f.img||null);const s=t.s;const bew=s&&s.score!==null&&s.score!==""?`${scoreText(a,s)}${a.freigegeben?" · freigegeben":" · nicht freigegeben"}`:(t.typ==="s"?"noch nicht bewertet":"");
  const wer=t.typ==="s"?`${esc(U(t.u).vn)} ${esc(U(t.u).nn)}`:"Dein Material";
  const wo=t.typ==="s"?(a===a0?(t.verb?"Verbesserung":"diese Aufgabe"):`${aTitel(a)} · ${esc(kursKurz(t.k))}`):esc(t.wo);
