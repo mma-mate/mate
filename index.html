@@ -1420,7 +1420,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202611301650";
+const APP_VERSION="202612010730";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2383,7 +2383,7 @@ if(act==="freigabe-ok"){const a=A(d.a);a.freigegeben=true;closeModal();toast("Be
   <div class="field"><span class="lbl">Empfänger·innen <span id="mfb-n" style="color:var(--muted);font-weight:400">(${z.length} von ${z.length})</span></span>
   <div class="chips"><button type="button" class="chip" data-act="mfb-sel" data-w="alle" aria-pressed="true">Alle</button><button type="button" class="chip" data-act="mfb-sel" data-w="keine" aria-pressed="false">Keine</button><button type="button" class="chip" data-act="mfb-sel" data-w="abgegeben" aria-pressed="false">Nur mit Abgabe</button><button type="button" class="chip" data-act="mfb-sel" data-w="ohne" aria-pressed="false">Nur ohne Abgabe</button>${hatVoll?`<button type="button" class="chip" data-act="mfb-sel" data-w="voll" aria-pressed="false">Volle Punkte</button>`:""}${hatTeil?`<button type="button" class="chip" data-act="mfb-sel" data-w="teil" aria-pressed="false">Nicht volle Punkte</button>`:""}${hatUb?`<button type="button" class="chip" data-act="mfb-sel" data-w="unbew" aria-pressed="false">Noch nicht bewertet</button>`:""}</div>
   ${hatBew?`<div class="mfb-sort"><span class="hint">Sortieren:</span><button type="button" class="chip" data-act="mfb-sort" data-w="name" aria-pressed="true">Name</button><button type="button" class="chip" data-act="mfb-sort" data-w="punkte" aria-pressed="false">Punkte</button></div>`:""}
-  <span id="mfb-hint" class="hint" hidden>Eigene Auswahl</span><div class="picklist" id="mfb-liste">${z.map((u,i)=>{const x=iz[i];return `<label data-n="${i}" data-p="${x.p}"><input type="checkbox" data-mfb="${u.id}" data-st="${x.st}" data-v="${x.v}" data-ub="${x.ub?1:""}" checked>${esc(u.nn)} ${esc(u.vn)} <span class="tag${x.v==="voll"?" voll":""}"${x.v==="voll"?` title="volle Punkte"`:""}>${esc(x.tag)}</span></label>`}).join("")}</div></div>
+  <span id="mfb-hint" class="hint" hidden>Eigene Auswahl</span><div class="picklist" id="mfb-liste">${z.map((u,i)=>{const x=iz[i];return `<label data-n="${i}" data-p="${x.p}"><input type="checkbox" data-mfb="${u.id}" data-st="${x.st}" data-hat="${x.hat?1:""}" data-v="${x.v}" data-ub="${x.ub?1:""}" checked>${esc(u.nn)} ${esc(u.vn)} <span class="tag${x.v==="voll"?" voll":""}"${x.v==="voll"?` title="volle Punkte"`:""}>${esc(x.tag)}</span></label>`}).join("")}</div></div>
   <div class="actions"><button class="btn primary" data-act="mfb-ok" data-a="${a.id}">Senden</button><button class="btn ghost" data-close-btn>Abbrechen</button></div>`);return}
  if(act==="mfb-sel"){const f=MFB_W[d.w];if(!f)return;mfbLetzt=d.w;document.querySelectorAll("[data-mfb]").forEach(c=>{c.checked=f(c)});mfbCount();return}
  if(act==="mfb-sort"){const L=$("#mfb-liste");if(!L)return;const p=d.w==="punkte";[...L.children].sort((x,y)=>(p?(+y.dataset.p)-(+x.dataset.p):0)||(+x.dataset.n)-(+y.dataset.n)).forEach(l=>L.appendChild(l));document.querySelectorAll('[data-act="mfb-sort"]').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.w===d.w)));return}
@@ -2453,11 +2453,12 @@ if(act==="freigabe-ok"){const a=A(d.a);a.freigegeben=true;closeModal();toast("Be
 });
 /* Feedback an mehrere (24. 11. 2026): Punkte je Kind, Filter nach Punkten, Sortierung, Textbausteine mit {Vorname} */
 const MFB_BS=[{k:"Lob",t:"Super gemacht, {Vorname}! Alles richtig – weiter so! 🎉"},{k:"Fast alles richtig",t:"Gut gemacht, {Vorname}! Schau dir meine Korrektur an, dann klappt es beim nächsten Mal ganz."},{k:"Verbesserung",t:"Hallo {Vorname}, schau dir bitte meine Korrektur an und schick mir eine Verbesserung."},{k:"Erinnerung",t:"Hallo {Vorname}, ich habe von dir noch keine Abgabe. Bitte gib die Aufgabe so bald wie möglich ab."}];
-const MFB_HAT=c=>["abgegeben","nachgereicht","verspätet","bewertet"].includes(c.dataset.st);
+/* Mit Abgabe = Dateien da, oder bewertet bei Abgabe in der Schule (nicht per „Fehlende mit 0“). Eine 0 ohne Abgabe zählt als „ohne Abgabe“. */
+const MFB_HAT=c=>c.dataset.hat==="1";
 const MFB_W={alle:()=>true,keine:()=>false,abgegeben:MFB_HAT,ohne:c=>!MFB_HAT(c),voll:c=>c.dataset.v==="voll",teil:c=>c.dataset.v==="teil",unbew:c=>c.dataset.ub==="1"};
 let mfbLetzt="alle";
 function mfbInfo(a,id){const s=getSub(a,id);const st0=status(a,id);const bew=!leer(s.score);const n=bew?scoreNorm(a,s):null;
- return{st:st0,bew,v:bew?(isMax(a,s)?"voll":"teil"):"",ub:!bew&&((s.files||[]).length>0||((a.abgabe==="keine"||a.abgabe==="schule")&&!s.abwesend)),p:n===null?-1:Math.round(n*10)/10,tag:bew?scoreText(a,s).replace(/ \/ /,"/"):st0}}
+ return{st:st0,hat:(s.files||[]).length>0||(bew&&!s.null0&&a.abgabe!=="online"),bew,v:bew?(isMax(a,s)?"voll":"teil"):"",ub:!bew&&((s.files||[]).length>0||((a.abgabe==="keine"||a.abgabe==="schule")&&!s.abwesend)),p:n===null?-1:Math.round(n*10)/10,tag:bew?scoreText(a,s).replace(/ \/ /,"/"):st0}}
 function mfbCount(){const all=[...document.querySelectorAll("[data-mfb]")],on=all.filter(c=>c.checked);const n=$("#mfb-n");if(n)n.textContent=`(${on.length} von ${all.length})`;
  const passt=k=>{const f=MFB_W[k];return !!document.querySelector(`[data-act="mfb-sel"][data-w="${k}"]`)&&(k==="alle"||k==="keine"||all.some(f))&&all.every(c=>c.checked===f(c))};
  let gewaehlt=passt(mfbLetzt)?mfbLetzt:(Object.keys(MFB_W).find(passt)||null);document.querySelectorAll('[data-act="mfb-sel"]').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.w===gewaehlt)));
