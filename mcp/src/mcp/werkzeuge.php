@@ -238,6 +238,7 @@ function w_bew_text(array $a, array $k): string
     $b = $a['bew'] ?? 'punkte';
     if ($b === 'punkte') return 'Punkte (0 bis ' . ($a['max'] ?? 10) . ')';
     if ($b === 'prozent') return 'Prozent (0 bis 100)';
+    if ($b === 'keine') return 'Ohne Bewertung (Abgaben werden nur gesammelt)';
     return 'Symbole: ' . implode(' ', w_skala($k));
 }
 
@@ -255,6 +256,7 @@ function w_zahl($v): string { $f = (float)$v; return rtrim(rtrim(number_format($
 function w_bewertung_pruefen(array $a, array $k, $wert)
 {
     $b = $a['bew'] ?? 'punkte';
+    if ($b === 'keine') mcp_fehler('Diese Aufgabe wird nicht bewertet (Abgaben werden nur gesammelt).');
     if ($b === 'symbole') {
         $s = trim((string)$wert);
         $s = str_replace(['-', '—'], '–', $s);
