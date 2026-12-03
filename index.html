@@ -1428,7 +1428,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612031745";
+const APP_VERSION="202612031815";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -1621,7 +1621,9 @@ function fbRowS(a,art){const s=getSub(a,ME_S.id);const m=[...msgs(s)].reverse().
  return `<li><button class="row click" data-open-task="${a.id}" data-from="feedback"><span class="main"><b>${aTitel(a)}</b><span class="sub tsub">${kursLabel(K(a.kurs))}<span class="tp">${art?art+": ":""}${m.von==="s"?"Du: ":""}${m.text?"„"+esc(auszug(m.text))+"“":"Korrektur"}</span>${t&&t.bild&&m===t&&t.text?"<span class=\"tp\">mit Korrektur</span>":""}${zuPill(a,ME_S.id)}</span></span>${fbPill(fbStatusS(s))}<span class="due"><b>${rel(fbZeit(s))}</b>${fmtDate(fbZeit(s))}</span></button></li>`}
 function fbOffenS(a){return ["neu","gelesen"].includes(fbStatusS(getSub(a,ME_S.id)))}
 /* Eine Sache zählt nur einmal: Ist die Aufgabe noch offen oder überfällig (auch nach Zurückweisen), zählt neues Feedback dazu nur bei „Aufgaben“ (Hinweis „neues Feedback“), nicht zusätzlich bei „Feedback“. Unter Feedback → „Offen“/„Alle“ bleibt es sichtbar. */
-function fbZaehltS(a){return fbOffenS(a)&&!["offen","überfällig"].includes(status(a,ME_S.id))}
+/* Nachfrist vorbei (allgemein oder eigene Frist; Christian, 3. 12. 2026): Feedback nicht mehr auf der Startseite, im Menü „Feedback“ weiter vollständig; die Zahl zählt es nur, solange es ungelesen ist */
+function fbZuS(a){return a.abgabe!=="keine"&&!nfMoeglich(a,ME_S.id)}
+function fbZaehltS(a){return fbOffenS(a)&&!["offen","überfällig"].includes(status(a,ME_S.id))&&(!fbZuS(a)||!!getSub(a,ME_S.id).sNeu)}
 function vFeedbackS(){const f=st.ffilter;let as=alleFbS();const kurse=[...new Set(as.map(a=>a.kurs))].map(K);const basis=f.kurs?as.filter(a=>a.kurs===f.kurs):as;const anz={offen:basis.filter(fbOffenS).length,erledigt:basis.filter(a=>fbStatusS(getSub(a,ME_S.id))==="erledigt").length,alle:basis.length};
  if(f.status==="offen")as=as.filter(fbOffenS);if(f.status==="erledigt")as=as.filter(a=>fbStatusS(getSub(a,ME_S.id))==="erledigt");if(f.kurs)as=as.filter(a=>a.kurs===f.kurs);
  return `<div class="head"><div><h1>Feedback</h1><p>Alle Rückmeldungen deiner Lehrkräfte und deine Fragen in diesem Schuljahr.</p></div></div>
@@ -1635,7 +1637,7 @@ function gruss(tag){const h=new Date().getHours();return h<11?"Guten Morgen":h<1
 /* Startseiten bleiben kurz: pro Bereich die wichtigsten Einträge, der Rest per „Alle anzeigen“ */
 function kap(a,n,key){return st.mehr&&st.mehr[key]?a:a.slice(0,n)}
 function mehr(a,n,key){if(a.length<=n)return"";const auf=st.mehr&&st.mehr[key];return `<li class="mehr"><button type="button" class="linkbtn" data-act="mehr" data-k="${key}">${auf?"Weniger anzeigen":`Alle ${a.length} anzeigen`}</button></li>`}
-function vStartS(){const{over,bald,fb:fb0}=dashS();const zt=[...over,...bald];const fb=fb0.filter(a=>!zt.includes(a));
+function vStartS(){const{over,bald,fb:fb0}=dashS();const zt=[...over,...bald];const fb=fb0.filter(a=>!zt.includes(a)&&!fbZuS(a));
  const ms=db.kurse.filter(k=>k.schueler.includes(ME_S.id)&&!k.archiv).flatMap(k=>mitUngelesen(k,ME_S.id).map(m=>({m,k})));
  const neu=[...fb.map(a=>({z:fbZeit(getSub(a,ME_S.id)),h:fbRowS(a,"Feedback")})),...ms.map(({m,k})=>({z:m.zeit,h:`<li><button class="row click" data-open-kurs="${k.id}"><span class="main"><b>${esc((m.text||"Mitteilung mit Anhang").split("\n")[0].slice(0,90))}${(m.text||"").length>90?"…":""}</b><span class="sub tsub">${kursLabel(k)}<span class="tp">Mitteilung</span></span></span>${fbPill("neu")}<span class="due"><b>${rel(m.zeit)}</b>${fmtDate(m.zeit)}</span></button></li>`}))].sort((a,b)=>b.z-a.z);
  return `<div class="head"><div><h1>${gruss("Hallo")}, ${esc(ME_S.vn)}</h1><p>${[over.length&&`${over.length} Aufgabe${over.length>1?"n":""} überfällig`,(()=>{const n=bald.filter(a=>fr(a,ME_S.id)<=at(7,"23:59")).length;return n&&`${n} in den nächsten 7 Tagen fällig`})()].filter(Boolean).join(" · ")}</p></div></div>
