@@ -1428,7 +1428,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612031415";
+const APP_VERSION="202612031430";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -1613,7 +1613,7 @@ function vLogin(){const S=ME_S,L=T1;
 function meineAufgaben(uId){return db.aufgaben.filter(a=>sichtbarFuer(a,uId))}
 function dashS(){const u=ME_S.id;const as=meineAufgaben(u);const week=at(7,"23:59");
  const over=as.filter(a=>status(a,u)==="überfällig").sort((a,b)=>fr(a,u)-fr(b,u)||nrVgl(a,b,1));
- const bald=as.filter(a=>fr(a,u)>=NOW&&fr(a,u)<=week&&["offen"].includes(status(a,u))).sort((a,b)=>fr(a,u)-fr(b,u)||nrVgl(a,b,1));
+ /* Alles Freigeschaltete, was noch offen ist, steht unter „Zu tun“, nicht nur die nächsten 7 Tage (Christian, 3. 12. 2026) */const bald=as.filter(a=>fr(a,u)>=NOW&&["offen"].includes(status(a,u))).sort((a,b)=>fr(a,u)-fr(b,u)||nrVgl(a,b,1));
  const fb=as.filter(a=>["neu","gelesen"].includes(fbStatusS(getSub(a,u)))).sort((a,b)=>fbZeit(getSub(b,u))-fbZeit(getSub(a,u)));
  return{over,bald,fb,neu:fb.filter(a=>getSub(a,u).sNeu).length}}
 function alleFbS(){return db.aufgaben.filter(a=>sichtbarFuer(a,ME_S.id)&&hatKontakt(getSub(a,ME_S.id))).sort((a,b)=>fbZeit(getSub(b,ME_S.id))-fbZeit(getSub(a,ME_S.id)))}
@@ -1638,9 +1638,9 @@ function mehr(a,n,key){if(a.length<=n)return"";const auf=st.mehr&&st.mehr[key];r
 function vStartS(){const{over,bald,fb:fb0}=dashS();const zt=[...over,...bald];const fb=fb0.filter(a=>!zt.includes(a));
  const ms=db.kurse.filter(k=>k.schueler.includes(ME_S.id)&&!k.archiv).flatMap(k=>mitUngelesen(k,ME_S.id).map(m=>({m,k})));
  const neu=[...fb.map(a=>({z:fbZeit(getSub(a,ME_S.id)),h:fbRowS(a,"Feedback")})),...ms.map(({m,k})=>({z:m.zeit,h:`<li><button class="row click" data-open-kurs="${k.id}"><span class="main"><b>${esc((m.text||"Mitteilung mit Anhang").split("\n")[0].slice(0,90))}${(m.text||"").length>90?"…":""}</b><span class="sub tsub">${kursLabel(k)}<span class="tp">Mitteilung</span></span></span>${fbPill("neu")}<span class="due"><b>${rel(m.zeit)}</b>${fmtDate(m.zeit)}</span></button></li>`}))].sort((a,b)=>b.z-a.z);
- return `<div class="head"><div><h1>${gruss("Hallo")}, ${esc(ME_S.vn)}</h1><p>${[over.length&&`${over.length} Aufgabe${over.length>1?"n":""} überfällig`,bald.length&&`${bald.length} in den nächsten 7 Tagen fällig`].filter(Boolean).join(" · ")}</p></div></div>
+ return `<div class="head"><div><h1>${gruss("Hallo")}, ${esc(ME_S.vn)}</h1><p>${[over.length&&`${over.length} Aufgabe${over.length>1?"n":""} überfällig`,(()=>{const n=bald.filter(a=>fr(a,ME_S.id)<=at(7,"23:59")).length;return n&&`${n} in den nächsten 7 Tagen fällig`})()].filter(Boolean).join(" · ")}</p></div></div>
  ${terminErinnerung()?`<div class="erinnerungen">${terminErinnerung()}</div>`:""}
- <section class="panel"><header><h2>Zu tun</h2>${zt.length?`<span class="pill ${over.length?"p-late":"p-warn"}">${zt.length}</span>`:""}</header><ul class="list">${kap(zt,5,"s-tun").map(a=>taskRow(a,ME_S.id,{pill:false,spaet:over.includes(a)})).join("")+mehr(zt,5,"s-tun")||`<li class="empty">Alles erledigt. In den nächsten 7 Tagen ist nichts fällig.</li>`}</ul></section>
+ <section class="panel"><header><h2>Zu tun</h2>${zt.length?`<span class="pill ${over.length?"p-late":"p-warn"}">${zt.length}</span>`:""}</header><ul class="list">${kap(zt,5,"s-tun").map(a=>taskRow(a,ME_S.id,{pill:false,spaet:over.includes(a)})).join("")+mehr(zt,5,"s-tun")||`<li class="empty">Alles erledigt. Gerade ist keine Aufgabe offen.</li>`}</ul></section>
  ${neu.length?`<section class="panel"><header><h2>Feedback &amp; Mitteilungen</h2><span class="pill p-done">${neu.length}</span></header><ul class="list">${kap(neu,3,"s-neu").map(x=>x.h).join("")+mehr(neu,3,"s-neu")}</ul></section>`:""}`}
 
 /* Aufgabenfilter für Kinder: in der Aufgabenübersicht und auf der Kursseite gleich */
