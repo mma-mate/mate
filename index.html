@@ -125,7 +125,7 @@ details.klapp>summary{padding:14px 18px;display:flex;gap:10px;align-items:center
 .tag.voll{background:var(--tint-green);color:var(--green-ink);border-color:transparent;font-weight:700}
 .mfb-bs{margin-top:8px}.mfb-bs .chips{margin-top:4px!important}
 .mfb-sort{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px}.mfb-sort .chip{flex:0 0 auto;padding:3px 10px;font-size:.82rem}
-.p-abs{background:var(--tint-violet);color:var(--violet)}.p-miss{background:var(--line);color:var(--muted)}.p-zu{background:var(--line);color:var(--fg);white-space:normal;margin-left:0!important}.p-zu svg{width:12px;height:12px;flex:none}.note.zu{background:var(--line);color:var(--fg);border-left:4px solid var(--muted);display:flex;gap:8px;align-items:flex-start}.note.zu svg{width:18px;height:18px;flex:none;margin-top:1px}
+.p-abs{background:var(--tint-violet);color:var(--violet)}.p-miss{background:var(--line);color:var(--muted)}.p-zu{background:var(--tint-red);color:var(--red);white-space:normal;margin-left:0!important}.p-zu svg{width:12px;height:12px;flex:none}.note.zu{background:var(--tint-red);color:var(--red);border-left:4px solid var(--red);display:flex;gap:8px;align-items:flex-start}.note.zu svg{width:18px;height:18px;flex:none;margin-top:1px}
 .p-warn{background:var(--tint-orange);color:var(--orange-ink)}
 .pf::after{content:" *";color:var(--red);font-weight:700}.pfh{font-size:.85rem;color:var(--muted);margin:4px 0 0}
 .ferr{color:var(--red);font-size:.9rem;font-weight:600;margin:6px 0 0}[aria-invalid="true"]{border-color:var(--red)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 22%,transparent)}.hat-fehler>.chips,.picklist.hat-fehler{outline:2px solid var(--red);outline-offset:3px;border-radius:10px}
@@ -1428,7 +1428,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612031430";
+const APP_VERSION="202612031745";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
