@@ -52,6 +52,13 @@ function mcp_lehrkraefte(): array
     return $a;
 }
 
+function mcp_schueler_alle(): array
+{
+    $a = [];
+    foreach (t_daten()['users'] as $u) if ($u['rolle'] === 's') $a[] = ['id' => (string)$u['id'], 'name' => $u['vn'] . ' ' . $u['nn'], 'klasse' => $u['klasse'] ?? ''];
+    return $a;
+}
+
 function t_app_id(string $lk): string { return mcp_benutzer($lk)['app_id']; }
 
 function mcp_kurse(string $lk): array { $me = t_app_id($lk); return array_values(array_filter(t_daten()['kurse'], fn($k) => in_array($me, $k['lehrer'], true))); }

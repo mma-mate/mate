@@ -50,6 +50,7 @@ function rpc(string $tok, string $m, array $p = [], int $id = 1): array
     return http('POST', '/mcp', ['jsonrpc' => '2.0', 'id' => $id, 'method' => $m, 'params' => (object)$p], ['Authorization: Bearer ' . $tok, 'Accept: application/json, text/event-stream']);
 }
 function tool(string $tok, string $n, array $a = []): array { $r = rpc($tok, 'tools/call', ['name' => $n, 'arguments' => (object)$a]); return $r['json']['result'] ?? ['fehlt' => $r]; }
+function w_score_ok(array $a): bool { return (string)($a['subs']['s10']['score'] ?? '') === '8.5'; }
 function adminPost(string $jar, string $csrf, array $d): array { return http('POST', '/mcp-admin.php', $d, ['X-MATE-MCP-CSRF: ' . $csrf], $jar); }
 
 passthru('php ' . __DIR__ . '/vorbereiten.php');
@@ -153,6 +154,23 @@ pruef(count($x['content']) === 1 && end($x['structuredContent']['feedback_verlau
 $x = tool($tok, 'bewertungen_freigeben', ['aufgabe_id' => 'a1', 'freigeben' => true]); pruef(str_contains($x['structuredContent']['ergebnis'] ?? '', '2 von 4'), 'bewertungen_freigeben mit Hinweis auf Offene');
 $d = json_decode(file_get_contents('/tmp/mate-mcp-test/daten.json'), true); $a = array_column($d['aufgaben'], null, 'id')['a1'];
 pruef($a['freigegeben'] === true && $a['subs']['s11']['msgs'][1]['u'] === 'l1' && !empty($a['subs']['s11']['msgs'][1]['id']) && $a['subs']['s11']['sNeu'] === true && $a['subs']['s12']['abwesend'] === false, 'gespeicherte Daten wie in der App (msgs.u, sNeu, abwesend)');
+
+echo "Ohne KI (Widerspruch der Eltern)\n";
+pruef(count($st['schueler'] ?? []) > 0 && isset($st['einstellungen']['ohne_ki']), 'Admin sieht SuS-Liste und ohne_ki');
+$x = tool($tok, 'abgaben_auflisten', ['aufgabe_id' => 'a1']); $n10 = array_column($x['structuredContent']['abgaben'], 'name', 'schueler_id')['s10'] ?? '';
+pruef($n10 !== '' && !str_contains($n10, ' ') || preg_match('/^\S+ \S\.$/u', $n10), 'Claude bekommt nur den Vornamen');
+$r = adminPost($jarA, $st['csrf'], ['aktion' => 'speichern', 'einstellungen' => ['ohne_ki' => ['s10', 'gibtsnicht']]]);
+pruef(($r['json']['einstellungen']['ohne_ki'] ?? null) === ['s10'], 'ohne_ki gespeichert (unbekannte ID ignoriert)');
+$x = tool($tok, 'abgaben_auflisten', ['aufgabe_id' => 'a1']);
+pruef(!in_array('s10', array_column($x['structuredContent']['abgaben'], 'schueler_id'), true) && str_contains($x['structuredContent']['ohne_ki'] ?? '', '1 Kind'), 'abgaben_auflisten ohne dieses Kind, mit Hinweis');
+pruef(tool($tok, 'abgabe_lesen', ['aufgabe_id' => 'a1', 'schueler_id' => 's10'])['isError'] ?? false, 'abgabe_lesen verweigert');
+pruef(tool($tok, 'bewertung_eintragen', ['aufgabe_id' => 'a1', 'schueler_id' => 's10', 'bewertung' => 5])['isError'] ?? false, 'bewertung_eintragen verweigert');
+pruef(tool($tok, 'feedback_senden', ['aufgabe_id' => 'a1', 'schueler_id' => 's10', 'text' => 'x'])['isError'] ?? false, 'feedback_senden verweigert');
+$d = json_decode(file_get_contents('/tmp/mate-mcp-test/daten.json'), true); $a = array_column($d['aufgaben'], null, 'id')['a1'];
+pruef(w_score_ok($a), 'Bewertung von s10 unverändert');
+$r = adminPost($jarA, $st['csrf'], ['aktion' => 'speichern', 'einstellungen' => ['ohne_ki' => []]]);
+pruef(($r['json']['einstellungen']['ohne_ki'] ?? null) === [], 'wieder zugestimmt: Liste leer');
+pruef(!(tool($tok, 'abgabe_lesen', ['aufgabe_id' => 'a1', 'schueler_id' => 's10', 'dateien' => false])['isError'] ?? true), 'danach wieder lesbar');
 
 echo "Erneuern, Freischaltung, Protokoll\n";
 $r = http('POST', '/oauth/token', ['grant_type' => 'refresh_token', 'refresh_token' => $ref, 'client_id' => $v['client']], [], null, true);

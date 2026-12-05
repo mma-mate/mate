@@ -71,8 +71,13 @@ function mcp_einstellungen(): array
         'aktiv'     => !empty($d['aktiv']),
         'werkzeuge' => $w,
         'lk'        => array_values(array_map('strval', $d['lk'] ?? [])),
+        // Kinder, deren Erziehungsberechtigte der KI-Unterstützung widersprochen haben: nie an Claude (5. 12. 2026)
+        'ohne_ki'   => array_values(array_map('strval', $d['ohne_ki'] ?? [])),
     ];
 }
+
+/** Ist dieses Kind von der KI-Unterstützung ausgenommen? */
+function mcp_ohne_ki(string $kind): bool { return in_array($kind, mcp_einstellungen()['ohne_ki'], true); }
 
 function mcp_einstellungen_speichern(array $neu): array
 {
@@ -81,6 +86,7 @@ function mcp_einstellungen_speichern(array $neu): array
         'aktiv'     => array_key_exists('aktiv', $neu) ? (bool)$neu['aktiv'] : $alt['aktiv'],
         'werkzeuge' => $alt['werkzeuge'],
         'lk'        => $alt['lk'],
+        'ohne_ki'   => $alt['ohne_ki'],
     ];
     if (isset($neu['werkzeuge']) && is_array($neu['werkzeuge']))
         foreach (mcp_werkzeug_namen() as $n) if (array_key_exists($n, $neu['werkzeuge'])) $d['werkzeuge'][$n] = (bool)$neu['werkzeuge'][$n];
@@ -88,6 +94,10 @@ function mcp_einstellungen_speichern(array $neu): array
         $ids = [];
         foreach ($neu['lk'] as $id) { $b = mcp_benutzer((string)$id); if ($b && $b['rolle'] === 'l') $ids[] = (string)$id; }
         $d['lk'] = array_values(array_unique($ids));
+    }
+    if (isset($neu['ohne_ki']) && is_array($neu['ohne_ki'])) {
+        $ids = array_values(array_unique(array_map('strval', $neu['ohne_ki'])));
+        $d['ohne_ki'] = array_values(array_intersect($ids, array_keys(mcp_schueler($ids))));
     }
     $pdo = mcp_pdo();
     $pdo->prepare('DELETE FROM mcp_einstellungen WHERE id = 1')->execute();

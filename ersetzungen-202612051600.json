@@ -1,0 +1,38 @@
+[
+ [
+  "\")}\n\nconst APP_VERSION=\"202612041330\";\nfunction versionText(){return",
+  "\")}\n\nconst APP_VERSION=\"202612051600\";\nfunction versionText(){return"
+ ],
+ [
+  "function mcpLokal(){const m=db.mcp||(db.mcp={aktiv:false,werkzeuge:{},lk:[],verb:[]});",
+  "function mcpLokal(){const m=db.mcp||(db.mcp={aktiv:false,werkzeuge:{},lk:[],verb:[]});if(!m.ohne_ki)m.ohne_ki=[];"
+ ],
+ [
+  "lk:[...m.lk]},\n  lehrkraefte:lks.map(u=>({id:u.id,name:u.vn+\" \"+u.nn,mail:u.mail||\"\"})),",
+  "lk:[...m.lk],ohne_ki:[...m.ohne_ki]},\n  lehrkraefte:lks.map(u=>({id:u.id,name:u.vn+\" \"+u.nn,mail:u.mail||\"\"})),schueler:db.users.filter(u=>u.rolle===\"s\"&&u.aktiv!==false).sort((a,b)=>(a.nn+a.vn).localeCompare(b.nn+b.vn,\"de\")).map(u=>({id:u.id,name:u.vn+\" \"+u.nn,klasse:u.klasse||\"\"})),"
+ ],
+ [
+  "if(e.lk)m.lk=e.lk;if(!m.aktiv)m.verb=[];",
+  "if(e.lk)m.lk=e.lk;if(e.ohne_ki)m.ohne_ki=e.ohne_ki;if(!m.aktiv)m.verb=[];"
+ ],
+ [
+  " <section class=\"panel\"><header><h2>Freigeschaltete Lehrkräfte</h2></header>",
+  " ${mcpOhneKiHtml(s)}\n <section class=\"panel\"><header><h2>Freigeschaltete Lehrkräfte</h2></header>"
+ ],
+ [
+  "function mcpProfilHtml(){",
+  "/* Kinder ohne KI-Unterstützung (Widerspruch der Erziehungsberechtigten, 5. 12. 2026): ihre Abgaben gehen nie an Claude */\nfunction mcpOhneKiHtml(s){const ok=s.einstellungen.ohne_ki||[],sus=s.schueler||[];const kl={};sus.forEach(x=>{(kl[x.klasse||\"ohne Klasse\"]=kl[x.klasse||\"ohne Klasse\"]||[]).push(x)});\n const n=ok.length,namen=sus.filter(x=>ok.includes(x.id));\n const gr=Object.keys(kl).sort((a,b)=>a.localeCompare(b,\"de\",{numeric:true})).map(k=>{const z=kl[k].filter(x=>ok.includes(x.id)).length;return `<details class=\"klapp\" style=\"border-top:1px solid var(--line)\"${z?\" open\":\"\"}><summary><b>${esc(k)}</b><span class=\"klapp-r\">${z?z+\" ohne KI\":kl[k].length+\" SuS\"}</span></summary><div class=\"body\" style=\"padding-top:4px\">${kl[k].map(x=>`<label class=\"check\"><input type=\"checkbox\" data-mcp-ohneki=\"${esc(x.id)}\" ${ok.includes(x.id)?\"checked\":\"\"}> ${esc(x.name)}</label>`).join(\"\")}</div></details>`}).join(\"\");\n return `<section class=\"panel\"><header><h2>Ohne KI-Unterstützung</h2></header><div class=\"body\"><p style=\"color:var(--muted);margin:0\">Kinder, deren Erziehungsberechtigte der KI-Unterstützung widersprochen haben. Claude sieht ihre Abgaben nie und kann sie nicht bewerten oder Feedback schicken. Die Lehrkraft kontrolliert selbst, das Kind arbeitet ganz normal mit MATE.</p>\n <p style=\"margin:10px 0 0\">${n?`<b>${n} ${n===1?\"Kind\":\"Kinder\"} ohne KI:</b> ${namen.map(x=>esc(x.name)+(x.klasse?\" (\"+esc(x.klasse)+\")\":\"\")).join(\", \")}`:\"Derzeit sind alle Kinder dabei.\"}</p>\n <span class=\"hint\">Häkchen setzen = ohne KI. Stimmen die Eltern später wieder zu, nimm das Häkchen weg.</span></div>${gr||`<div class=\"body\"><p style=\"color:var(--muted);margin:0\">Keine SuS.</p></div>`}</section>`}\nfunction mcpProfilHtml(){"
+ ],
+ [
+  " if(t.dataset.mcpLk){",
+  " if(t.dataset.mcpOhneki){const id=(MCPS.schueler||[]).find(x=>String(x.id)===t.dataset.mcpOhneki);if(!id)return;const l=(MCPS.einstellungen.ohne_ki||[]).filter(x=>x!==id.id);if(t.checked)l.push(id.id);mcpSpeichern({aktion:\"speichern\",einstellungen:{ohne_ki:l}},t.checked?`${id.name}: ohne KI.`:`${id.name}: wieder mit KI.`);return}\n if(t.dataset.mcpLk){"
+ ],
+ [
+  "bei Abgaben und Bewertungen also **Namen und Arbeiten der SuS**.\\n",
+  "bei Abgaben und Bewertungen also **Vornamen und Arbeiten der SuS** (Nachnamen nie, außer sie stehen auf einem Arbeitsblatt).\\n- Kinder, deren Erziehungsberechtigte widersprochen haben, unten bei „Ohne KI-Unterstützung“ anhaken: Ihre Abgaben gehen nie an Claude.\\n"
+ ],
+ [
+  "! Bei Abgaben und Bewertungen gehen Namen und Arbeiten der SuS an Anthropic (Claude).",
+  "! Bei Abgaben und Bewertungen gehen Vornamen und Arbeiten der SuS an Anthropic (Claude). Kinder „ohne KI“ (Widerspruch der Eltern) sieht Claude nicht."
+ ]
+]

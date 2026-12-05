@@ -86,6 +86,15 @@ function mcp_lehrkraefte(): array
     return $aus;
 }
 
+/** Alle aktiven SuS für die Liste „ohne KI“ im Admin-Bereich */
+function mcp_schueler_alle(): array
+{
+    $aus = [];
+    foreach (q_alle("SELECT id, vorname, nachname, klasse_id FROM benutzer WHERE rolle = 's' AND aktiv = 1 ORDER BY nachname, vorname") as $r)
+        $aus[] = ['id' => (string)$r['id'], 'name' => $r['vorname'] . ' ' . $r['nachname'], 'klasse' => kl_name($r['klasse_id']) ?? ''];
+    return $aus;
+}
+
 /* ---------- Daten wie in der App (pro Anfrage einmal geladen) ---------- */
 
 function mcp_stand(string $lk, bool $neu = false): array

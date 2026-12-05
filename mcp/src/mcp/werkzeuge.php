@@ -516,18 +516,35 @@ function w_termin_aendern(array $lk, array $p): array
     return ['info' => 'Termin ' . $t['id'] . ' · ' . implode(', ', $g), 'ergebnis' => 'Geändert: ' . implode(', ', $g) . '.'] + w_termin_kurz($t, [$k['id'] => $k]);
 }
 
+/** Nur der Vorname geht an Claude; bei gleichem Vornamen in der Liste der erste Buchstabe des Nachnamens dazu */
+function w_vorname(array $n, array $vnZahl = []): string
+{
+    $vn = trim((string)$n['vn']);
+    if (($vnZahl[$n['vn']] ?? 0) > 1 && $n['nn'] !== '') $vn .= ' ' . mb_substr(trim((string)$n['nn']), 0, 1) . '.';
+    return $vn;
+}
+
+function w_nicht_ohne_ki(string $u): void
+{
+    if (mcp_ohne_ki($u)) mcp_fehler('Dieses Kind ist von der KI-Unterstützung ausgenommen (Widerspruch der Erziehungsberechtigten). Die Lehrkraft kontrolliert die Abgabe selbst in MATE.');
+}
+
 function w_abgaben_auflisten(array $lk, array $p): array
 {
     [$a, $k] = w_aufgabe($lk, (string)($p['aufgabe_id'] ?? ''));
-    $z = w_ziel($a, $k);
+    $alle = w_ziel($a, $k);
+    $ohne = mcp_einstellungen()['ohne_ki'];
+    $z = array_values(array_filter($alle, fn($u) => !in_array((string)$u, $ohne, true)));
+    $ohneKi = count($alle) - count($z);
     $namen = mcp_schueler($z);
+    $vnZahl = array_count_values(array_map(fn($x) => $x['vn'], $namen));
     $aus = [];
     foreach ($z as $u) {
         $s = $a['subs'][$u] ?? [];
         $msgs = $s['msgs'] ?? [];
         $frage = false;
         if ($msgs) { $l = end($msgs); $frage = ($l['von'] ?? '') === 's' && empty($l['sys']); }
-        $aus[] = ['schueler_id' => $u, 'name' => isset($namen[$u]) ? trim($namen[$u]['vn'] . ' ' . $namen[$u]['nn']) : $u,
+        $aus[] = ['schueler_id' => $u, 'name' => isset($namen[$u]) ? w_vorname($namen[$u], $vnZahl) : $u,
                   'klasse' => $namen[$u]['klasse'] ?? '', 'status' => w_status($a, $u), 'dateien' => count($s['files'] ?? []),
                   'abgegeben_am' => !empty($s['zeit']) ? w_ms((int)$s['zeit']) : null,
                   'bewertung' => w_score_text($a, $s['score'] ?? null), 'abwesend' => !empty($s['abwesend']),
@@ -536,7 +553,9 @@ function w_abgaben_auflisten(array $lk, array $p): array
     }
     usort($aus, fn($x, $y) => strcmp($x['name'], $y['name']));
     return ['info' => 'Aufgabe ' . $a['id'] . ' · ' . count($aus) . ' SuS', 'aufgabe' => ($a['nr'] ?? '') . ' ' . $a['titel'], 'kurs' => w_kurs_name($k),
-            'bewertung' => w_bew_text($a, $k), 'freigegeben' => !empty($a['freigegeben'])] + w_zaehler($a, $k) + ['abgaben' => $aus];
+            'bewertung' => w_bew_text($a, $k), 'freigegeben' => !empty($a['freigegeben'])] + w_zaehler($a, $k)
+         + ($ohneKi ? ['ohne_ki' => $ohneKi . ' ' . ($ohneKi === 1 ? 'Kind ist' : 'Kinder sind') . ' von der KI-Unterstützung ausgenommen und hier nicht aufgelistet. Ihre Abgaben kontrolliert die Lehrkraft selbst in MATE.'] : [])
+         + ['abgaben' => $aus];
 }
 
 function w_abgabe_lesen(array $lk, array $p): array
@@ -544,6 +563,7 @@ function w_abgabe_lesen(array $lk, array $p): array
     [$a, $k] = w_aufgabe($lk, (string)($p['aufgabe_id'] ?? ''));
     $u = (string)($p['schueler_id'] ?? '');
     if (!in_array($u, w_ziel($a, $k), true)) mcp_fehler('Dieses Kind gehört nicht zu dieser Aufgabe. Mit abgaben_auflisten findest du die IDs.');
+    w_nicht_ohne_ki($u);
     $s = $a['subs'][$u] ?? ['files' => []];
     $n = mcp_schueler([$u])[$u] ?? ['vn' => '', 'nn' => $u, 'klasse' => ''];
     $mitDateien = !array_key_exists('dateien', $p) || !empty($p['dateien']);
@@ -572,7 +592,7 @@ function w_abgabe_lesen(array $lk, array $p): array
                       'dateien' => count($m['files'] ?? [])];
     }
     $daten = ['info' => 'Abgabe · Aufgabe ' . $a['id'], 'aufgabe' => ($a['nr'] ?? '') . ' ' . $a['titel'], 'kurs' => w_kurs_name($k),
-              'schueler_id' => $u, 'name' => trim($n['vn'] . ' ' . $n['nn']), 'klasse' => $n['klasse'] ?? '', 'status' => w_status($a, $u),
+              'schueler_id' => $u, 'name' => $n['vn'] !== '' ? $n['vn'] : $u, 'klasse' => $n['klasse'] ?? '', 'status' => w_status($a, $u),
               'frist' => w_ms(w_frist($a, $u)), 'abgegeben_am' => !empty($s['zeit']) ? w_ms((int)$s['zeit']) : null,
               'bewertung' => w_score_text($a, $s['score'] ?? null), 'bewertungsart' => w_bew_text($a, $k), 'abwesend' => !empty($s['abwesend']),
               'dateien' => $liste, 'feedback_verlauf' => $verlauf];
@@ -584,6 +604,7 @@ function w_bewertung_eintragen(array $lk, array $p): array
     [$a, $k] = w_aufgabe($lk, (string)($p['aufgabe_id'] ?? ''), true);
     $u = (string)($p['schueler_id'] ?? '');
     if (!in_array($u, w_ziel($a, $k), true)) mcp_fehler('Dieses Kind gehört nicht zu dieser Aufgabe.');
+    w_nicht_ohne_ki($u);
     w_sub($a, $u);
     if (!empty($p['abwesend'])) {
         $a['subs'][$u]['abwesend'] = true; $a['subs'][$u]['score'] = null; $erg = 'Als abwesend vermerkt.';
@@ -603,6 +624,7 @@ function w_feedback_senden(array $lk, array $p): array
     [$a, $k] = w_aufgabe($lk, (string)($p['aufgabe_id'] ?? ''), true);
     $u = (string)($p['schueler_id'] ?? '');
     if (!in_array($u, w_ziel($a, $k), true)) mcp_fehler('Dieses Kind gehört nicht zu dieser Aufgabe.');
+    w_nicht_ohne_ki($u);
     $text = trim((string)($p['text'] ?? ''));
     if ($text === '') mcp_fehler('Der Feedback-Text fehlt.');
     if (mb_strlen($text) > 5000) mcp_fehler('Das Feedback ist zu lang (höchstens 5000 Zeichen).');

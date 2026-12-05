@@ -26,7 +26,7 @@ function mcp_admin_stand(bool $admin, array $ich): array
     $w = [];
     foreach (mcp_werkzeuge() as $n => $x) $w[] = ['name' => $n, 'titel' => $x['titel'], 'gruppe' => $x['gruppe'], 'beschreibung' => $x['beschreibung']];
     return $stand + ['einstellungen' => $e, 'gruppen' => MCP_GRUPPEN, 'werkzeuge' => $w,
-                     'lehrkraefte' => mcp_lehrkraefte(), 'verbindungen' => mcp_verbindungen(), 'protokoll' => mcp_protokoll(100)];
+                     'lehrkraefte' => mcp_lehrkraefte(), 'schueler' => mcp_schueler_alle(), 'verbindungen' => mcp_verbindungen(), 'protokoll' => mcp_protokoll(100)];
 }
 
 $m = $_SERVER['REQUEST_METHOD'] ?? 'GET';

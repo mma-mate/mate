@@ -1,0 +1,32 @@
+[
+ [
+  "public/mate-server.js",
+  "Es gibt keine Werbung, kein Tracking und keine fremden Dienste.</p>",
+  "Es gibt keine Werbung und kein Tracking. Lehrkräfte können sich bei der Kontrolle von Abgaben von einer KI helfen lassen (Punkt 6), entscheiden aber immer selbst.</p>"
+ ],
+ [
+  "public/mate-server.js",
+  "Die Schule gibt keine Daten an andere weiter, außer an den Hoster als Auftragsverarbeiter (Punkt 5).</p>",
+  "Die Schule gibt keine Daten an andere weiter, außer an den Hoster als Auftragsverarbeiter (Punkt 5) und bei der KI-Unterstützung an Anthropic (Punkt 6).</p>"
+ ],
+ [
+  "public/mate-server.js",
+  "Eine Übermittlung in Länder außerhalb der EU findet nicht statt.</p>\n<h2>6. Wie lange die Daten bleiben</h2>",
+  "Durch den Hoster findet keine Übermittlung in Länder außerhalb der EU statt.</p>\n<h2>6. KI-Unterstützung</h2>\n<p>Lehrkräfte können sich bei der Vorkontrolle von Abgaben und beim Entwurf von Feedback von der KI „Claude“ der Anthropic, PBC (San Francisco, USA) unterstützen lassen. Dabei werden die Aufgabenstellung, die Abgabe (Text, Foto, Datei) und dein Vorname übermittelt; steht dein Name auf einem Arbeitsblatt, auch dieser. Adressen, Noten und andere Daten werden nicht übermittelt. Anthropic verarbeitet die Daten auch in den USA. Die Nutzung der Daten für das Training der KI ist deaktiviert. Die KI arbeitet nur mit den Rechten der jeweiligen Lehrkraft und macht nur Vorschläge: Jede Bewertung und jedes Feedback prüft und gibt die Lehrkraft selbst frei.</p>\n<p>Deine Erziehungsberechtigten (ab 14 Jahren du selbst) können der KI-Unterstützung jederzeit bei der Lehrkraft oder der Schule widersprechen und ihr später wieder zustimmen. Dann werden deine Abgaben nie an die KI übermittelt und ausschließlich von der Lehrkraft kontrolliert. Du arbeitest trotzdem ganz normal mit MATE und hast dadurch keinen Nachteil.</p>\n<h2>7. Wie lange die Daten bleiben</h2>"
+ ],
+ [
+  "public/mate-server.js",
+  "<h2>7. Cookies und Speicher auf deinem Gerät</h2>",
+  "<h2>8. Cookies und Speicher auf deinem Gerät</h2>"
+ ],
+ [
+  "public/mate-server.js",
+  "<h2>8. Feedback</h2>",
+  "<h2>9. Feedback</h2>"
+ ],
+ [
+  "public/mate-server.js",
+  "Z.umgebung === \"dev\" ? 9 : 8}. Deine Rechte</h2>",
+  "Z.umgebung === \"dev\" ? 10 : 9}. Deine Rechte</h2>"
+ ]
+]
