@@ -34,5 +34,9 @@
  [
   "! Bei Abgaben und Bewertungen gehen Namen und Arbeiten der SuS an Anthropic (Claude).",
   "! Bei Abgaben und Bewertungen gehen Vornamen und Arbeiten der SuS an Anthropic (Claude). Kinder „ohne KI“ (Widerspruch der Eltern) sieht Claude nicht."
+ ],
+ [
+  "<script src=\"mate-server.js?v=202611241400\"></script>",
+  "<script src=\"mate-server.js?v=202612051600\"></script>"
  ]
 ]
