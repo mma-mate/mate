@@ -1,0 +1,1 @@
+[["Wann sie endet, steht in der Aufgabe unter dem Titel („Nachfrist bis …“)", "Wann sie endet, steht in der Aufgabe unter dem Titel bei „Nachfrist“"], ["`bis ${fmtDate(nfEnde(a,u))}, ${fmtTime(nfEnde(a,u))}`}</dd>`}</dl>", "`${fmtDate(nfEnde(a,u))}, ${fmtTime(nfEnde(a,u))}`}</dd>`}</dl>"], ["const APP_VERSION=\"202612051915\";", "const APP_VERSION=\"202612051930\";"]]
