@@ -1,0 +1,14 @@
+[
+ [
+  "\nconst APP_VERSION=\"202612051730\";",
+  "\nconst APP_VERSION=\"202612051800\";"
+ ],
+ [
+  "function edhuAusJson(o){const kurse={};Object.entries(o||{}).forEach(([key,ts])=>{if(!Array.isArray(ts))return;\n kurse[key]=ts.filter(t=>t&&t.title&&Array.isArray(t.rows)).map(t=>({id:String(t.tid||t.title),titel:String(t.title).slice(0,200),max:+t.max>0?+t.max:null,frist:edhuZeit(t.frist),bew:\"punkte\",\n  rows:t.rows.map(r=>{let v=typeof r.pv===\"number\"&&isFinite(r.pv)?r.pv:parseZahl(String(r.p||\"\").replace(/[^\\d.,]/g,\"\"));return{name:String(r.name||\"\").trim(),score:typeof v===\"number\"&&isFinite(v)?v:null,krank:!!r.ill,abg:edhuZeit(r.x)}}).filter(r=>r.name)}))});return kurse}",
+  "/* EDHU bewertet mit Punkten, Prozenten oder Symbolen (+ ✓ ~ -). Symbole werden in Prozent umgerechnet (+ 100, ✓ 75, ~ 50, - 25). */\nconst EDHU_SYM={\"+\":100,\"✓\":75,\"✔\":75,\"~\":50,\"-\":25,\"–\":25};\nfunction edhuArt(t){if([\"punkte\",\"prozent\",\"symbole\"].includes(t.bew))return t.bew;const ps=t.rows.map(r=>String(r.p||\"\").trim()).filter(p=>p&&p!==\"–\");\n if(+t.max>0)return\"punkte\";if(ps.some(p=>/%/.test(p)))return\"prozent\";if(ps.length&&ps.every(p=>p in EDHU_SYM))return\"symbole\";return\"punkte\"}\nfunction edhuAusJson(o){const kurse={};Object.entries(o||{}).forEach(([key,ts])=>{if(!Array.isArray(ts))return;\n kurse[key]=ts.filter(t=>t&&t.title&&Array.isArray(t.rows)).map(t=>{const art=edhuArt(t);return{id:String(t.tid||t.title),titel:String(t.title).slice(0,200),max:art===\"punkte\"&&+t.max>0?+t.max:null,frist:edhuZeit(t.frist),bew:art===\"punkte\"?\"punkte\":\"prozent\",sym:art===\"symbole\",\n  rows:t.rows.map(r=>{const p=String(r.p||\"\").trim();let v=art===\"symbole\"?(p in EDHU_SYM?EDHU_SYM[p]:null):typeof r.pv===\"number\"&&isFinite(r.pv)?r.pv:parseZahl(p.replace(/[^\\d.,]/g,\"\"));if(art===\"prozent\"&&typeof v===\"number\")v=Math.min(100,v);return{name:String(r.name||\"\").trim(),score:typeof v===\"number\"&&isFinite(v)?v:null,krank:!!r.ill,abg:edhuZeit(r.x)}}).filter(r=>r.name)}})});return kurse}"
+ ],
+ [
+  "${t.bew===\"prozent\"?\"Prozent\":\"max. \"+zahl(t.max||edhuMax(t))+\" Punkte\"}",
+  "${t.sym?\"Symbole → Prozent\":t.bew===\"prozent\"?\"Prozent\":\"max. \"+zahl(t.max||edhuMax(t))+\" Punkte\"}"
+ ]
+]
