@@ -1438,7 +1438,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612051800";
+const APP_VERSION="202612051830";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -1541,12 +1541,12 @@ function edhuKind(k,name){const n=edhuNorm(name),n0=n.replace(/ /g,"");const kid
  const w=n.split(" ");const teil=kids.filter(u=>{const vn=edhuNorm(u.vn).split(" ")[0];return w.includes(vn)&&edhuNorm(u.nn).split(" ").some(x=>w.includes(x)||n0.includes(x))});return teil.length===1?teil[0].id:""}
 function edhuZeit(t){const m=/(\d\d)\.(\d\d)\.(\d{4}),?\s*(\d\d):(\d\d)/.exec(t||"");return m?new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]).getTime():null}
 function edhuMax(t){return Math.max(1,...t.rows.map(r=>r.score||0))}
-/* EDHU bewertet mit Punkten, Prozenten oder Symbolen (+ ✓ ~ -). Symbole werden in Prozent umgerechnet (+ 100, ✓ 75, ~ 50, - 25). */
-const EDHU_SYM={"+":100,"✓":75,"✔":75,"~":50,"-":25,"–":25};
+/* EDHU bewertet mit Punkten, Prozenten oder Symbolen (+ ✓ ~ -). Symbole kommen als MATE-Symbole auf die 4 Stufen der Kursskala (Christian, 5. 12. 2026); Kurse ohne 4-stufige Skala bekommen sie nicht. */
+const EDHU_SYM={"+":0,"✓":1,"✔":1,"~":2,"-":3};
 function edhuArt(t){if(["punkte","prozent","symbole"].includes(t.bew))return t.bew;const ps=t.rows.map(r=>String(r.p||"").trim()).filter(p=>p&&p!=="–");
  if(+t.max>0)return"punkte";if(ps.some(p=>/%/.test(p)))return"prozent";if(ps.length&&ps.every(p=>p in EDHU_SYM))return"symbole";return"punkte"}
 function edhuAusJson(o){const kurse={};Object.entries(o||{}).forEach(([key,ts])=>{if(!Array.isArray(ts))return;
- kurse[key]=ts.filter(t=>t&&t.title&&Array.isArray(t.rows)).map(t=>{const art=edhuArt(t);return{id:String(t.tid||t.title),titel:String(t.title).slice(0,200),max:art==="punkte"&&+t.max>0?+t.max:null,frist:edhuZeit(t.frist),bew:art==="punkte"?"punkte":"prozent",sym:art==="symbole",
+ kurse[key]=ts.filter(t=>t&&t.title&&Array.isArray(t.rows)).map(t=>{const art=edhuArt(t);return{id:String(t.tid||t.title),titel:String(t.title).slice(0,200),max:art==="punkte"&&+t.max>0?+t.max:null,frist:edhuZeit(t.frist),bew:art,
   rows:t.rows.map(r=>{const p=String(r.p||"").trim();let v=art==="symbole"?(p in EDHU_SYM?EDHU_SYM[p]:null):typeof r.pv==="number"&&isFinite(r.pv)?r.pv:parseZahl(p.replace(/[^\d.,]/g,""));if(art==="prozent"&&typeof v==="number")v=Math.min(100,v);return{name:String(r.name||"").trim(),score:typeof v==="number"&&isFinite(v)?v:null,krank:!!r.ill,abg:edhuZeit(r.x)}}).filter(r=>r.name)}})});return kurse}
 async function edhuXlsx(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error("zip");
  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const dat={};
@@ -1573,8 +1573,8 @@ function edhuModal(){const E=st.edhu,k=K(E.kurs);
  const kids=k.schueler.map(U).filter(Boolean).sort((a,b)=>(a.nn+a.vn).localeCompare(b.nn+b.vn,"de"));const offen=namen.filter(n=>!E.zuord[n]).length;
  modal(`<h2>Aus EDHU übernehmen</h2>
  ${keys.length>1?`<div class="field"><span class="lbl">Welche EDHU-Klasse?</span><div class="chips">${keys.map(x=>`<button type="button" class="chip" data-act="edhu-key" data-v="${esc(x)}" aria-pressed="${x===E.key}">${esc(x.replace(/_/g," "))}</button>`).join("")}</div></div>`:""}
- <h3>Aufgaben</h3><div class="picklist" style="grid-template-columns:1fr;max-height:300px;flex-shrink:0">${ts.map((t,i)=>{const sch=da.has(t.id);const mit=t.rows.filter(r=>r.score!==null).length,kr=t.rows.filter(r=>r.score===null&&r.krank).length,ohne=t.rows.length-mit-kr;const an=!sch&&!(E.aus&&E.aus.has(t.id))&&(E.aus||!ohne);
-  return `<label style="align-items:flex-start${sch?";opacity:.6":""}"><input type="checkbox" data-edhu-t="${i}" ${an?"checked":""} ${sch?"disabled":""} style="margin-top:4px"><span><b>${esc(t.titel)}</b><br><small style="color:var(--muted)">${t.frist?"Frist "+fmtDate(t.frist)+" · ":""}${t.sym?"Symbole → Prozent":t.bew==="prozent"?"Prozent":"max. "+zahl(t.max||edhuMax(t))+" Punkte"}${kr?` · ${kr} krank`:""}</small>${sch?` <span class="pill p-done">schon übernommen</span>`:ohne?` <span class="pill p-warn">${ohne} ohne Punkte</span>`:""}</span></label>`}).join("")}</div>
+ <h3>Aufgaben</h3><div class="picklist" style="grid-template-columns:1fr;max-height:300px;flex-shrink:0">${ts.map((t,i)=>{const sch=da.has(t.id),symNein=t.bew==="symbole"&&skala(k).n!==4;const mit=t.rows.filter(r=>r.score!==null).length,kr=t.rows.filter(r=>r.score===null&&r.krank).length,ohne=t.rows.length-mit-kr;const an=!sch&&!symNein&&!(E.aus&&E.aus.has(t.id))&&(E.aus||!ohne);
+  return `<label style="align-items:flex-start${sch?";opacity:.6":""}"><input type="checkbox" data-edhu-t="${i}" ${an?"checked":""} ${sch||symNein?"disabled":""} style="margin-top:4px"><span><b>${esc(t.titel)}</b><br><small style="color:var(--muted)">${t.frist?"Frist "+fmtDate(t.frist)+" · ":""}${t.bew==="symbole"?"Symbole (+ ✓ ~ -)":t.bew==="prozent"?"Prozent":"max. "+zahl(t.max||edhuMax(t))+" Punkte"}${kr?` · ${kr} krank`:""}</small>${sch?` <span class="pill p-done">schon übernommen</span>`:symNein?` <span class="pill p-warn">geht nur mit 4 Symbol-Stufen im Kurs</span>`:ohne?` <span class="pill p-warn">${ohne} ohne Punkte</span>`:""}</span></label>`}).join("")}</div>
  <h3>Kinder</h3>${offen?`<div class="note warn">${offen===1?"Ein Name":offen+" Namen"} aus EDHU ${offen===1?"passt":"passen"} zu keinem Kind im Kurs. Wähle das Kind aus oder lass „nicht übernehmen“.</div>`:`<p style="color:var(--muted)">Alle ${namen.length} Namen sind einem Kind im Kurs zugeordnet.</p>`}
  <div class="picklist" style="grid-template-columns:1fr;max-height:340px;flex-shrink:0">${namen.map((n,i)=>`<div style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;padding:4px 0"><span${E.zuord[n]?"":' style="color:var(--red-ink,var(--red))"'}>${esc(n)}</span><select data-edhu-n="${i}" aria-label="Kind für ${esc(n)}" style="max-width:100%"><option value="">nicht übernehmen</option>${kids.map(u=>`<option value="${u.id}" ${E.zuord[n]===u.id?"selected":""}>${esc(u.nn+" "+u.vn)}</option>`).join("")}</select></div>`).join("")}</div>
  <p class="hint" style="margin-top:10px">Die Aufgaben bekommen die Nummern ab ${naechsteNr(k.id)} und sind gleich freigegeben, ohne Abgabe und ohne Nachfrist. Ohne Punkte zählt mit 0, krank zählt nicht. Punkte kannst du danach in der Aufgabe noch ändern.</p>
@@ -1588,7 +1588,7 @@ function edhuAnlegen(){const E=st.edhu,k=K(E.kurs);edhuMerken();const ts=E.ts.fi
  const jetzt=Date.now();let n=0;
  ts.forEach(t=>{const rows=t.rows.filter(r=>E.zuord[r.name]);if(!rows.length)return;const frist=t.frist||jetzt;
   const a=addA(k,{titel:t.titel,frist,sichtbar:Math.min(frist,jetzt),abgabe:"keine",spaet:false,nachfrist:{art:"keine"},bew:t.bew,max:t.bew==="punkte"?(t.max||edhuMax(t)):100,fuer:"auswahl",auswahl:[...new Set(rows.map(r=>E.zuord[r.name]))],freigegeben:true,nr:naechsteNr(k.id),quelle:"edhu",edhuId:t.id,edhuAm:jetzt,beschreibung:"Aus EDHU übernommen (1. Semester)."});
-  rows.forEach(r=>{const s=getSub(a,E.zuord[r.name]);if(r.score!==null)s.score=a.bew==="punkte"?Math.min(r.score,a.max):r.score;else if(r.krank)s.abwesend=true;if(r.abg)s.edhuAbgabe=r.abg});n++});
+  const sk=skala(k);rows.forEach(r=>{const s=getSub(a,E.zuord[r.name]);if(r.score!==null)s.score=a.bew==="punkte"?Math.min(r.score,a.max):a.bew==="symbole"?sk.stufen[r.score]:r.score;else if(r.krank)s.abwesend=true;if(r.abg)s.edhuAbgabe=r.abg});n++});
  st.edhu=null;closeModal();toast(`${n} ${n===1?"Aufgabe":"Aufgaben"} aus EDHU übernommen.`);render()}
 /* ---------- Import ---------- */
 function kontoImportOffen(rolle){st.kimp={rolle,text:"",zeilen:null};kontoImportModal()}
