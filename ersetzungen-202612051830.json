@@ -1,0 +1,38 @@
+[
+ [
+  "\nconst APP_VERSION=\"202612051800\";",
+  "\nconst APP_VERSION=\"202612051830\";"
+ ],
+ [
+  "/* EDHU bewertet mit Punkten, Prozenten oder Symbolen (+ ✓ ~ -). Symbole werden in Prozent umgerechnet (+ 100, ✓ 75, ~ 50, - 25). */\nconst EDHU_SYM={\"+\":100,\"✓\":75,\"✔\":75,\"~\":50,\"-\":25,\"–\":25};",
+  "/* EDHU bewertet mit Punkten, Prozenten oder Symbolen (+ ✓ ~ -). Symbole kommen als MATE-Symbole auf die 4 Stufen der Kursskala (Christian, 5. 12. 2026); Kurse ohne 4-stufige Skala bekommen sie nicht. */\nconst EDHU_SYM={\"+\":0,\"✓\":1,\"✔\":1,\"~\":2,\"-\":3};"
+ ],
+ [
+  "frist:edhuZeit(t.frist),bew:art===\"punkte\"?\"punkte\":\"prozent\",sym:art===\"symbole\",",
+  "frist:edhuZeit(t.frist),bew:art,"
+ ],
+ [
+  "${t.sym?\"Symbole → Prozent\":t.bew===\"prozent\"?\"Prozent\":\"max. \"+zahl(t.max||edhuMax(t))+\" Punkte\"}",
+  "${t.bew===\"symbole\"?\"Symbole (+ ✓ ~ -)\":t.bew===\"prozent\"?\"Prozent\":\"max. \"+zahl(t.max||edhuMax(t))+\" Punkte\"}"
+ ],
+ [
+  "ts.map((t,i)=>{const sch=da.has(t.id);",
+  "ts.map((t,i)=>{const sch=da.has(t.id),symNein=t.bew===\"symbole\"&&skala(k).n!==4;"
+ ],
+ [
+  "const an=!sch&&!(E.aus&&E.aus.has(t.id))&&(E.aus||!ohne);",
+  "const an=!sch&&!symNein&&!(E.aus&&E.aus.has(t.id))&&(E.aus||!ohne);"
+ ],
+ [
+  "${sch?\"disabled\":\"\"} style=\"margin-top:4px\">",
+  "${sch||symNein?\"disabled\":\"\"} style=\"margin-top:4px\">"
+ ],
+ [
+  "${sch?` <span class=\"pill p-done\">schon übernommen</span>`:ohne?",
+  "${sch?` <span class=\"pill p-done\">schon übernommen</span>`:symNein?` <span class=\"pill p-warn\">geht nur mit 4 Symbol-Stufen im Kurs</span>`:ohne?"
+ ],
+ [
+  "rows.forEach(r=>{const s=getSub(a,E.zuord[r.name]);if(r.score!==null)s.score=a.bew===\"punkte\"?Math.min(r.score,a.max):r.score;",
+  "const sk=skala(k);rows.forEach(r=>{const s=getSub(a,E.zuord[r.name]);if(r.score!==null)s.score=a.bew===\"punkte\"?Math.min(r.score,a.max):a.bew===\"symbole\"?sk.stufen[r.score]:r.score;"
+ ]
+]
