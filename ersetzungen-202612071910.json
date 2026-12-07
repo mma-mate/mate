@@ -1,0 +1,26 @@
+[
+[
+"weight:700}\n.brand .bwrap{margin-top:0}.szahlen{display:grid;grid-template-colum",
+"weight:700}\n.brand .bwrap{margin-top:0}.tfwrap{position:relative;display:inline-block}.tfknopf{display:inline-flex;align-items:center;gap:6px}.tfknopf .pfeil{font-size:.75rem;color:var(--muted)}.tfmenu{min-width:230px;max-width:min(320px,calc(100vw - 32px));max-height:min(60vh,420px);overflow:auto}@media (max-width:520px){.tfmenu{left:auto;right:0;max-height:min(50vh,420px)}}.tfmenu{gap:2px}.tfmenu>*{flex:none}.tfmenu button{align-items:flex-start;line-height:1.25;padding-block:9px;text-align:left;min-height:0}.tfmenu .tfh{width:14px;color:var(--orange-ink);font-weight:700;flex:none}.tfmenu .tfg{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:4px}.szahlen{display:grid;grid-template-colum"
+],
+[
+"\"${f.zeit===\"monat\"}\">Monat</button>`}\n <select id=\"tkurs\" class=\"chip\" aria-label=\"Termine filtern\"><option value=\"\">Alle Termine</option>${kurse.length?`<optgroup label=\"Kurse\">${kurse.map(k=>`<option value=\"${k.id}\" ${f.kurs===k.id?\"selected\":\"\"}>${esc(kursKurz(k))}</option>`).join(\"\")}</optgroup>`:\"\"}${kls.length?`<optgroup label=\"Klassenkalender (alle Termine der Klasse)\">${kls.map(c=>`<option value=\"kl:${c}\" ${f.kurs===\"kl:\"+c?\"selected\":\"\"}>Klasse ${c}</option>`).join(\"\")}</optgroup>`:\"\"}<option value=\"klasse\" ${f.kurs===\"klasse\"?\"selected\":\"\"}>Nur Klassentermine</option><option value=\"schule\" ${f.kurs===\"schule\"?\"selected\":\"\"}>Nur Schultermine</option></select></div>`;\n\n st._neuVor=neuVor;if(f.zeit==",
+"\"${f.zeit===\"monat\"}\">Monat</button>`}\n ${(()=>{const opt=[[\"\",\"Alle Termine\"],[\"klasse\",\"Nur Klassentermine\"],[\"schule\",\"Nur Schultermine\"]];const akt=f.kurs===\"\"?\"Alle Termine\":f.kurs===\"klasse\"?\"Nur Klassentermine\":f.kurs===\"schule\"?\"Nur Schultermine\":f.kurs.startsWith(\"kl:\")?\"Klasse \"+esc(f.kurs.slice(3)):esc(kursKurz(K(f.kurs)||{name:\"Kurs\"}));const it=(v,l)=>`<button type=\"button\" role=\"menuitemradio\" aria-checked=\"${f.kurs===v}\" data-tfwahl=\"${v}\"><span class=\"tfh\" aria-hidden=\"true\">${f.kurs===v?\"✓\":\"\"}</span><span>${l}</span></button>`;\n return `<div class=\"tfwrap\"><button type=\"button\" class=\"chip tfknopf\" data-act=\"tfilter-menu\" aria-haspopup=\"true\" aria-expanded=\"${!!st.tfmenu}\" aria-label=\"Termine filtern, jetzt ${akt}\"><span>${akt}</span><span class=\"pfeil\" aria-hidden=\"true\">▾</span></button>${st.tfmenu?`<div class=\"bmenu tfmenu\" role=\"menu\">${opt.map(([v,l])=>it(v,l)).join(\"\")}${kurse.length?`<div class=\"tfg\">Kurse</div>${kurse.map(k=>it(k.id,esc(kursKurz(k)))).join(\"\")}`:\"\"}${kls.length?`<div class=\"tfg\">Klassenkalender</div>${kls.map(c=>it(\"kl:\"+c,\"Klasse \"+c)).join(\"\")}`:\"\"}</div>`:\"\"}</div>`})()}</div>`;\n\n st._neuVor=neuVor;if(f.zeit=="
+],
+[
+"hueler\")}\n\nconst APP_VERSION=\"202612071900\";\nfunction versionText(){return /^\\d{1",
+"hueler\")}\n\nconst APP_VERSION=\"202612071910\";\nfunction versionText(){return /^\\d{1"
+],
+[
+";\nfunction go(view,p={}){st.bmenu=false;if(view===\"start\"&&st.role===\"admin\"&&!N",
+";\nfunction go(view,p={}){st.bmenu=false;st.tfmenu=false;if(view===\"start\"&&st.role===\"admin\"&&!N"
+],
+[
+"ap\"))){st.bmenu=false;renderChrome()}if(kl){unterlageGesehen(K(kl.dataset.kuLink",
+"ap\"))){st.bmenu=false;renderChrome()}if(st.tfmenu&&!(e.target.closest&&e.target.closest(\".tfwrap\"))){st.tfmenu=false;render()}if(kl){unterlageGesehen(K(kl.dataset.kuLink"
+],
+[
+".bmenu=!st.bmenu;renderChrome();return}\n if(d.bereich){st.bmenu=false;const r=d.",
+".bmenu=!st.bmenu;renderChrome();return}\n if(d.act===\"tfilter-menu\"){st.tfmenu=!st.tfmenu;render();return}\n if(\"tfwahl\" in d){st.tfmenu=false;st.tfilter.kurs=d.tfwahl;render();return}\n if(d.bereich){st.bmenu=false;const r=d."
+]
+]
