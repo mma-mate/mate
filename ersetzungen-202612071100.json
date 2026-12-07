@@ -1,0 +1,42 @@
+[
+[
+"const klapp=(titel,pill,inhalt,offen)=>`<details class=\"panel klapp\"${offen?\" open\":\"\"}>",
+"const klapp=(titel,pill,inhalt,offen,key)=>`<details class=\"panel klapp\" data-klapp=\"${key}\"${(st.klapp&&key in st.klapp?st.klapp[key]:offen)?\" open\":\"\"}>"
+],
+[
+"\"l-korr\"),true)",
+"\"l-korr\"),true,\"l-korr\")"
+],
+[
+"\"l-fehlt\"),true)",
+"\"l-fehlt\"),true,\"l-fehlt\")"
+],
+[
+"\"l-frei\"),true)",
+"\"l-frei\"),true,\"l-frei\")"
+],
+[
+"\"l-antw\"),true)",
+"\"l-antw\"),true,\"l-antw\")"
+],
+[
+"Keine Fristen in den nächsten 7 Tagen.</li>`,!handy)",
+"Keine Fristen in den nächsten 7 Tagen.</li>`,!handy,\"l-frist\")"
+],
+[
+"Keine Termine in den nächsten zwei Wochen.</li>`,!handy)",
+"Keine Termine in den nächsten zwei Wochen.</li>`,!handy,\"l-ter\")"
+],
+[
+"st.antwortAuf=null;st.mehr={};",
+"st.antwortAuf=null;st.mehr={};st.klapp={};"
+],
+[
+"function kap(a,n,key){",
+"/* Auf- und Zuklappen der Startseiten-Bereiche merken, sonst klappt „Alle anzeigen“ beim Neuzeichnen zu */\ndocument.addEventListener(\"toggle\",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.klapp){st.klapp=st.klapp||{};st.klapp[d.dataset.klapp]=d.open}},true);\nfunction kap(a,n,key){"
+],
+[
+"const APP_VERSION=\"202612052000\"",
+"const APP_VERSION=\"202612071100\""
+]
+]
