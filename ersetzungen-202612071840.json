@@ -1,0 +1,46 @@
+[
+[
+"ps\" role=\"group\" aria-label=\"Ansicht\">${ZEIGEN}<button class=\"chip\" data-tz=\"woche\" aria-pressed=\"${f.zeit===\"woche\"}\">Nächste 7 Tage <span class=\"chipn\">${woche.length}</span></button><button class=\"chip\" data-tz=\"kommend\" aria-pressed=\"${f.zeit===\"kommend\"}\">Kommende <span class=\"chipn\">${kommend.length}</span></button><button class=\"chip\" data-tz=\"vergangen\" aria-pressed=\"${f.zeit===\"vergangen\"}\">Vergangene <span class=\"chipn\">${vergangen.length}</span></button><button class=\"chip\" data-tz=\"monat\" aria-pressed=\"${f.zeit===\"monat\"}\">Monat</button>\n ${lk&&f.kurs.startsWith(\"kl:\")?\"\":`<select id=\"tkurs\" class=\"chip\" aria-label=\"Termine filtern\"><option value=\"\">Alle Termine</option>${kurse.length?`<optgroup label=\"Kurse\">${kurse.map(k=>`<option value=\"${k.id}\" ${f.kurs===k.id?\"selected\":\"\"}>${esc(kursKurz(k))}</option>`).join(\"\")}</optgroup>`:\"\"}${kls.length?`<optgroup label=\"Klassenkalender (alle Kurse der Klasse)\">${kls.map(c=>`<option value=\"kl:${c}\" ${f.kurs===\"kl:\"+c?\"selected\":\"\"}>Klasse ${c}</option>`).join(\"\")}</optgroup>`:\"\"}<option value=\"klasse\" ${f.kurs===\"klasse\"?\"selected\":\"\"}>Nur Klassentermine</option><option value=\"schule\" ${f.kurs===\"schule\"?\"selected\":\"\"}>Nur Schultermine</option></select>`}</div>${lk&&f.kurs.startsWith(\"kl:\")&&kls.length>1?`<div class=\"chips\" role=\"group\" aria-label=\"Klasse wählen\" style=\"margin-top:8px\"><span class=\"lbl\" style=\"margin:0 4px 0 0\">Klasse:</span>${kls.map(c=>`<button class=\"chip\" data-tkl=\"${c}\" aria-pressed=\"${f.kurs===\"kl:\"+c}\">${c}</button>`).join(\"\")}</div>`:\"\"}`;\n\n st._neuVor=neuVor;if(f.zeit===\"mona",
+"ps\" role=\"group\" aria-label=\"Ansicht\">${lk&&f.zeit===\"monat\"?\"\":ZEIGEN+`<button class=\"chip\" data-tz=\"woche\" aria-pressed=\"${f.zeit===\"woche\"}\">Nächste 7 Tage <span class=\"chipn\">${woche.length}</span></button><button class=\"chip\" data-tz=\"kommend\" aria-pressed=\"${f.zeit===\"kommend\"}\">Kommende <span class=\"chipn\">${kommend.length}</span></button><button class=\"chip\" data-tz=\"vergangen\" aria-pressed=\"${f.zeit===\"vergangen\"}\">Vergangene <span class=\"chipn\">${vergangen.length}</span></button>`}${lk?\"\":`<button class=\"chip\" data-tz=\"monat\" aria-pressed=\"${f.zeit===\"monat\"}\">Monat</button>`}\n <select id=\"tkurs\" class=\"chip\" aria-label=\"Termine filtern\"><option value=\"\">Alle Termine</option>${kurse.length?`<optgroup label=\"Kurse\">${kurse.map(k=>`<option value=\"${k.id}\" ${f.kurs===k.id?\"selected\":\"\"}>${esc(kursKurz(k))}</option>`).join(\"\")}</optgroup>`:\"\"}${kls.length?`<optgroup label=\"Klassenkalender (alle Termine der Klasse)\">${kls.map(c=>`<option value=\"kl:${c}\" ${f.kurs===\"kl:\"+c?\"selected\":\"\"}>Klasse ${c}</option>`).join(\"\")}</optgroup>`:\"\"}<option value=\"klasse\" ${f.kurs===\"klasse\"?\"selected\":\"\"}>Nur Klassentermine</option><option value=\"schule\" ${f.kurs===\"schule\"?\"selected\":\"\"}>Nur Schultermine</option></select></div>`;\n\n st._neuVor=neuVor;if(f.zeit===\"mona"
+],
+[
+"n, Feedback und Kurse\\n- **Termine:** alle Termine und der Klassenkalender deiner Klassen\\n- **Admin:** nur, wenn du Admin bist\\n",
+"n, Feedback und Kurse\\n- **Termine:** als Liste oder Monat; im Filter wählst du einen Kurs, den Klassenkalender einer Klasse oder nur Schultermine\\n- **Admin:** nur, wenn du Admin bist\\n"
+],
+[
+"e du Abgaben und Feedback bekommst\\n- **Alle Termine** (im Bereich „Termine“): Termine der ",
+"e du Abgaben und Feedback bekommst\\n- **Liste** (im Bereich „Termine“): Termine der "
+],
+[
+"# Klassenkalender\\nIm Bereich „Termine“ → **„Klassenkalender“** siehst du alle Termine einer Klasse,",
+"# Klassenkalender\\nIm Bereich „Termine“ im Filter → **„Klasse …“** siehst du alle Termine einer Klasse,"
+],
+[
+"hueler\")}\n\nconst APP_VERSION=\"202612071830\";\nfunction versionText(){return /^\\d{1",
+"hueler\")}\n\nconst APP_VERSION=\"202612071840\";\nfunction versionText(){return /^\\d{1"
+],
+[
+"n]);if(b===\"termine\")return[[\"termine\",\"Alle Termine\",\"cal\",naechsteTermine(7).length,\"lehrkraft\"],...(kalKlassen().length?[[\"klassenkalender\",\"Klassenkalender\",\"people\",0,\"lehrkraft\"]]:[]),...(istAdmin()?[[\"termine\",\"Schultermine\",\"list\",0,\"admin\"]]:[])];const dl=dashL();retu",
+"n]);if(b===\"termine\")return[[\"termine\",\"Liste\",\"list\",naechsteTermine(7).length,\"lehrkraft\"],[\"tmonat\",\"Monat\",\"cal\",0,\"lehrkraft\"],...(istAdmin()?[[\"termine\",\"Schultermine\",\"home\",0,\"admin\"]]:[])];const dl=dashL();retu"
+],
+[
+"ole===\"lehrkraft\"&&st.view===\"termine\"&&String(st.tfilter.kurs).startsWith(\"kl:\")?\"klassenkalender\":[\"termin\",\"terminneu\"].includes(st.vie",
+"ole===\"lehrkraft\"&&st.view===\"termine\"&&st.tfilter.zeit===\"monat\"?\"tmonat\":[\"termin\",\"terminneu\"].includes(st.vie"
+],
+[
+"/span>`:\"\"}</button>`).join(\"\")}</nav>\n <button class=\"me\" data-go=\"profil\">${avatar(u)}<span><b>${esc(u.vn)} ${esc(u.nn)}</b><small>${esc(rollen)}</small></span></button>`;\n const KURZ={\"Alle Termine\":\"Termine\",\"Klassenkalender\":\"Klassen\",\"Termin anlegen\":\"Anlegen\",\"Startseite\":\"Start\",\"Schultermine\":\"Sch",
+"/span>`:\"\"}</button>`).join(\"\")}</nav>\n ${st.role===\"schueler\"?`<button class=\"me\" data-go=\"profil\">${avatar(u)}<span><b>${esc(u.vn)} ${esc(u.nn)}</b><small>${esc(rollen)}</small></span></button>`:\"\"}`;\n const KURZ={\"Startseite\":\"Start\",\"Schultermine\":\"Sch"
+],
+[
+"/></svg></button>${bereichWahl()}</span><button class=\"mb-me\" data-go=\"profil\" aria-label=\"Profil von ${esc(u.vn)} öffnen\" aria-current=\"${st.view===\"profil\"}\">${esc(u.vn)} ${avatar(u)}</button>`;\n document.querySelectorAll(\".demo [da",
+"/></svg></button>${bereichWahl()}</span>${st.role===\"schueler\"?`<button class=\"mb-me\" data-go=\"profil\" aria-label=\"Profil von ${esc(u.vn)} öffnen\" aria-current=\"${st.view===\"profil\"}\">${esc(u.vn)} ${avatar(u)}</button>`:\"\"}`;\n document.querySelectorAll(\".demo [da"
+],
+[
+"nSetzen(r)}if(d.bereich===\"termine\"){if(String(st.tfilter.kurs).startsWith(\"kl:\"))st.tfilter.kurs=\"\";go(\"termine\")}else go(d.bereich===\"adm",
+"nSetzen(r)}if(d.bereich===\"termine\"){if(st.tfilter.zeit===\"monat\")st.tfilter.zeit=\"woche\";go(\"termine\")}else go(d.bereich===\"adm"
+],
+[
+"(null,null,\"termine\");return}if(d.go===\"klassenkalender\"){const ks=kalKlassen();if(!String(st.tfilter.kurs).startsWith(\"kl:\")||!ks.includes(st.tfilter.kurs.slice(3)))st.tfilter.kurs=\"kl:\"+ks[0];st.tfilter.zeit=\"kommend\";go(\"termine\");return}if(d.go===\"termine\"&&st.role===\"lehrkraft\"&&String(st.tfilter.kurs).startsWith(\"kl:\"))st.tfilter.kurs=\"\";if(d.go===\"kursneu\"){Object.assign(kf,",
+"(null,null,\"termine\");return}if(d.go===\"tmonat\"){st.tfilter.zeit=\"monat\";st.tfilter.monat=0;go(\"termine\");return}if(d.go===\"termine\"&&st.role===\"lehrkraft\"&&st.tfilter.zeit===\"monat\")st.tfilter.zeit=\"woche\";if(d.go===\"kursneu\"){Object.assign(kf,"
+]
+]
