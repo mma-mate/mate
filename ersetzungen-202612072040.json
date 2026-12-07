@@ -1,0 +1,10 @@
+[
+[
+"ls.klapp>summary .pill{margin-left:auto}.grid2.lstart{grid-template-columns:repe",
+"ls.klapp>summary .pill{margin-left:auto}@media(min-width:481px){details.klapp>summary .klapp-r+.pill{margin-left:0}}.grid2.lstart{grid-template-columns:repe"
+],
+[
+"hueler\")}\n\nconst APP_VERSION=\"202612072030\";\nfunction versionText(){return /^\\d{1",
+"hueler\")}\n\nconst APP_VERSION=\"202612072040\";\nfunction versionText(){return /^\\d{1"
+]
+]
