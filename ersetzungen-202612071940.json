@@ -1,0 +1,10 @@
+[
+[
+"hueler\")}\n\nconst APP_VERSION=\"202612071930\";\nfunction versionText(){return /^\\d{1",
+"hueler\")}\n\nconst APP_VERSION=\"202612071940\";\nfunction versionText(){return /^\\d{1"
+],
+[
+"s(\"Guten Tag\")}, ${esc(T1.vn)}</h1><p>${fmtDate(NOW.getTime())}${korr.length?\" · \":\"\"}${korr.length?`${korr.length} Abgabe${korr.length===1?\"\":\"n\"} in ${nA} Aufgabe${nA===1?\"\":\"n\"} zu korrigieren`:\"\"}</p></div></div>\n ${(()=>{const ps=istA",
+"s(\"Guten Tag\")}, ${esc(T1.vn)}</h1><p>${NOW.toLocaleDateString(\"de-AT\",{weekday:\"long\"})}, ${String(NOW.getDate()).padStart(2,\"0\")}.${String(NOW.getMonth()+1).padStart(2,\"0\")}.${NOW.getFullYear()}</p></div></div>\n ${(()=>{const ps=istA"
+]
+]
