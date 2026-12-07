@@ -1465,7 +1465,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612071930";
+const APP_VERSION="202612071940";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -1857,7 +1857,7 @@ function vStartL(){const{korr,fristen,frei,antw,fehlt}=dashL();const proA={},ver
  const handy=matchMedia("(max-width:820px)").matches;const nA=Object.keys(proA).length;
  const ok=[!nA&&!fehlt.length&&"Alles korrigiert",!frei.length&&"Alles freigegeben",!antw.length&&"Keine neuen Fragen oder Antworten"].filter(Boolean);
  const klapp=(titel,pill,inhalt,offen,key)=>`<details class="panel klapp" data-klapp="${key}"${(st.klapp&&key in st.klapp?st.klapp[key]:offen)?" open":""}><summary><h2>${titel}</h2>${pill}</summary><ul class="list">${inhalt}</ul></details>`;
- return `<div class="head"><div><h1>${gruss("Guten Tag")}, ${esc(T1.vn)}</h1><p>${fmtDate(NOW.getTime())}${korr.length?" · ":""}${korr.length?`${korr.length} Abgabe${korr.length===1?"":"n"} in ${nA} Aufgabe${nA===1?"":"n"} zu korrigieren`:""}</p></div></div>
+ return `<div class="head"><div><h1>${gruss("Guten Tag")}, ${esc(T1.vn)}</h1><p>${NOW.toLocaleDateString("de-AT",{weekday:"long"})}, ${String(NOW.getDate()).padStart(2,"0")}.${String(NOW.getMonth()+1).padStart(2,"0")}.${NOW.getFullYear()}</p></div></div>
  ${(()=>{const ps=istAdmin()?[]:meldungen().filter(m=>m.typ==="pw"&&!m.erledigt&&U(m.u)&&U(m.u).rolle==="s"&&binKA(T1,U(m.u).klasse));return ps.length?`<section class="panel" style="border-color:var(--orange)"><header><h2>Passwort vergessen: deine Klasse</h2><span class="pill p-warn">${ps.length}</span></header><ul class="list">${ps.map(pwAnfrageZeile).join("")}</ul></section>`:""})()}
  ${(()=>{const pf=startPf();const H={
   admin:istAdmin()?startAdminTeile():null,
