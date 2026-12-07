@@ -1,0 +1,10 @@
+[
+[
+"<span class=\"big\">${s}</span><small>Demo-Auszug</small></button><button class=\"panel stat click\" data-go=\"lehrer\"><small>Lehrkräfte</small>",
+"<span class=\"big\">${s}</span><small>${window.MateApi?\"aktiv\":\"Demo-Auszug\"}</small></button><button class=\"panel stat click\" data-go=\"lehrer\"><small>Lehrkräfte</small>"
+],
+[
+"const APP_VERSION=\"202612071800\";",
+"const APP_VERSION=\"202612071810\";"
+]
+]
