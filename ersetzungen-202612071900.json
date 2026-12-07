@@ -1,0 +1,62 @@
+[
+[
+"play:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-height:34px}.bwahl:hover{background:var(--sunk)}.",
+"play:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--fg);border-radius:8px;padding:4px 6px;margin:0 -6px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;min-height:32px}.bwahl:hover{background:var(--sunk)}."
+],
+[
+"nt-weight:700}\n.brand .bwrap{margin-top:4px}.szahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}.szahlen .stat{padding:10px 12px}.szahlen .big{font-size:1.4rem}.szahlen small{font-size:.72rem}@media (max-width:520px){.szahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.mb-l{display:flex;align-items:center;gap:10px;min-width:0}\n.sgruppe{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 2px 10px}.sgruppe:first-of-type{margin-top:6px}\n.navgrp{margin:14px 12px 4px;font-size",
+"nt-weight:700}\n.brand .bwrap{margin-top:0}.szahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}.szahlen .stat{padding:10px 12px}.szahlen .big{font-size:1.4rem}.szahlen small{font-size:.72rem}@media (max-width:520px){.szahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.mb-l{display:flex;align-items:center;gap:10px;min-width:0}\n.sgruppe{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 2px 10px}.sgruppe:first-of-type{margin-top:6px}.sg-btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;margin:-4px -8px;border-radius:8px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--fg)}.sg-btn span{color:var(--orange);font-size:1.15em;line-height:1}.sg-btn:hover{background:var(--sunk)}.sg-btn:focus-visible{outline:2px solid var(--orange)}\n.navgrp{margin:14px 12px 4px;font-size"
+],
+[
+"ow-wrap:anywhere}\n\n.bottom{display:none}\n@media (max-width:820px), (pointer:coar",
+"ow-wrap:anywhere}\n\n.bottom{display:none}.bottom.leer{display:none!important}\n@media (max-width:820px), (pointer:coar"
+],
+[
+",\"a\":\"MATE ist in **Bereiche** geteilt. Neben dem Logo steht, wo du gerade bist, z. B",
+",\"a\":\"MATE ist in **Bereiche** geteilt. Unter dem Logo steht, wo du gerade bist, z. B"
+],
+[
+" was gerade ansteht, aus allen Bereichen\\n- **Aufgaben:** Aufgaben, Feedback und",
+" was gerade ansteht, aus allen Bereichen; ein Tipp auf eine Überschrift wie **„Aufgaben ›“** bringt dich in den Bereich\\n- **Aufgaben:** Aufgaben, Feedback und"
+],
+[
+"as **Logo** führt immer zur Startseite. Ein **Punkt** beim Pfeil heißt: In einem anderen Bereich gibt es etwas zu tun. Ganz unten in der Auswahl kommst du zu",
+"as **Logo** führt immer zur Startseite. Was zu tun ist, siehst du auf der Startseite. Ganz unten in der Auswahl kommst du zu"
+],
+[
+"es, was ansteht, geordnet nach Bereichen. Unter **Aufgaben**:\\n- **Zu korrigiere",
+"es, was ansteht, geordnet nach Bereichen. Ein Tipp auf eine Überschrift (z. B. **„Aufgaben ›“**) bringt dich in diesen Bereich. Unter **Aufgaben**:\\n- **Zu korrigiere"
+],
+[
+" „Termine“): Termine der nächsten 7 Tage\\n- **Punkt beim Bereich-Pfeil** neben dem Logo: In einem anderen Bereich gibt es etwas zu tun, die Zahlen stehen in der Auswahl\\n- **Feedback:** Antworten, Fragen und ",
+" „Termine“): Termine der nächsten 7 Tage\\n- **Feedback:** Antworten, Fragen und "
+],
+[
+"chueler\")}\n\nconst APP_VERSION=\"202612071840\";\nfunction versionText(){return /^\\d{1",
+"chueler\")}\n\nconst APP_VERSION=\"202612071900\";\nfunction versionText(){return /^\\d{1"
+],
+[
+"ereichL();const akt=B.find(x=>x[0]===b);const punkt=B.some(x=>x[0]!==b&&x[3]);\n return `<div class=\"bwrap\"><button type=\"button\" class=\"bwahl\" data-act=\"bereich-menu\" aria-haspopup=\"true\" aria-expanded=\"${!!st.bmenu}\" aria-label=\"Bereich wechseln, jetzt ${akt?akt[1]:\"Profil\"}\"><span>${akt?akt[1]:\"Bereiche\"}</span><span class=\"pfeil\" aria-hidden=\"true\">▾</span>${punkt?`<span class=\"count dot\" aria-hidden=\"true\"></span>`:\"\"}</button>${st.bmenu?`<div class=\"bmenu\" role=\"menu\">${B.map(([v,l,i,n])=>`<button type=\"button\" role=\"menuitem\" data-bereich=\"${v}\" aria-current=\"${b===v}\">${ico(i)}<span>${l}</span>${n?`<span class=\"count\">${n}</span>`:\"\"}</button>`).join(\"\")}<hr><button type=\"b",
+"ereichL();const akt=B.find(x=>x[0]===b);\n return `<div class=\"bwrap\"><button type=\"button\" class=\"bwahl\" data-act=\"bereich-menu\" aria-haspopup=\"true\" aria-expanded=\"${!!st.bmenu}\" aria-label=\"Bereich wechseln, jetzt ${akt?akt[1]:\"Profil\"}\"><span>${akt?akt[1]:\"Bereiche\"}</span><span class=\"pfeil\" aria-hidden=\"true\">▾</span></button>${st.bmenu?`<div class=\"bmenu\" role=\"menu\">${B.map(([v,l,i,n])=>`<button type=\"button\" role=\"menuitem\" data-bereich=\"${v}\" aria-current=\"${b===v}\">${ico(i)}<span>${l}</span></button>`).join(\"\")}<hr><button type=\"b"
+],
+[
+"const b=bereichL();if(b===\"start\")return bereicheL().map(([v,l,i,n])=>[\"b:\"+v,l,i,n]);if(b===\"termine\")return[[\"termine\",\"Lis",
+"const b=bereichL();if(b===\"start\")return[[\"start\",\"Übersicht\",\"home\",0]];if(b===\"termine\")return[[\"termine\",\"Lis"
+],
+[
+"ahreswechsel\":\"Wechsel\"};\n $(\"#bottom\").innerHTML=items.map(([v,l,i,n,ro])=>`<bu",
+"ahreswechsel\":\"Wechsel\"};\n $(\"#bottom\").classList.toggle(\"leer\",st.role!==\"schueler\"&&items.length<2);$(\"#bottom\").innerHTML=items.map(([v,l,i,n,ro])=>`<bu"
+],
+[
+"tartAdminBlock():\"\"}<h2 class=\"sgruppe\">Aufgaben</h2><div class=\"grid2 lstart\">${nA||feh",
+"tartAdminBlock():\"\"}<h2 class=\"sgruppe\"><button type=\"button\" class=\"sg-btn\" data-bereich=\"aufgaben\">Aufgaben<span aria-hidden=\"true\">›</span></button></h2><div class=\"grid2 lstart\">${nA||feh"
+],
+[
+",\"l-frist\")}\n </div><h2 class=\"sgruppe\">Termine</h2><div class=\"grid2 lstart\">${(()=>{c",
+",\"l-frist\")}\n </div><h2 class=\"sgruppe\"><button type=\"button\" class=\"sg-btn\" data-bereich=\"termine\">Termine<span aria-hidden=\"true\">›</span></button></h2><div class=\"grid2 lstart\">${(()=>{c"
+],
+[
+"(Boolean);\n return `<h2 class=\"sgruppe\">Admin</h2>${sk}${ok.length?`<div class=\"oklei",
+"(Boolean);\n return `<h2 class=\"sgruppe\"><button type=\"button\" class=\"sg-btn\" data-bereich=\"admin\">Admin<span aria-hidden=\"true\">›</span></button></h2>${sk}${ok.length?`<div class=\"oklei"
+]
+]
