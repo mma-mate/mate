@@ -1,0 +1,26 @@
+[
+[
+"n stehen bei den Aufgaben.\"}</p></div>${ad?`<button class=\"btn primary\" data-act=\"termin-neu\">${ico(\"plus\")}Schultermin anlegen</button>`:\"\"}</div>\n ${ad?ferienPanel()",
+"n stehen bei den Aufgaben.\"}</p></div>${lk||ad?`<button class=\"btn primary\" data-act=\"termin-neu\">${ico(\"plus\")}${ad?\"Schultermin anlegen\":\"Termin anlegen\"}</button>`:\"\"}</div>\n ${ad?ferienPanel()"
+],
+[
+"k und Kurse\\n- **Termine:** alle Termine, der Klassenkalender deiner Klassen und „Termin anlegen“\\n- **Admin:** nur, wenn du Admin bist\\n",
+"k und Kurse\\n- **Termine:** alle Termine und der Klassenkalender deiner Klassen\\n- **Admin:** nur, wenn du Admin bist\\n"
+],
+[
+" **„Termine“** (Auswahl neben dem Logo) → **„Termin anlegen“**, oder im Kurs unte",
+" **„Termine“** (Auswahl neben dem Logo) oben **„Termin anlegen“**, oder im Kurs unte"
+],
+[
+"hueler\")}\n\nconst APP_VERSION=\"202612071810\";\nfunction versionText(){return /^\\d{1",
+"hueler\")}\n\nconst APP_VERSION=\"202612071820\";\nfunction versionText(){return /^\\d{1"
+],
+[
+"nkalender\",\"people\",0,\"lehrkraft\"]]:[]),[\"terminneu\",\"Termin anlegen\",\"plus\",0,\"lehrkraft\"],...(istAdmin()?[[\"termine\",\"Schultermine",
+"nkalender\",\"people\",0,\"lehrkraft\"]]:[]),...(istAdmin()?[[\"termine\",\"Schultermine"
+],
+[
+"rs).startsWith(\"kl:\")?\"klassenkalender\":st.view===\"terminneu\"&&st.p.from!==\"kurs\"&&st.p.from!==\"start\"?\"terminneu\":[\"termin\",\"terminneu\"].includes(st.view)",
+"rs).startsWith(\"kl:\")?\"klassenkalender\":[\"termin\",\"terminneu\"].includes(st.view)"
+]
+]
