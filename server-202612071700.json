@@ -1,0 +1,12 @@
+[
+[
+"src/sync_speichern.php",
+"if ($ebene === 'klasse') return $b['rolle'] === 'l' && ($neu || ($t->autor ?? null) === $b['id']);",
+"if ($ebene === 'klasse') return $b['rolle'] === 'l' && ($neu || ($t->autor ?? null) === $b['id'] || ist_klassenadmin_einer_klasse((array)($t->klassen ?? []), $b));"
+],
+[
+"src/sync_speichern.php",
+"/** Kurstermine: Lehrkräfte des Kurses alles;",
+"/** Klassentermine: Klassenadmins (KV, Co-KV …) einer der Klassen dürfen alle ändern und löschen (Christian, 7. 12. 2026). $namen = Klassennamen */\nfunction ist_klassenadmin_einer_klasse(array $namen, array $b): bool\n{\n    $namen = array_values(array_filter($namen, 'is_string'));\n    if ($b['rolle'] !== 'l' || !$namen) return false;\n    return (bool)q_wert('SELECT 1 FROM klassenadmins ka JOIN klassen k ON k.id = ka.klasse_id WHERE ka.benutzer_id = ? AND k.name IN (' . in_liste($namen) . ')',\n        array_merge([$b['id']], $namen));\n}\n\n/** Kurstermine: Lehrkräfte des Kurses alles;"
+]
+]

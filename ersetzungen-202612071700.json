@@ -1,0 +1,90 @@
+[
+[
+"ght:18px;flex:none;vertical-align:-4px}\n.navgrp{margin:14px 12px 4px;font-size:.",
+"ght:18px;flex:none;vertical-align:-4px}\n.bereiche{display:flex;flex-wrap:wrap;gap:4px;margin:-8px 0 18px}.bereiche .ber{border:0;background:none;padding:7px 14px;border-radius:999px;font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);cursor:pointer;min-height:36px}.bereiche .ber:hover{background:var(--sunk)}.bereiche .ber[aria-current=\"true\"]{background:var(--fg);color:var(--surface)}.bereiche .ber.aus{opacity:.45;cursor:default}.bereiche .ber.aus:hover{background:none}@media (max-width:820px), (pointer:coarse) and (max-height:520px){.bereiche{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0;margin:-6px -4px 16px}.bereiche::-webkit-scrollbar{display:none}.bereiche .ber{flex:none;padding:7px 8px;font-size:.85rem}}\n.navgrp{margin:14px 12px 4px;font-size:."
+],
+[
+"turn true;return st.role===\"lehrkraft\"&&t.autor===T1.id}\nfunction terminWer(t){const e=tEbene(t",
+"turn true;return st.role===\"lehrkraft\"&&(t.autor===T1.id||(e===\"klasse\"&&(t.klassen||[]).some(c=>binKA(T1,c))))}\nfunction terminWer(t){const e=tEbene(t"
+],
+[
+"||(t.klassen||[]).some(c=>kl.includes(c));return true})}\n/* Klassenkalender für ",
+"||(t.klassen||[]).some(c=>kl.includes(c)||binKA(T1,c));return true})}\n/* Klassenkalender für "
+],
+[
+"))].map(K).filter(Boolean);const kls=lk?lkKlassen():[];\n if(f.kurs){if(f.kurs.startsWith(",
+"))].map(K).filter(Boolean);const kls=lk?kalKlassen().sort():[];\n if(f.kurs){if(f.kurs.startsWith("
+],
+[
+" const kopf=`<div class=\"head\"><div><h1>Termine</h1><p>${ad?\"Schultermine wie Ferien, schulautonome Tage und Elternsprechtage, für die ganze Schule oder einzelne Schulstufen.\":lk?\"Termine deiner Kurse und Klassen und die Schultermine. Im Filter findest du den Klassenkalender.\":\"Schularbeiten, Tests, Klassen- und Schultermine.\"}${ad?\"\":\" Abgabefristen stehen bei den Aufgaben.\"}</p></div>${lk||ad?`<button class=\"btn primary\" data-act=\"termin-neu\">${ico(\"plus\")}${ad?\"Schultermin anlegen\":\"Termin anlegen\"}</button>`:\"\"}</div>\n ${ad?ferienPanel()",
+" const kopf=`<div class=\"head\"><div><h1>${lk&&f.kurs.startsWith(\"kl:\")?\"Klassenkalender \"+esc(f.kurs.slice(3)):\"Termine\"}</h1><p>${ad?\"Schultermine wie Ferien, schulautonome Tage und Elternsprechtage, für die ganze Schule oder einzelne Schulstufen.\":lk&&f.kurs.startsWith(\"kl:\")?\"Alle Termine der Klasse, auch Schularbeiten und Tests aus Kursen anderer Lehrkräfte.\":lk?\"Termine deiner Kurse und Klassen und die Schultermine.\":\"Schularbeiten, Tests, Klassen- und Schultermine.\"}${ad?\"\":\" Abgabefristen stehen bei den Aufgaben.\"}</p></div>${ad?`<button class=\"btn primary\" data-act=\"termin-neu\">${ico(\"plus\")}Schultermin anlegen</button>`:\"\"}</div>\n ${ad?ferienPanel()"
+],
+[
+"d=\"${f.zeit===\"monat\"}\">Monat</button>\n <select id=\"tkurs\" class=\"chip\" aria-label=\"Termine filtern\"><option value=\"\">Alle Termine</option>${kurse.length?`<optgroup label=\"Kurse\">${kurse.map(k=>`<option value=\"${k.id}\" ${f.kurs===k.id?\"selected\":\"\"}>${esc(kursKurz(k))}</option>`).join(\"\")}</optgroup>`:\"\"}${kls.length?`<optgroup label=\"Klassenkalender (alle Kurse der Klasse)\">${kls.map(c=>`<option value=\"kl:${c}\" ${f.kurs===\"kl:\"+c?\"selected\":\"\"}>Klasse ${c}</option>`).join(\"\")}</optgroup>`:\"\"}<option value=\"klasse\" ${f.kurs===\"klasse\"?\"selected\":\"\"}>Nur Klassentermine</option><option value=\"schule\" ${f.kurs===\"schule\"?\"selected\":\"\"}>Nur Schultermine</option></select></div>${f.kurs&&f.kurs.startsWith(\"kl:\")?chint(\"Klassenkalender \"+f.kurs.slice(3)+\":\",\"Alle Termine der Klasse, auch Schularbeiten und Tests aus Kursen anderer Lehrkräfte.\"):\"\"}`;\n\n st._neuVor=neuVor;if(f.zeit===\"",
+"d=\"${f.zeit===\"monat\"}\">Monat</button>\n ${lk&&f.kurs.startsWith(\"kl:\")?\"\":`<select id=\"tkurs\" class=\"chip\" aria-label=\"Termine filtern\"><option value=\"\">Alle Termine</option>${kurse.length?`<optgroup label=\"Kurse\">${kurse.map(k=>`<option value=\"${k.id}\" ${f.kurs===k.id?\"selected\":\"\"}>${esc(kursKurz(k))}</option>`).join(\"\")}</optgroup>`:\"\"}${kls.length?`<optgroup label=\"Klassenkalender (alle Kurse der Klasse)\">${kls.map(c=>`<option value=\"kl:${c}\" ${f.kurs===\"kl:\"+c?\"selected\":\"\"}>Klasse ${c}</option>`).join(\"\")}</optgroup>`:\"\"}<option value=\"klasse\" ${f.kurs===\"klasse\"?\"selected\":\"\"}>Nur Klassentermine</option><option value=\"schule\" ${f.kurs===\"schule\"?\"selected\":\"\"}>Nur Schultermine</option></select>`}</div>${lk&&f.kurs.startsWith(\"kl:\")&&kls.length>1?`<div class=\"chips\" role=\"group\" aria-label=\"Klasse wählen\" style=\"margin-top:8px\"><span class=\"lbl\" style=\"margin:0 4px 0 0\">Klasse:</span>${kls.map(c=>`<button class=\"chip\" data-tkl=\"${c}\" aria-pressed=\"${f.kurs===\"kl:\"+c}\">${c}</button>`).join(\"\")}</div>`:\"\"}`;\n\n st._neuVor=neuVor;if(f.zeit===\""
+],
+[
+"t versuchen“.\"}],\"lehrkraft\":[{\"f\":\"Was zeigt meine Startseite?\",\"a\":\"",
+"t versuchen“.\"}],\"lehrkraft\":[{\"f\":\"Was sind „Aufgaben“, „Termine“, „Noten“ und „Datenraum“ ganz oben?\",\"a\":\"MATE ist in **Bereiche** geteilt. Oben wechselst du zwischen ihnen, darunter (am Handy unten) steht das Menü des Bereichs.\\n- **Aufgaben:** Startseite, Aufgaben, Feedback und Kurse\\n- **Termine:** alle Termine, der Klassenkalender deiner Klassen und „Termin anlegen“\\n- **Noten** und **Datenraum** kommen mit einem späteren Update, darum sind sie noch grau.\\n- **Admin** siehst du nur, wenn du Admin bist.\\n\\nDie Kinder sehen keine Bereiche: Bei ihnen bleibt alles wie bisher.\"},{\"f\":\"Was zeigt meine Startseite?\",\"a\":\""
+],
+[
+"e du Abgaben und Feedback bekommst\\n- **Termine:** Termine der nächsten 7 Tage\\n- **Feedba",
+"e du Abgaben und Feedback bekommst\\n- **Alle Termine** (im Bereich „Termine“): Termine der nächsten 7 Tage\\n- **Feedba"
+],
+[
+"en, Tests und Klassentermine ein?\",\"a\":\"Unter „Termine“ oder im Kurs unter „Termine“ → **„Termin anlegen“**.\\n## Schularbeiten und Tests\\nBei „Art“",
+"en, Tests und Klassentermine ein?\",\"a\":\"Oben im Bereich **„Termine“** → **„Termin anlegen“**, oder im Kurs unter „Termine“.\\n## Schularbeiten und Tests\\nBei „Art“"
+],
+[
+"mine wie Wandertag oder Projektwoche an.\\n\\n! Als Klassenadmin kannst du Schula",
+"mine wie Wandertag oder Projektwoche an. Ändern und löschen kann sie, wer sie eingetragen hat, und die **Klassenadmins** der Klasse (KV, Co-KV …).\\n## Klassenkalender\\nIm Bereich „Termine“ → **„Klassenkalender“** siehst du alle Termine einer Klasse, auch Schularbeiten und Tests anderer Lehrkräfte.\\n\\n! Als Klassenadmin kannst du Schula"
+],
+[
+"chueler\")}\n\nconst APP_VERSION=\"202612071530\";\nfunction versionText(){return /^\\d{1",
+"chueler\")}\n\nconst APP_VERSION=\"202612071700\";\nfunction versionText(){return /^\\d{1"
+],
+[
+"(){return st.role===\"schueler\"?ME_S:T1}\nfunction navItems(){\n if(st.role===\"schu",
+"(){return st.role===\"schueler\"?ME_S:T1}\n/* Bereiche (Christian, 7. 12. 2026): Aufgaben, Termine, Noten, Datenraum, für Admins zusätzlich Admin (Name nicht „Verwaltung“, das wird eine Rolle). Noten und Datenraum kommen später (ausgegraut).\n   Kinder sehen keine Bereiche. Schultermine bleiben in der Verwaltung. */\nfunction kaKlassen(){return st.role===\"lehrkraft\"?(db.klassen||[]).filter(c=>binKA(T1,c)):[]}\nfunction kalKlassen(){return [...new Set([...kaKlassen(),...lkKlassen()])]}\nfunction bereichL(){return [\"termine\",\"termin\",\"terminneu\"].includes(st.view)&&![\"kurs\",\"start\"].includes(st.p.from)?\"termine\":\"aufgaben\"}\nfunction bereichLeiste(){if(![\"lehrkraft\",\"admin\"].includes(st.role)||!st.angemeldet||[\"recht\",\"hilfe\"].includes(st.view))return\"\";const b=st.role===\"admin\"?\"admin\":bereichL();const adm=me().admin&&!NUR_SCHUELER;\n return `<nav class=\"bereiche\" aria-label=\"Bereiche\">${[[\"aufgaben\",\"Aufgaben\"],[\"termine\",\"Termine\"],[\"noten\",\"Noten\"],[\"datenraum\",\"Datenraum\"],...(adm?[[\"admin\",\"Admin\"]]:[])].map(([v,l])=>[\"noten\",\"datenraum\"].includes(v)?`<button type=\"button\" class=\"ber aus\" data-act=\"bereich-bald\" data-b=\"${l}\" aria-disabled=\"true\">${l}</button>`:`<button type=\"button\" class=\"ber\" data-bereich=\"${v}\" aria-current=\"${b===v}\">${l}</button>`).join(\"\")}</nav>`}\nfunction navItems(){\n if(st.role===\"schu"
+],
+[
+"\"Claude\",\"link\"]]}\nfunction lehrItems(){const dl=dashL();return[[\"start\",\"Startseite\",\"home\"],[\"aufgaben\",\"Aufgaben\",\"tasks\",new Set(dl.korr.map(x=>x.a.id)).size],[\"termine\",\"Termine\",\"cal\",naechsteTermine(7).length],[\"feedback\",\"Feedback\",\"chat\",dl.antw.",
+"\"Claude\",\"link\"]]}\nfunction lehrItems(){if(st.role===\"lehrkraft\"&&bereichL()===\"termine\")return[[\"termine\",\"Alle Termine\",\"cal\",naechsteTermine(7).length],...(kalKlassen().length?[[\"klassenkalender\",\"Klassenkalender\",\"people\"]]:[]),[\"terminneu\",\"Termin anlegen\",\"plus\"]];const dl=dashL();return[[\"start\",\"Startseite\",\"home\"],[\"aufgaben\",\"Aufgaben\",\"tasks\",new Set(dl.korr.map(x=>x.a.id)).size],[\"feedback\",\"Feedback\",\"chat\",dl.antw."
+],
+[
+"aBereich(st.view):null;const cur=curA||([\"termin\",\"terminneu\"].includes(st.view)?(st.p.from===\"kurs\"?\"kurse\":\"termine\"):st.view===\"profil\"?\"\":st.vi",
+"aBereich(st.view):null;const cur=curA||(st.role===\"lehrkraft\"&&st.view===\"termine\"&&String(st.tfilter.kurs).startsWith(\"kl:\")?\"klassenkalender\":st.view===\"terminneu\"&&st.p.from!==\"kurs\"&&st.p.from!==\"start\"?\"terminneu\":[\"termin\",\"terminneu\"].includes(st.view)?(st.p.from===\"kurs\"?\"kurse\":st.p.from===\"start\"?\"start\":\"termine\"):st.view===\"profil\"?\"\":st.vi"
+],
+[
+"ss=\"nav\" aria-label=\"Hauptnavigation\">${(istAdm?lehrItems():items).map(([v,l,i,n])=>`<button data-go=\"${v}\" ${istAdm?'data-rolle=\"lehrkraft\"':\"\"} aria-current=\"${st.role!==\"admin\"&&cur===v}\">${ico(i)}<span>${l}</span>${n===true?`<span class=\"count dot\"></span>`:n?`<span class=\"count\">${n}</span>`:\"\"}</button>`).join(\"\")}${istAdm?`<div class=\"navgrp\">Verwaltung</div>${adminItems().map(([v,l,i,n])=>`<button data-go=\"${v}\" data-rolle=\"admin\" aria-current=\"${st.role===\"admin\"&&cur===v}\">${ico(i)}<span>${l}</span>${n?`<span class=\"count\">${n}</span>`:\"\"}</button>`).join(\"\")}`:\"\"}</nav>\n <button class=\"me\" data-go=\"pro",
+"ss=\"nav\" aria-label=\"Hauptnavigation\">${items.map(([v,l,i,n])=>`<button data-go=\"${v}\" aria-current=\"${cur===v}\">${ico(i)}<span>${l}</span>${n===true?`<span class=\"count dot\"></span>`:n?`<span class=\"count\">${n}</span>`:\"\"}</button>`).join(\"\")}</nav>\n <button class=\"me\" data-go=\"pro"
+],
+[
+"/small></span></button>`;\n const KURZ={\"Übersicht\":\"Start\",\"Meine Aufgaben\":\"Auf",
+"/small></span></button>`;\n const KURZ={\"Alle Termine\":\"Termine\",\"Klassenkalender\":\"Klassen\",\"Termin anlegen\":\"Anlegen\",\"Übersicht\":\"Start\",\"Meine Aufgaben\":\"Auf"
+],
+[
+"52V64.62H730.22V90.65Z\"/></svg></button>${istAdm?`<button type=\"button\" class=\"mb-bereich\" data-go=\"start\" data-rolle=\"${st.role===\"admin\"?\"lehrkraft\":\"admin\"}\">${st.role===\"admin\"?\"Unterricht\":\"Verwaltung\"}</button>`:\"\"}<button class=\"mb-me\" data-go=\"profil\" a",
+"52V64.62H730.22V90.65Z\"/></svg></button><button class=\"mb-me\" data-go=\"profil\" a"
+],
+[
+" class=\"head\"><div><h1>Übersicht</h1><p>Verwaltung · Schuljahr ${SJ}</p></div></div>\n ${sa",
+" class=\"head\"><div><h1>Übersicht</h1><p>Admin · Schuljahr ${SJ}</p></div></div>\n ${sa"
+],
+[
+"\"#main\").innerHTML=`<div class=\"wrap\">${h}<footer class=\"legal\">${rechtLinks()}<",
+"\"#main\").innerHTML=`<div class=\"wrap\">${bereichLeiste()}${h}<footer class=\"legal\">${rechtLinks()}<"
+],
+[
+"loseModal();return}\n const d=t.dataset;\n if(d.role){if(NUR_SCHUELER&&d.role===\"a",
+"loseModal();return}\n const d=t.dataset;\n if(d.bereich){if(d.bereich===\"admin\"){if(st.role!==\"admin\"){st.role=\"admin\";if(st.angemeldet)loginSetzen(\"admin\")}go(\"start\");return}if(st.role!==\"lehrkraft\"){st.role=\"lehrkraft\";if(st.angemeldet)loginSetzen(\"lehrkraft\")}if(d.bereich===\"termine\"){if(String(st.tfilter.kurs).startsWith(\"kl:\"))st.tfilter.kurs=\"\";go(\"termine\")}else go(\"start\");return}\n if(d.act===\"bereich-bald\"){toast(`Den Bereich „${d.b}“ gibt es noch nicht. Er kommt mit einem späteren MATE-Update.`);return}\n if(d.role){if(NUR_SCHUELER&&d.role===\"a"
+],
+[
+"enTermin,from:d.from||st.view});return}\n if(d.tz){st.tfilter.zeit=d.tz;if(d.tz==",
+"enTermin,from:d.from||st.view});return}\n if(d.tkl){st.tfilter.kurs=\"kl:\"+d.tkl;render();return}\n if(d.tz){st.tfilter.zeit=d.tz;if(d.tz=="
+],
+[
+"{startAufgabe(d.kurs);return}if(d.go===\"kursneu\"){Object.assign(kf,{vorlage:\"\",b",
+"{startAufgabe(d.kurs);return}if(d.go===\"terminneu\"){startTermin(null,null,\"termine\");return}if(d.go===\"klassenkalender\"){const ks=kalKlassen();if(!String(st.tfilter.kurs).startsWith(\"kl:\")||!ks.includes(st.tfilter.kurs.slice(3)))st.tfilter.kurs=\"kl:\"+ks[0];st.tfilter.zeit=\"kommend\";go(\"termine\");return}if(d.go===\"termine\"&&st.role===\"lehrkraft\"&&String(st.tfilter.kurs).startsWith(\"kl:\"))st.tfilter.kurs=\"\";if(d.go===\"kursneu\"){Object.assign(kf,{vorlage:\"\",b"
+]
+]
