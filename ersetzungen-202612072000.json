@@ -1,0 +1,18 @@
+[
+[
+"ax-height:min(60vh,420px);overflow:auto}@media (max-width:520px){.tfmenu{left:auto;right:0;max-height:min(50vh,420px)}}.tfmenu{gap:2px}.tfmenu>*{flex:none}.tfm",
+"ax-height:min(60vh,420px);overflow:auto}.tfmenu{gap:2px}.tfmenu>*{flex:none}.tfm"
+],
+[
+"schueler\")}\n\nconst APP_VERSION=\"202612071950\";\nfunction versionText(){return /^\\d{1",
+"schueler\")}\n\nconst APP_VERSION=\"202612072000\";\nfunction versionText(){return /^\\d{1"
+],
+[
+"ndende Fristen\",ter:\"Nächste Termine\"};\nfunction startPf(){const x=(T1&&T1.start",
+"ndende Fristen\",ter:\"Nächste Termine\"};\n/* Filter-Auswahl im Bild halten: nicht links/rechts hinaus, nicht unter die Leiste unten */\nfunction tfLage(){const m=document.querySelector(\".tfmenu\");if(!m)return;const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.left=\"auto\";m.style.right=\"0\"}const r2=m.getBoundingClientRect();if(r2.left<8){m.style.right=\"auto\";m.style.left=(8-r2.left)+\"px\"}const b=document.querySelector(\"#bottom\");const unten=b&&getComputedStyle(b).display!==\"none\"?b.getBoundingClientRect().top:innerHeight;m.style.maxHeight=Math.max(200,unten-m.getBoundingClientRect().top-12)+\"px\"}\nfunction startPf(){const x=(T1&&T1.start"
+],
+[
+"er-menu\"){st.tfmenu=!st.tfmenu;render();return}\n if(\"tfwahl\" in d){st.tfmenu=fal",
+"er-menu\"){st.tfmenu=!st.tfmenu;render();tfLage();return}\n if(\"tfwahl\" in d){st.tfmenu=fal"
+]
+]
