@@ -1,0 +1,130 @@
+[
+[
+"p:1px solid var(--line);margin-top:4px}.szahlen{display:grid;grid-template-colum",
+"p:1px solid var(--line);margin-top:4px}.wrap>.sgruppe{margin-bottom:-8px}.sgruppe+.okleiste{margin-top:-6px;margin-bottom:-8px}.hilfe{max-width:none}.body.hilfe details{margin-inline:-18px;padding-inline:18px}.hilfe summary,.hilfe .hilfe-a,.hilfe>p{max-width:72ch}.tfpre{color:var(--muted);font-weight:500}.nurhandy{display:none}.hliste li{display:flex;align-items:center;gap:10px;padding:10px 14px}.hliste li>input{flex:none;margin:0}.hl-t{display:flex;flex-direction:column;min-width:0;flex:1}.hl-n{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hl-t small{color:var(--muted);overflow-wrap:anywhere;font-size:.82rem}.hlkopf{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.88rem}@media (max-width:640px){.nurhandy{display:block}.chips .nurhandy{display:contents}.nurpc{display:none}}.szahlen{display:grid;grid-template-colum"
+],
+[
+"ahl(id){const so=sortState(id,\"klasse\");return `<div class=\"chips sortwahl\" role=\"group\" aria-label=\"Kurse sortieren\"><span class=\"lbl-inline\">Sortieren:</span>${[[\"klasse\",\"nach Klasse\"],[\"name\",\"nach Fach\"]].map(([v,l])=>`<button type=\"button\" class=\"chip\" data-ksort=\"${v}\" data-st=\"${id}\" aria-pressed=\"${so.key===v}\">${l}</button>`).join(\"\")}</div>`}\n/* ohne Eintrag gilt in Kurs",
+"ahl(id){const so=sortState(id,\"klasse\");if(!WAHL_SET[\"ks_\"+id])WAHL_SET[\"ks_\"+id]=v=>{st.sorts[id]={key:v,dir:1};sortMerken()};return `<div class=\"chips sortwahl\" role=\"group\" aria-label=\"Kurse sortieren\">${wahlMenu(\"ks_\"+id,so.key,[[\"klasse\",\"Nach Klasse\"],[\"name\",\"Nach Fach\"]],\"Kurse sortieren\",\"Sortieren:\")}</div>`}\n/* ohne Eintrag gilt in Kurs"
+],
+[
+"stringify(o))}catch(e){}}\nfunction aSortChips(v){return `<div class=\"chips\" role=\"group\" aria-label=\"Sortierung\" style=\"margin-top:-6px\"><span class=\"clabel\">Sortieren:</span>${[[\"nr\",\"Neueste zuerst\"],[\"frist\",\"Nach Frist\"]].map(([x,l])=>`<button class=\"chip\" data-asort=\"${x}\" aria-pressed=\"${v===x}\">${l}</button>`).join(\"\")}</div>`}\nconst ZEIGEN=`<span class=\"clabel\">Zei",
+"stringify(o))}catch(e){}}\nfunction aSortWahlMenu(v){return wahlMenu(\"asort\",v,[[\"nr\",\"Neueste zuerst\"],[\"frist\",\"Nach Frist\"]],\"Sortieren\",\"Sortieren:\")}\nconst ZEIGEN=`<span class=\"clabel\">Zei"
+],
+[
+"getTime()}\nfunction datumLang(t){return new Date(t).toLocaleDateString(\"de-AT\",{day:\"numeric\",month:\"long\",year:\"numeric\"})}\n/* Löschlauf: Abgabe-Dateien (Fotos, ",
+"getTime()}\nfunction datumLang(t){return tmJ(t)}\n/* Löschlauf: Abgabe-Dateien (Fotos, "
+],
+[
+"ton></div></div></section>`}).join(\"\")}\nfunction vTermine(){const f=st.tfilter;l",
+"ton></div></div></section>`}).join(\"\")}\n/* Einheitliche Auswahl für Filter und Sortierung (Christian, 7. 12. 2026): überall wie bei den Terminen, nie die Systemliste.\n   items: [wert,label] oder [gruppenname] als Zwischenüberschrift. Labels müssen schon escaped sein. */\nfunction wahlMenu(id,akt,items,aria,pre){const it=([v,l])=>`<button type=\"button\" role=\"menuitemradio\" aria-checked=\"${akt===v}\" data-tfwahl=\"${esc(v)}\" data-wm=\"${id}\"><span class=\"tfh\" aria-hidden=\"true\">${akt===v?\"✓\":\"\"}</span><span>${l}</span></button>`;const lab=(items.find(x=>x.length===2&&x[0]===akt)||items.find(x=>x.length===2)||[\"\",\"\"])[1];const auf=st.tfmenu===id;\n return `<div class=\"tfwrap\"><button type=\"button\" class=\"chip tfknopf\" data-act=\"tfilter-menu\" data-wm=\"${id}\" aria-haspopup=\"true\" aria-expanded=\"${auf}\" aria-label=\"${aria}, jetzt ${lab}\">${pre?`<span class=\"tfpre\">${pre}</span>`:\"\"}<span>${lab}</span><span class=\"pfeil\" aria-hidden=\"true\">▾</span></button>${auf?`<div class=\"bmenu tfmenu\" role=\"menu\">${items.map(x=>x.length===1?`<div class=\"tfg\">${x[0]}</div>`:it(x)).join(\"\")}</div>`:\"\"}</div>`}\nconst WAHL_SET={termine:v=>{st.tfilter.kurs=v},akurs:v=>{st.afilter.kurs=v},asort:v=>{aSortMerken(v)},lsort:v=>{st.lsort=v},ffkurs:v=>{st.ffilter.kurs=v},fkurs:v=>{st.filter.kurs=v},skl:v=>{st.p.kl=v},\n as:v=>{st.sorts.as={key:v,dir:1};sortMerken()},al:v=>{st.sorts.al={key:v,dir:v===\"kurse\"||v===\"admin\"?-1:1};sortMerken()}};\nfunction kursItems(ks){return [[\"\",\"Alle Kurse\"],...ks.map(k=>[k.id,esc(kursKurz(k))])]}\nfunction vTermine(){const f=st.tfilter;l"
+],
+[
+"{vergangen.length}</span></button>`}${lk?\"\":`<button class=\"chip\" data-tz=\"monat\" aria-pressed=\"${f.zeit===\"monat\"}\">Monat</button>`}\n ${(()=>{const opt=[[\"\",\"Alle Termine\"],[\"klasse\",\"Nur Klassentermine\"],[\"schule\",\"Nur Schultermine\"]];const akt=f.kurs===\"\"?\"Alle Termine\":f.kurs===\"klasse\"?\"Nur Klassentermine\":f.kurs===\"schule\"?\"Nur Schultermine\":f.kurs.startsWith(\"kl:\")?\"Klasse \"+esc(f.kurs.slice(3)):esc(kursKurz(K(f.kurs)||{name:\"Kurs\"}));const it=(v,l)=>`<button type=\"button\" role=\"menuitemradio\" aria-checked=\"${f.kurs===v}\" data-tfwahl=\"${v}\"><span class=\"tfh\" aria-hidden=\"true\">${f.kurs===v?\"✓\":\"\"}</span><span>${l}</span></button>`;\n return `<div class=\"tfwrap\"><button type=\"button\" class=\"chip tfknopf\" data-act=\"tfilter-menu\" aria-haspopup=\"true\" aria-expanded=\"${!!st.tfmenu}\" aria-label=\"Termine filtern, jetzt ${akt}\"><span>${akt}</span><span class=\"pfeil\" aria-hidden=\"true\">▾</span></button>${st.tfmenu?`<div class=\"bmenu tfmenu\" role=\"menu\">${opt.map(([v,l])=>it(v,l)).join(\"\")}${kurse.length?`<div class=\"tfg\">Kurse</div>${kurse.map(k=>it(k.id,esc(kursKurz(k)))).join(\"\")}`:\"\"}${kls.length?`<div class=\"tfg\">Klassenkalender</div>${kls.map(c=>it(\"kl:\"+c,\"Klasse \"+c)).join(\"\")}`:\"\"}</div>`:\"\"}</div>`})()}</div>`;\n\n st._neuVor=neuVor;if(f.zeit",
+"{vergangen.length}</span></button>`}${lk||ad?\"\":`<button class=\"chip\" data-tz=\"monat\" aria-pressed=\"${f.zeit===\"monat\"}\">Monat</button>`}\n ${wahlMenu(\"termine\",f.kurs,[[\"\",\"Alle Termine\"],[\"klasse\",\"Nur Klassentermine\"],[\"schule\",\"Nur Schultermine\"],...(kurse.length?[[\"Kurse\"],...kurse.map(k=>[k.id,esc(kursKurz(k))])]:[]),...(kls.length?[[\"Klassenkalender\"],...kls.map(c=>[\"kl:\"+c,\"Klasse \"+c])]:[])],\"Termine filtern\")}</div>`;\n\n st._neuVor=neuVor;if(f.zeit"
+],
+[
+"HULE.mail}\">${SCHULE.mail}</a>.</p>`}};\nfunction vRecht(){const key=RECHT[st.p.s",
+"HULE.mail}\">${SCHULE.mail}</a>.</p>`}};\n/* Zurück-Links nennen das Ziel (Christian, 7. 12. 2026): Hilfe und Rechtliches führen zur Seite, von der man kam */\nconst HV_NAME={start:\"Startseite\",aufgaben:\"Aufgaben\",feedback:\"Feedback\",kurse:\"Kurse\",termine:\"Termine\",termin:\"Termine\",profil:\"Profil\",benutzer:\"Benutzer\",schueler:\"Benutzer\",lehrer:\"Benutzer\",archiv:\"Benutzer\",schule:\"Schule\",klassen:\"Schule\",faecher:\"Schule\",schuljahr:\"Schuljahr\",wechsel:\"Schuljahr\",claude:\"Claude-Connector\",abgabe:\"Abgabe\",aufgabe:\"Aufgabe\"};\nfunction hvZurueck(){const z=st.hvVon;if(!z||z.view===\"start\"||!HV_NAME[z.view])return `<button class=\"crumb\" data-go=\"start\">← Startseite</button>`;const k=z.view===\"kurs\"&&K(z.p.id);return `<button class=\"crumb\" data-act=\"hv-zurueck\">← ${k?esc(kursKurz(k)):HV_NAME[z.view]}</button>`}\nfunction vRecht(){const key=RECHT[st.p.s"
+],
+[
+"T[key];\n return `<div class=\"head\"><div><button class=\"crumb\" data-go=\"start\">${st.angemeldet?\"← Zurück zu MATE\":\"← Zur Anmeldung\"}</button><h1>${r.t}</h1></div></div>\n <div class=",
+"T[key];\n return `<div class=\"head\"><div>${st.angemeldet?hvZurueck():`<button class=\"crumb\" data-go=\"start\">← Zur Anmeldung</button>`}<h1>${r.t}</h1></div></div>\n <div class="
+],
+[
+"* (Passwort, Claude-Connector, Abmelden).\\n\\nNoten und Datenraum kommen mit eine",
+"* (Passwort, Claude-Connector, Abmelden) und zur **Hilfe**. Dort zeigt das Menü nur „Profil“ und „Hilfe“; der Link oben führt zur Seite zurück, von der du gekommen bist.\\n\\n**Filter und Sortierung** wählst du überall gleich: Tippe auf den Knopf mit ▾ (z. B. **„Alle Kurse ▾“** oder **„Sortieren: Neueste zuerst ▾“**) und wähle aus der Liste.\\n\\nNoten und Datenraum kommen mit eine"
+],
+[
+"\",\"a\":\"1. Im Kurs unter „Aufgaben“ → **„Neue Aufgabe“** – oder im Menü „Aufgaben“, dann zuer",
+"\",\"a\":\"1. Im Kurs unter „Aufgaben“ → **„Aufgabe anlegen“** – oder im Menü „Aufgaben“, dann zuer"
+],
+[
+" die neueste oben\\n- **Unter „Aufgaben“:** „Neueste zuerst“ oder „Nach Frist“. M",
+" die neueste oben\\n- **Unter „Aufgaben“:** über **„Sortieren: … ▾“** „Neueste zuerst“ oder „Nach Frist“. M"
+],
+[
+"es(q));\n return `<div class=\"head\"><div><button class=\"crumb\" data-go=\"start\">← Zurück zu MATE</button><h1>Hilfe</h1><p>Antworten auf häufige F",
+"es(q));\n return `<div class=\"head\"><div>${hvZurueck()}<h1>Hilfe</h1><p>Antworten auf häufige F"
+],
+[
+"hueler\")}\n\nconst APP_VERSION=\"202612072000\";\nfunction versionText(){return /^\\d{1",
+"hueler\")}\n\nconst APP_VERSION=\"202612072030\";\nfunction versionText(){return /^\\d{1"
+],
+[
+"v.key,dir:v.dir}}catch(e){}\nconst ICON={schloss:'<rect x=\"5\" y=\"11\" width=\"14\" h",
+"v.key,dir:v.dir}}catch(e){}\nconst ICON={hilfe:'<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6\"/><path d=\"M12 17h.01\"/>',schloss:'<rect x=\"5\" y=\"11\" width=\"14\" h"
+],
+[
+".view;if(v===\"start\")return\"start\";if([\"termine\",\"termin\",\"terminneu\"].includes(v))return st.p.from===\"kurs\"?\"aufgaben\":st.p.from===\"start\"?\"start\":\"termine\";if(st.role===\"admin\")return\"admin\";if(v===\"profil\")return\"\";return\"aufgaben\"}\nfunction adminOffen(",
+".view;if(v===\"start\")return\"start\";if([\"profil\",\"hilfe\",\"recht\"].includes(v))return\"konto\";if([\"termine\",\"termin\",\"terminneu\"].includes(v))return st.p.from===\"kurs\"?\"aufgaben\":st.p.from===\"start\"?\"start\":\"termine\";if(st.role===\"admin\")return\"admin\";return\"aufgaben\"}\nfunction adminOffen("
+],
+[
+"l=\"Bereich wechseln, jetzt ${akt?akt[1]:\"Profil\"}\"><span>${akt?akt[1]:\"Bereiche\"}</span><span class=\"pfeil\" aria-hidden=\"true\">▾</span></button>${st.bmenu?`<div class=\"bmenu\" role=\"menu\">${B.map(([v,l,i,n])=>`<button type=\"button\" role=\"menuitem\" data-bereich=\"${v}\" aria-current=\"${b===v}\">${ico(i)}<span>${l}</span></button>`).join(\"\")}<hr><button type=\"button\" role=\"menuitem\" data-go=\"profil\" aria-current=\"${st.view===\"profil\"}\">${avatar(me())}<span><b>${esc(me().vn)} ${esc(me().nn)}</b><small>Profil und persönliche Einstellungen</small></span></button></div>`:\"\"}</div>`}\nfunc",
+"l=\"Bereich wechseln, jetzt ${akt?akt[1]:b===\"konto\"?(st.view===\"profil\"?\"Profil\":\"Hilfe\"):\"Bereiche\"}\"><span>${akt?akt[1]:b===\"konto\"?(st.view===\"profil\"?\"Profil\":\"Hilfe\"):\"Bereiche\"}</span><span class=\"pfeil\" aria-hidden=\"true\">▾</span></button>${st.bmenu?`<div class=\"bmenu\" role=\"menu\">${B.map(([v,l,i,n])=>`<button type=\"button\" role=\"menuitem\" data-bereich=\"${v}\" aria-current=\"${b===v}\">${ico(i)}<span>${l}</span></button>`).join(\"\")}<hr><button type=\"button\" role=\"menuitem\" data-go=\"profil\" aria-current=\"${st.view===\"profil\"}\">${avatar(me())}<span><b>${esc(me().vn)} ${esc(me().nn)}</b><small>Profil und persönliche Einstellungen</small></span></button><button type=\"button\" role=\"menuitem\" data-go=\"hilfe\" aria-current=\"${st.view===\"hilfe\"}\">${ico(\"hilfe\")}<span>Hilfe</span></button></div>`:\"\"}</div>`}\nfunc"
+],
+[
+"ems(){if([\"termine\",\"termin\",\"terminneu\"].includes(st.view))return lehrItems();return[[\"benutzer\",\"Benutzer\",\"people\"],[\"schule\",\"Schule\",\"grid\"],[\"schuljahr\",\"Schuljahr\",\"cycle\"],[\"claude\",\"Claude\",\"link\"]]}\nfunction lehrItems(){const b=bereichL();if(b===\"start\")return[[\"start\",\"Übersicht\",\"home\",0]];if(b===\"termine\")return[[\"termine\",\"Liste\",\"list\",naechsteTermine(7).length,\"lehrkraft\"],[\"tmonat\",\"Monat\",\"cal\",0,",
+"ems(){if([\"termine\",\"termin\",\"terminneu\",\"profil\",\"hilfe\",\"recht\"].includes(st.view))return lehrItems();return[[\"benutzer\",\"Benutzer\",\"people\"],[\"schule\",\"Schule\",\"grid\"],[\"schuljahr\",\"Schuljahr\",\"cycle\"],[\"claude\",\"Claude\",\"link\"]]}\nfunction lehrItems(){const b=bereichL();if(b===\"start\")return[[\"start\",\"Übersicht\",\"home\",0]];if(b===\"konto\")return[[\"profil\",\"Profil\",\"user\",0],[\"hilfe\",\"Hilfe\",\"hilfe\",0]];if(b===\"termine\")return[[\"termine\",\"Liste\",\"list\",(()=>{const r=st.role;st.role=\"lehrkraft\";const n=naechsteTermine(7).length;st.role=r;return n})(),\"lehrkraft\"],[\"tmonat\",\"Monat\",\"cal\",0,"
+],
+[
+"turnValue=\"\"}});\nfunction go(view,p={}){st.bmenu=false;st.tfmenu=false;st.startE",
+"turnValue=\"\"}});\nfunction go(view,p={}){if((view===\"hilfe\"||view===\"recht\")&&![\"hilfe\",\"recht\"].includes(st.view))st.hvVon={view:st.view,p:{...st.p},role:st.role};st.bmenu=false;st.tfmenu=false;st.startE"
+],
+[
+"UR_SCHUELER;const curA=st.role===\"admin\"?aBereich(st.view):null;const cur=curA||(st.role===\"lehrkraft\"&&st.view===\"termine\"&&st.tfilter.zeit===\"monat\"?\"tmonat\":[\"termin\",\"terminneu\"].includes(st.view)?(st.p.from===\"kurs\"?\"kurse\":st.p.from===\"start\"?\"start\":\"termine\"):st.view===\"profil\"?\"\":st.view===\"abgabe\"?(st.p.from===\"feedb",
+"UR_SCHUELER;const curA=st.role===\"admin\"&&![\"profil\",\"hilfe\",\"recht\"].includes(st.view)?aBereich(st.view):null;const cur=curA||(st.role===\"lehrkraft\"&&st.view===\"termine\"&&st.tfilter.zeit===\"monat\"?\"tmonat\":[\"termin\",\"terminneu\"].includes(st.view)?(st.p.from===\"kurs\"?\"kurse\":st.p.from===\"start\"?\"start\":\"termine\"):st.view===\"profil\"&&st.role===\"schueler\"?\"\":st.view===\"recht\"?\"hilfe\":st.view===\"abgabe\"?(st.p.from===\"feedb"
+],
+[
+"}\">${anz[v]}</span></button>`).join(\"\")}<select id=\"ffkurs\" class=\"chip\" aria-label=\"Kurs filtern\"><option value=\"\">Alle Kurse</option>${kurse.map(k=>`<option value=\"${k.id}\" ${f.kurs===k.id?\"selected\":\"\"}>${esc(kursKurz(k))}</option>`).join(\"\")}</select></div>\n <section class=\"panel\"><ul class",
+"}\">${anz[v]}</span></button>`).join(\"\")}${wahlMenu(\"ffkurs\",f.kurs,kursItems(kurse),\"Kurs filtern\")}</div>\n <section class=\"panel\"><ul class"
+],
+[
+">${anz[v]}</span></button>`).join(\"\")}\n <select id=\"fkurs\" class=\"chip\" aria-label=\"Kurs filtern\"><option value=\"\">Alle Kurse</option>${kurse.map(k=>`<option value=\"${k.id}\" ${f.kurs===k.id?\"selected\":\"\"}>${esc(kursKurz(k))}</option>`).join(\"\")}</select></div>\n <section class=\"panel\"><ul class",
+">${anz[v]}</span></button>`).join(\"\")}\n ${wahlMenu(\"fkurs\",f.kurs,kursItems(kurse),\"Kurs filtern\")}</div>\n <section class=\"panel\"><ul class"
+],
+[
+"\":\"\"}\">${n}</span></button>`}).join(\"\")}<select id=\"lsort\" class=\"chip\" aria-label=\"Sortieren\">${[[\"neu\",\"Neueste zuerst\"],[\"alt\",\"Älteste zuerst\"],[\"kind\",\"Nach Kind\"],[\"aufgabe\",\"Nach Aufgabe\"],[\"status\",\"Nach Status\"]].map(([v,l])=>`<option value=\"${v}\" ${ls===v?\"selected\":\"\"}>${l}</option>`).join(\"\")}</select></div>\n <p style=\"color:var(--muted);fon",
+"\":\"\"}\">${n}</span></button>`}).join(\"\")}${wahlMenu(\"lsort\",ls,[[\"neu\",\"Neueste zuerst\"],[\"alt\",\"Älteste zuerst\"],[\"kind\",\"Nach Kind\"],[\"aufgabe\",\"Nach Aufgabe\"],[\"status\",\"Nach Status\"]],\"Sortieren\",\"Sortieren:\")}</div>\n <p style=\"color:var(--muted);fon"
+],
+[
+"n sie.\",alle:\"Noch keine Aufgaben. Mit „Neue Aufgabe“ legst du die erste an.\"};\n return `<div class=\"head\"><div><h1>Aufgaben</h1><p>Alle Aufgaben aus deinen Kursen im Schuljahr ${SJ}.</p></div>${ks.length?`<button class=\"btn primary\" data-act=\"aufg-neu\">${ico(\"plus\")}Neue Aufgabe</button>`:\"\"}</div>\n <div class=\"chips\"",
+"n sie.\",alle:\"Noch keine Aufgaben. Mit „Aufgabe anlegen“ legst du die erste an.\"};\n return `<div class=\"head\"><div><h1>Aufgaben</h1><p>Alle Aufgaben aus deinen Kursen im Schuljahr ${SJ}.</p></div>${ks.length?`<button class=\"btn primary\" data-act=\"aufg-neu\">${ico(\"plus\")}Aufgabe anlegen</button>`:\"\"}</div>\n <div class=\"chips\""
+],
+[
+">${anz[v]}</span></button>`).join(\"\")}\n <select id=\"lkurs\" class=\"chip\" aria-label=\"Kurs filtern\"><option value=\"\">Alle Kurse</option>${ks.map(k=>`<option value=\"${k.id}\" ${f.kurs===k.id?\"selected\":\"\"}>${esc(kursKurz(k))}</option>`).join(\"\")}</select></div>\n ${aSortChips(sortM)}\n ${chint(...(TXT[f.status]||TXT.alle).s",
+">${anz[v]}</span></button>`).join(\"\")}\n ${wahlMenu(\"akurs\",f.kurs,kursItems(ks),\"Kurs filtern\")}${aSortWahlMenu(sortM)}</div>\n ${chint(...(TXT[f.status]||TXT.alle).s"
+],
+[
+"\"neu\" data-kurs=\"${k.id}\">${ico(\"plus\")}Neue Aufgabe</button></div>`}</header>${erkl}<ul cla",
+"\"neu\" data-kurs=\"${k.id}\">${ico(\"plus\")}Aufgabe anlegen</button></div>`}</header>${erkl}<ul cla"
+],
+[
+"ta-go=\"aufgaben\">← Aufgaben</button><h1>Neue Aufgabe</h1><p>Wähle zuerst den Kurs, für den d",
+"ta-go=\"aufgaben\">← Aufgaben</button><h1>Aufgabe anlegen</h1><p>Wähle zuerst den Kurs, für den d"
+],
+[
+"n>`}<h1>${af.edit?\"Aufgabe bearbeiten\":\"Neue Aufgabe\"}</h1><p>${af.edit?\"Änderungen gelten s",
+"n>`}<h1>${af.edit?\"Aufgabe bearbeiten\":\"Aufgabe anlegen\"}</h1><p>${af.edit?\"Änderungen gelten s"
+],
+[
+"er im Schuljahr ${SJ}.</p></div></div>${schuleZahlen()}${aTabs(\"schule\",tab,n)}${alsReiter(tab===",
+"er im Schuljahr ${SJ}.</p></div></div>${aTabs(\"schule\",tab,n)}${alsReiter(tab==="
+],
+[
+" erscheint dazu eine Vorwarnung auf der Übersicht.</p></div></section>\n ${vWechselA().rep",
+" erscheint dazu eine Vorwarnung auf der Startseite.</p></div></section>\n ${vWechselA().rep"
+],
+[
+"?u.klasse:u.mail);\n return `<div class=\"frow\" style=\"align-items:end\"><div class=\"field\" style=\"max-width:220px\"><label for=\"skl\">Schulklasse</label><select id=\"skl\"><option value=\"\">Alle</option>${db.klassen.map(c=>`<option ${kl===c?\"selected\":\"\"}>${c}</option>`).join(\"\")}</select></div>${kl?`<div class=\"field\"><button class=\"btn\" data-klasse=\"${esc(kl)}\">Klasse ${esc(kl)} öffnen ›</button></div>`:\"\"}</div>\n <section class=\"panel\"><div class=\"tablewrap\"><table><thead><",
+"?u.klasse:u.mail);\n return `<div class=\"chips\" role=\"group\" aria-label=\"Filter\">${wahlMenu(\"skl\",kl,[[\"\",\"Alle Schulklassen\"],...db.klassen.map(c=>[c,\"Klasse \"+c])],\"Schulklasse filtern\")}<span class=\"nurhandy\">${wahlMenu(\"as\",st.sorts.as.key||\"klasse\",[[\"name\",\"Name\"],[\"klasse\",\"Klasse\"],[\"mail\",\"E-Mail\"]],\"Sortieren\",\"Sortieren:\")}</span>${kl?`<button class=\"btn small\" data-klasse=\"${esc(kl)}\">Klasse ${esc(kl)} öffnen ›</button>`:\"\"}</div>\n <section class=\"panel nurhandy\"><div class=\"hlkopf\">${selAlle(L.map(u=>u.id))}<span>Alle auswählen</span></div><ul class=\"list hliste\">${L.map(u=>`<li>${selBox(u)}${avatar(u)}<span class=\"hl-t\"><span class=\"hl-n\"><button class=\"namelink\" data-person=\"${u.id}\">${esc(u.nn)} ${esc(u.vn)}</button>${pwTag(u)}</span><small>${u.klasse} · ${esc(u.mail)}</small></span></li>`).join(\"\")||`<li class=\"empty\">Niemand gefunden.</li>`}</ul></section>\n <section class=\"panel nurpc\"><div class=\"tablewrap\"><table><thead><"
+],
+[
+"iv).length:(u.admin?1:null));\n return `<section class=\"panel\"><div class=\"tablewrap\"><table><thead><",
+"iv).length:(u.admin?1:null));\n return `<div class=\"chips nurhandy\" role=\"group\" aria-label=\"Sortierung\">${wahlMenu(\"al\",st.sorts.al.key||\"name\",[[\"name\",\"Name\"],[\"mail\",\"E-Mail\"],[\"kurse\",\"Kurse\"],[\"admin\",\"Rolle\"]],\"Sortieren\",\"Sortieren:\")}</div>\n <section class=\"panel nurhandy\"><div class=\"hlkopf\">${selAlle(L.map(u=>u.id))}<span>Alle auswählen</span></div><ul class=\"list hliste\">${L.map(u=>{const nk=db.kurse.filter(k=>k.lehrer.includes(u.id)&&!k.archiv).length;return `<li>${selBox(u)}${avatar(u)}<span class=\"hl-t\"><span class=\"hl-n\"><button class=\"namelink\" data-person=\"${u.id}\">${esc(u.nn)} ${esc(u.vn)}</button>${pwTag(u)}${u.admin?`<span class=\"tag\">Admin</span>`:\"\"}</span><small>${esc(u.mail)} · ${nk} ${nk===1?\"Kurs\":\"Kurse\"}</small></span></li>`}).join(\"\")}</ul></section>\n <section class=\"panel nurpc\"><div class=\"tablewrap\"><table><thead><"
+],
+[
+"tAktion(d.act,d.k);return}\n if(d.act===\"tfilter-menu\"){st.tfmenu=!st.tfmenu;render();tfLage();return}\n if(\"tfwahl\" in d){st.tfmenu=false;st.tfilter.kurs=d.tfwahl;render();return}\n if(d.bereich){st.bmen",
+"tAktion(d.act,d.k);return}\n if(d.act===\"hv-zurueck\"){const z=st.hvVon||{view:\"start\",p:{}};if(z.role&&z.role!==st.role&&st.role!==\"schueler\"&&z.role!==\"schueler\")st.role=z.role;go(z.view,z.p);return}\n if(d.act===\"tfilter-menu\"){const id=d.wm||\"termine\";st.tfmenu=st.tfmenu===id?false:id;render();tfLage();return}\n if(\"tfwahl\" in d){st.tfmenu=false;(WAHL_SET[d.wm||\"termine\"]||(()=>{}))(d.tfwahl);render();return}\n if(d.bereich){st.bmen"
+]
+]
