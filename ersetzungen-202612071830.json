@@ -1,0 +1,18 @@
+[
+[
+"width:19px;height:19px;flex:none}.bmenu .count{margin-left:auto;background:var(-",
+"width:19px;height:19px;flex:none}.bmenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}.bmenu .av{width:28px;height:28px;font-size:.75rem;flex:none}.bmenu small{display:block;color:var(--muted);font-size:.75rem;font-weight:400}.brand .bmenu b,.bmenu b{font-family:inherit;font-size:.95rem;font-weight:700;letter-spacing:0}.bmenu .count{margin-left:auto;background:var(-"
+],
+[
+"em anderen Bereich gibt es etwas zu tun.\\n\\nNoten und Datenraum kommen mit einem",
+"em anderen Bereich gibt es etwas zu tun. Ganz unten in der Auswahl kommst du zu deinem **Profil** (Passwort, Claude-Connector, Abmelden).\\n\\nNoten und Datenraum kommen mit einem"
+],
+[
+"hueler\")}\n\nconst APP_VERSION=\"202612071820\";\nfunction versionText(){return /^\\d{1",
+"hueler\")}\n\nconst APP_VERSION=\"202612071830\";\nfunction versionText(){return /^\\d{1"
+],
+[
+"\">${n}</span>`:\"\"}</button>`).join(\"\")}</div>`:\"\"}</div>`}\nfunction navItems(){\n",
+"\">${n}</span>`:\"\"}</button>`).join(\"\")}<hr><button type=\"button\" role=\"menuitem\" data-go=\"profil\" aria-current=\"${st.view===\"profil\"}\">${avatar(me())}<span><b>${esc(me().vn)} ${esc(me().nn)}</b><small>Profil und persönliche Einstellungen</small></span></button></div>`:\"\"}</div>`}\nfunction navItems(){\n"
+]
+]
