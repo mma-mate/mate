@@ -1,0 +1,18 @@
+[
+[
+"let VERLAUF_POP=false;",
+"let VERLAUF_POP=false,VERLAUF_ERSETZEN=false;"
+],
+[
+"if(alt&&alt.mate&&alt.v===z.v&&alt.role===z.role&&JSON.stringify(alt.p)===JSON.stringify(z.p))history.replaceState",
+"if(VERLAUF_ERSETZEN||(alt&&alt.mate&&alt.v===z.v&&alt.role===z.role&&JSON.stringify(alt.p)===JSON.stringify(z.p)))history.replaceState"
+],
+[
+" if(act===\"abg-geh\"){const vorher=st.p;go(\"abgabe\",{id:d.a,u:d.u,from:st.p.from,aFrom:st.p.aFrom,zr:st.p.zr});if(st.p!==vorher){ANH.fbl=[];window.scrollTo(0,0)}return}",
+" /* Weiterklicken zwischen Abgaben: aktuellen Verlaufsschritt ersetzen statt neuen anlegen (sonst blendet Safari am iPhone bei jedem Wechsel seine Leiste neu ein und das Bild springt); go() scrollt schon nach oben. */\n if(act===\"abg-geh\"){const vorher=st.p;VERLAUF_ERSETZEN=true;try{go(\"abgabe\",{id:d.a,u:d.u,from:st.p.from,aFrom:st.p.aFrom,zr:st.p.zr})}finally{VERLAUF_ERSETZEN=false}if(st.p!==vorher)ANH.fbl=[];return}"
+],
+[
+"const APP_VERSION=\"202612072040\";",
+"const APP_VERSION=\"202612080800\";"
+]
+]
