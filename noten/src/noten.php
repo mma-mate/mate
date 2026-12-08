@@ -10,10 +10,12 @@ declare(strict_types=1);
  *   nk:<Kurs>   Einstellungen für Noten im Kurs (Notizen, Noteninfo, Noten je Kind in Feldern s_<Kind>)
  *
  * Rechte: nur Lehrkräfte des Kurses, und nur wenn der Bereich für sie freigeschaltet ist
- * (Einstellung "noten_frei": "admin" = nur Admins (Testphase), "alle" = alle Lehrkräfte).
+ * (bereiche.php: für alle, für Rollen oder einzelne Konten; ohne Einstellung nur Admins).
  * Auch ein Admin sieht nur Noten seiner eigenen Kurse. Kinder bekommen nichts.
  * Jede Änderung wird in "noten_protokoll" mit altem und neuem Wert festgehalten.
  */
+
+require_once __DIR__ . '/bereiche.php';
 
 const NOTEN_FELD = '/^(e_|s_)u[0-9a-z]{5,14}$/';
 const NOTEN_FELDER = ['id', 'kurs', 'datum', 'nr0', 'imp', 'max', 'inhalt', 'hue', 'aus', 'zeit', 'von',
@@ -58,16 +60,15 @@ function noten_tabelle_da(): bool
     return q_wert("SELECT wert FROM einstellungen WHERE schluessel = 'noten_schema'") !== null;
 }
 
-/** "admin" (Testphase, Standard) oder "alle" */
+/** "alle" oder "admin" (= nur Freigeschaltete), für ältere App-Versionen */
 function noten_frei(): string
 {
-    return q_wert("SELECT wert FROM einstellungen WHERE schluessel = 'noten_frei'") === 'alle' ? 'alle' : 'admin';
+    return bereiche_lesen()['noten']['alle'] ? 'alle' : 'admin';
 }
 
 function noten_zugang(array $b): bool
 {
-    if ($b['rolle'] !== 'l') return false;
-    return ist_admin($b) || noten_frei() === 'alle';
+    return bereich_zugang('noten', $b);
 }
 
 /** GET /api/sync: Notendaten der eigenen Kurse */
@@ -133,14 +134,13 @@ function noten_protokollieren(string $key, string $kursId, string $feld, $alt, $
         'alt' => $kurz($alt), 'neu' => $kurz($neu), 'benutzer_id' => $b['id'], 'zeit' => jetzt()]);
 }
 
-/** Admin: wer sieht den Bereich „Noten“ */
+/** Admin, ältere App-Versionen (x:noten): nur „alle“ ein- oder ausschalten, Rollen und Konten bleiben */
 function noten_frei_setzen($wert, array $b): void
 {
     if (!ist_admin($b)) fehler(403, 'Nur der Admin schaltet Bereiche frei.');
-    $w = $wert === 'alle' ? 'alle' : 'admin';
-    q("DELETE FROM einstellungen WHERE schluessel = 'noten_frei'");
-    einfuegen('einstellungen', ['schluessel' => 'noten_frei', 'wert' => $w]);
-    protokoll('noten_frei', null, $w, $b['id']);
+    $x = bereiche_lesen()['noten'];
+    $x['alle'] = $wert === 'alle';
+    bereiche_setzen(['noten' => $x], $b);
 }
 
 /** Beim endgültigen Löschen eines Kurses (auch Löschkonzept) */

@@ -1,0 +1,47 @@
+[
+[
+"src/sync_speichern.php",
+"    [$typ, $rest] = explode(':', $key, 2);\n",
+"    [$typ, $rest] = explode(':', $key, 2);\n    bereich_pruefen($typ, $b);\n"
+],
+[
+"src/sync_speichern.php",
+"        $rolle = ($neu->rolle ?? '') === 'l' ? 'l' : 's';\n",
+"        $rolle = ($neu->rolle ?? '') === 'l' ? 'l' : 's';\n        if ($rolle === 'l' && property_exists($neu, 'fn')) $neu->fn = funktionen_bereinigen($neu->fn); else unset($neu->fn);\n"
+],
+[
+"src/sync_speichern.php",
+"        if ($istSelbst && (!$aktiv || !$istAdmin)) fehler(400, 'Du kannst dich nicht selbst deaktivieren oder dir die Admin-Rolle nehmen.');\n",
+"        if ($istSelbst && (!$aktiv || !$istAdmin)) fehler(400, 'Du kannst dich nicht selbst deaktivieren oder dir die Admin-Rolle nehmen.');\n        if ($row['rolle'] === 'l' && property_exists($neu, 'fn')) $neu->fn = funktionen_bereinigen($neu->fn); else unset($neu->fn);\n"
+],
+[
+"src/sync_speichern.php",
+"        // eigene Zusatzfelder (z. B. Profilbild); Name, Rolle, Klasse, Passwort nicht\n",
+"        // eigene Zusatzfelder (z. B. Profilbild); Name, Rolle, Klasse, Passwort nicht\n        // Rollen im Schulteam (fn) vergibt nur der Admin\n        if (property_exists($alt, 'fn')) $neu->fn = $alt->fn; else unset($neu->fn);\n"
+],
+[
+"src/sync_speichern.php",
+"    if ($name === 'noten') { noten_frei_setzen($set->wert ?? null, $b); return; }\n",
+"    if ($name === 'noten') { noten_frei_setzen($set->wert ?? null, $b); return; }\n    if ($name === 'bereiche') { bereiche_setzen($set->wert ?? null, $b); return; }\n"
+],
+[
+"src/sync_laden.php",
+"\n    return [\n        'ich'        => $ich,\n",
+"\n    // Bereiche ohne Freigabe: keine Daten daraus (Kurse bleiben für Kurstermine)\n    $bereiche = $lk ? bereiche_laden($b) : [];\n    if ($lk && !$bereiche['bereichZugang']['aufgaben']) $aufgaben = [];\n    if ($lk && !$bereiche['bereichZugang']['termine']) $termine = [];\n\n    return [\n        'ich'        => $ich,\n"
+],
+[
+"src/sync_laden.php",
+"        'meldungen'  => $meldungen,\n    ] + ($lk ? noten_laden($b, $eigene) : []);\n",
+"        'meldungen'  => $meldungen,\n    ] + $bereiche + ($lk ? noten_laden($b, $eigene) : []);\n"
+],
+[
+"public/mate-server.js",
+"      m.set(\"x:faecher\", { wert: FAECHER });\n      m.set(\"x:noten\", { wert: db.nfrei === \"alle\" ? \"alle\" : \"admin\" });\n",
+"      m.set(\"x:faecher\", { wert: FAECHER });\n      if (db.bereiche) m.set(\"x:bereiche\", { wert: db.bereiche });\n"
+],
+[
+"public/mate-server.js",
+"    db.nstunden = d.nstunden || []; db.nleist = d.nleist || []; db.nkurse = d.nkurse || [];\n    db.nZugang = !!d.notenZugang; db.nfrei = d.nFrei === \"alle\" ? \"alle\" : \"admin\"; db.nFreiAlle = db.nfrei === \"alle\";\n",
+"    db.nstunden = d.nstunden || []; db.nleist = d.nleist || []; db.nkurse = d.nkurse || [];\n    db.nZugang = !!d.notenZugang; db.bZugang = d.bereichZugang || {}; db.bereiche = d.bereiche || null; db.bAlle = d.bereichAlle || {}; db.nFreiAlle = !!db.bAlle.noten;\n"
+]
+]
