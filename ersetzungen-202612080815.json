@@ -1,0 +1,10 @@
+[
+[
+".demo .seg{display:flex;gap:2px;",
+".demo>span:has(>#demo-speicher){flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.demo>span:has(>#demo-speicher.warn){white-space:normal}\n.demo .seg{display:flex;gap:2px;"
+],
+[
+"const APP_VERSION=\"202612080800\";",
+"const APP_VERSION=\"202612080815\";"
+]
+]
