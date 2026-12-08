@@ -1,0 +1,62 @@
+[
+ [
+  "src/sync_speichern.php",
+  "if (strlen($key) > 120 || !preg_match('/^(u|k|a|s|m|t|n|ka|me|x):/', $key)) fehler(400, 'Ungültiger Schlüssel.');",
+  "if (strlen($key) > 120 || !preg_match('/^(u|k|a|s|m|t|n|ka|me|x|nb|nl|nk):/', $key)) fehler(400, 'Ungültiger Schlüssel.');"
+ ],
+ [
+  "src/sync_speichern.php",
+  "        'x'  => s_einstellung($rest, $op, $set, $unset, $b, $e),\n",
+  "        'x'  => s_einstellung($rest, $op, $set, $unset, $b, $e),\n        'nb', 'nl', 'nk' => s_noten($typ, $rest, $op, $set, $unset, $b, $e),\n"
+ ],
+ [
+  "src/sync_speichern.php",
+  "    if (!ist_admin($b)) fehler(403, 'Nur der Admin ändert Klassen und Fächer.');\n    $wert = $set->wert ?? null;\n",
+  "    if (!ist_admin($b)) fehler(403, 'Nur der Admin ändert Klassen und Fächer.');\n    if ($name === 'noten') { noten_frei_setzen($set->wert ?? null, $b); return; }\n    $wert = $set->wert ?? null;\n"
+ ],
+ [
+  "src/dateien.php",
+  "        q('DELETE FROM kurse WHERE id = ?', [$kursId]);\n    });",
+  "        noten_kurs_loeschen($kursId);\n        q('DELETE FROM kurse WHERE id = ?', [$kursId]);\n    });"
+ ],
+ [
+  "src/dateien.php",
+  "function kurs_loeschen(string $kursId): void\n",
+  "require_once __DIR__ . '/noten.php';\n\nfunction kurs_loeschen(string $kursId): void\n"
+ ],
+ [
+  "src/sync_laden.php",
+  "        'meldungen'  => $meldungen,\n    ];",
+  "        'meldungen'  => $meldungen,\n    ] + ($lk ? noten_laden($b, $eigene) : []);"
+ ],
+ [
+  "src/routen/sync.php",
+  "require_once dirname(__DIR__) . '/sync_speichern.php';\n",
+  "require_once dirname(__DIR__) . '/sync_speichern.php';\nrequire_once dirname(__DIR__) . '/noten.php';\n"
+ ],
+ [
+  "src/routen/sync.php",
+  "$rang = ['x' => 0, 'u' => 1, 'ka' => 2, 'k' => 3, 'n' => 4, 'a' => 5, 't' => 5, 's' => 6, 'm' => 7, 'me' => 8];",
+  "$rang = ['x' => 0, 'u' => 1, 'ka' => 2, 'k' => 3, 'n' => 4, 'nk' => 4, 'a' => 5, 't' => 5, 'nb' => 5, 'nl' => 5, 's' => 6, 'm' => 7, 'me' => 8];"
+ ],
+ [
+  "src/routen/sync.php",
+  "    if (count($d->aenderungen) > 2000) fehler(413, 'Zu viele Änderungen auf einmal.');\n",
+  "    if (count($d->aenderungen) > 2000) fehler(413, 'Zu viele Änderungen auf einmal.');\n    // Notentabellen vor den Transaktionen anlegen (DDL beendet bei MariaDB eine laufende Transaktion)\n    foreach ($d->aenderungen as $c) if (is_string($c->key ?? null) && preg_match('/^n[blk]:/', $c->key)) { if (noten_zugang($b)) noten_tabelle(); break; }\n"
+ ],
+ [
+  "public/mate-server.js",
+  "    for (const k of nk) m.set(\"n:\" + k, { niveau: (db.niveaus || {})[k] ?? null, verlauf: (db.niveauVerlauf || {})[k] ?? null });\n",
+  "    for (const k of nk) m.set(\"n:\" + k, { niveau: (db.niveaus || {})[k] ?? null, verlauf: (db.niveauVerlauf || {})[k] ?? null });\n    // Bereich „Noten“: Stunden, Arbeiten, Kurseinstellungen (nur wenn freigeschaltet)\n    if (db.nZugang) {\n      for (const s of db.nstunden || []) if (s && s.id) m.set(\"nb:\" + s.id, s);\n      for (const l of db.nleist || []) if (l && l.id) m.set(\"nl:\" + l.id, l);\n      for (const k of db.nkurse || []) if (k && k.id) m.set(\"nk:\" + k.id, k);\n    }\n"
+ ],
+ [
+  "public/mate-server.js",
+  "      m.set(\"x:faecher\", { wert: FAECHER });\n",
+  "      m.set(\"x:faecher\", { wert: FAECHER });\n      m.set(\"x:noten\", { wert: db.nfrei === \"alle\" ? \"alle\" : \"admin\" });\n"
+ ],
+ [
+  "public/mate-server.js",
+  "    db.meldungen = d.meldungen || [];\n",
+  "    db.meldungen = d.meldungen || [];\n    db.nstunden = d.nstunden || []; db.nleist = d.nleist || []; db.nkurse = d.nkurse || [];\n    db.nZugang = !!d.notenZugang; db.nfrei = d.nFrei === \"alle\" ? \"alle\" : \"admin\"; db.nFreiAlle = db.nfrei === \"alle\";\n"
+ ]
+]
