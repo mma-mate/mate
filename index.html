@@ -1477,7 +1477,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612072040";
+const APP_VERSION="202612080800";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -1557,10 +1557,10 @@ function fbWarnen(view,p){fbWeiter={view,p};const u=U(st.p.u);modal(`<h2>Feedbac
 addEventListener("beforeunload",e=>{if(fbOffen()){e.preventDefault();e.returnValue=""}});
 function go(view,p={}){if((view==="hilfe"||view==="recht")&&!["hilfe","recht"].includes(st.view))st.hvVon={view:st.view,p:{...st.p},role:st.role};st.bmenu=false;st.tfmenu=false;st.startEdit=false;if(view==="start"&&st.role==="admin"&&!NUR_SCHUELER){st.role="lehrkraft";if(st.angemeldet)loginSetzen("lehrkraft")}if(fbOffen()&&!(view==="abgabe"&&p&&p.id===st.p.id&&p.u===st.p.u)){fbWarnen(view,p);return}if(st.up&&st.up.fertig)st.up=null;if(st.ordnen&&!(view==="kurs"&&p&&p.id===st.ordnen.kurs))st.ordnen=null;if(view!=="recht"&&/^#(impressum|datenschutz|nutzung)$/.test(location.hash))try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}st.view=view;st.p=p;if(view==="claude"||view==="profil")MCPS=null;st.reply=[];st.antwortAuf=null;st.mehr={};st.klapp={};if(view!=="kurs")st.tab="aufgaben";if(view==="termine"&&st.role==="admin"&&st.tfilter&&st.tfilter.kurs&&!["","schule","klasse"].includes(st.tfilter.kurs))st.tfilter.kurs="";verlaufMerken();render();window.scrollTo(0,0)}
 /* Verlauf: Zurück-Taste, Wischgeste am Handy und Browser-Zurück führen zur vorigen Ansicht */
-let VERLAUF_POP=false;
+let VERLAUF_POP=false,VERLAUF_ERSETZEN=false;
 function verlaufZustand(){return {mate:1,v:st.view,p:st.p,role:st.role,tab:st.tab}}
 function verlaufMerken(){if(VERLAUF_POP)return;try{const z=verlaufZustand();const alt=history.state;const url=location.pathname+location.search+(st.view==="recht"?location.hash:"");
- if(alt&&alt.mate&&alt.v===z.v&&alt.role===z.role&&JSON.stringify(alt.p)===JSON.stringify(z.p))history.replaceState(z,"",url);else history.pushState(z,"",url)}catch(e){}}
+ if(VERLAUF_ERSETZEN||(alt&&alt.mate&&alt.v===z.v&&alt.role===z.role&&JSON.stringify(alt.p)===JSON.stringify(z.p)))history.replaceState(z,"",url);else history.pushState(z,"",url)}catch(e){}}
 window.addEventListener("popstate",e=>{const z=e.state;if(!z||!z.mate||!st.angemeldet)return;if($("#layer .modal"))closeModal();VERLAUF_POP=true;try{if(z.role&&z.role!==st.role&&!(NUR_SCHUELER&&z.role==="admin")){st.role=z.role;loginSetzen(st.role)}go(z.v,z.p||{});if(z.v==="kurs"&&z.tab){st.tab=z.tab;render()}}finally{VERLAUF_POP=false}});
 /* Wischen vom linken Rand nach rechts = zurück (in der installierten App am iPhone gibt es keine eigene Geste) */
 (()=>{let x0=null,y0=0,t0=0;document.addEventListener("touchstart",e=>{const t=e.touches[0];x0=(e.touches.length===1&&t.clientX<32&&!$("#layer .modal"))?t.clientX:null;y0=t.clientY;t0=Date.now()},{passive:true});
@@ -2575,7 +2575,8 @@ if(act==="freigabe-ok"){const a=A(d.a);a.freigegeben=true;closeModal();toast("Be
   L.splice(+d.m,1);if(m.von==="l"){s.sNeu=L.some(x=>x.von==="l"&&msgUngelesen({...s,sNeu:true},x))}else{const rest=L.filter(x=>x.von==="s"&&msgUngelesen({...s,lNeu:true},x));if(!rest.length){s.lNeu=false;s.lOffen=false}if(s.verbesserung&&!rest.some(x=>x.files&&x.files.length))s.verbesserung=false}
   st.msgEdit=null;toast("Nachricht gelöscht.");msgNeu(d.a,d.u);return}
  if(act==="abg-oeffnen"){abgOeffnen(d.a,d.u);return}
- if(act==="abg-geh"){const vorher=st.p;go("abgabe",{id:d.a,u:d.u,from:st.p.from,aFrom:st.p.aFrom,zr:st.p.zr});if(st.p!==vorher){ANH.fbl=[];window.scrollTo(0,0)}return}
+ /* Weiterklicken zwischen Abgaben: aktuellen Verlaufsschritt ersetzen statt neuen anlegen (sonst blendet Safari am iPhone bei jedem Wechsel seine Leiste neu ein und das Bild springt); go() scrollt schon nach oben. */
+ if(act==="abg-geh"){const vorher=st.p;VERLAUF_ERSETZEN=true;try{go("abgabe",{id:d.a,u:d.u,from:st.p.from,aFrom:st.p.aFrom,zr:st.p.zr})}finally{VERLAUF_ERSETZEN=false}if(st.p!==vorher)ANH.fbl=[];return}
  if(act==="fbw-senden"||act==="fbw-weg"){const w=fbWeiter;fbWeiter=null;if(!w||st.view!=="abgabe"){closeModal();return}if(act==="fbw-senden"){const u=st.p.u,t=String(st.p.entwurf||"").trim(),fs=[...(ANH.fbl||[])];const s0=getSub(A(st.p.id),u);sendL(s0,t);if(fs.length)msgs(s0)[msgs(s0).length-1].files=fs;toast(`Feedback an ${U(u).vn} gesendet.`)}st.p.entwurf="";ANH.fbl=[];closeModal();go(w.view,w.p);window.scrollTo(0,0);return}
  if(act==="abg-zurueck"){const z=st.p.zr;if(z){go(z.view,z.p);window.scrollTo(0,0)}return}
  if(act==="zur-aufgabe"){closeModal();go("aufgabe",{id:d.a,from:st.p.aFrom||"",hl:d.u});setTimeout(()=>{const r=document.querySelector(`tr[data-urow="${d.u}"]`);if(r)r.scrollIntoView({block:"center",behavior:"smooth"})},60);return}
