@@ -1,0 +1,10 @@
+[
+[
+".demo>span:has(>#demo-speicher){flex:1 1 auto;",
+".demo>span:has(>#demo-speicher){flex:1 1 0;"
+],
+[
+"const APP_VERSION=\"202612080815\";",
+"const APP_VERSION=\"202612080830\";"
+]
+]
