@@ -1,0 +1,22 @@
+[
+[
+"src/auth.php",
+"{\n    return $b['pw_status'] === 'reset' || ($b['pw_status'] === 'start' && $b['rolle'] === 'l');\n",
+"{\n    // Testversion: Admin sieht ein anderes Konto an (routen/dev.php), kein Passwortwechsel\n    if (ist_dev() && !empty($_SESSION['als_von']) && ($_SESSION['benutzer_id'] ?? null) === $b['id']) return false;\n    return $b['pw_status'] === 'reset' || ($b['pw_status'] === 'start' && $b['rolle'] === 'l');\n"
+],
+[
+"src/sync_laden.php",
+"        'meldungen'  => $meldungen,\n    ] + $bereiche + ($lk ? noten_laden($b, $eigene) : []);\n",
+"        'meldungen'  => $meldungen,\n    ] + $bereiche + ($lk ? noten_laden($b, $eigene) : []) + (function_exists('dev_als_info') ? dev_als_info($b) : []);\n"
+],
+[
+"public/mate-server.js",
+"  // ------------------------------------------------------------------\n  async function laden() {\n",
+"  // ------------------------------------------------------------------\n  // Nur Testversion: als anderes Konto ansehen (Server erlaubt es nur am Dev)\n  window.MATE_DEV_ALS = async (id) => { try { await API.post(\"dev/als\", { id }); location.reload(); } catch (e) { toast((e && e.message) || \"Wechsel nicht möglich.\"); } };\n  window.MATE_DEV_ZURUECK = async () => { try { await API.post(\"dev/zurueck\", {}); location.reload(); } catch (e) { toast((e && e.message) || \"Zurück nicht möglich.\"); } };\n\n  async function laden() {\n"
+],
+[
+"public/mate-server.js",
+"    db.nZugang = !!d.notenZugang; db.bZugang = d.bereichZugang || {}; db.bereiche = d.bereiche || null; db.bAlle = d.bereichAlle || {}; db.nFreiAlle = !!db.bAlle.noten;\n",
+"    db.nZugang = !!d.notenZugang; db.bZugang = d.bereichZugang || {}; db.bereiche = d.bereiche || null; db.bAlle = d.bereichAlle || {}; db.nFreiAlle = !!db.bAlle.noten;\n    db.devAls = !!d.devAls; db.alsVon = typeof d.alsVon === \"string\" ? d.alsVon : null;\n"
+]
+]
