@@ -277,6 +277,8 @@ label:has(+ .vh:focus-visible),.drop:has(+ .vh:focus-visible){outline:3px solid 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;max-width:min(520px,calc(100% - 32px));box-shadow:0 6px 24px rgb(0 0 0 / .2);overflow-wrap:anywhere}
 
 .bottom{display:none}.bottom.leer{display:none!important}
+/* Bereich mit nur einem Menüpunkt (Startseite, Kurse, Unterricht & Noten): am Computer keine Seitenleiste (9. 12. 2026) */
+.shell.einzeln{grid-template-columns:1fr}.shell.einzeln .side{display:none}.shell.einzeln main{width:100%;max-width:1120px;margin:0 auto}
 @media (max-width:820px), (pointer:coarse) and (max-height:520px){
   .shell{grid-template-columns:1fr}
   .side{display:none}
@@ -1506,7 +1508,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612091800";
+const APP_VERSION="202612091900";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -1612,7 +1614,7 @@ function renderChrome(){
  <nav class="nav" aria-label="Hauptnavigation">${items.map(([v,l,i,n,ro])=>`<button ${v.startsWith("b:")?`data-bereich="${v.slice(2)}"`:`data-go="${v}"`}${ro?` data-rolle="${ro}"`:""} aria-current="${navAkt(v,l,cur)}">${ico(i)}<span>${l}</span>${n===true?`<span class="count dot"></span>`:n?`<span class="count">${n}</span>`:""}</button>`).join("")}</nav>
  ${st.role==="schueler"?`<button class="me" data-go="profil">${avatar(u)}<span><b>${esc(u.vn)} ${esc(u.nn)}</b><small>${esc(rollen)}</small></span></button>`:""}`;
  const KURZ={"Startseite":"Start","Schultermine":"Schule","Übersicht":"Start","Meine Aufgaben":"Aufgaben","Meine Kurse":"Kurse","Schulklassen":"Klassen","Schüler·innen":"Schüler","Lehrkräfte":"Lehrer","Fächerliste":"Fächer","Schuljahreswechsel":"Wechsel"};
- $("#bottom").classList.toggle("leer",st.role!=="schueler"&&items.length<2);$("#bottom").innerHTML=items.map(([v,l,i,n,ro])=>`<button ${v.startsWith("b:")?`data-bereich="${v.slice(2)}"`:`data-go="${v}"`}${ro?` data-rolle="${ro}"`:""} aria-current="${navAkt(v,l,cur)}" aria-label="${l}${n===true?", Neues":n?`, ${n} offen`:""}"><span class="bi">${ico(i)}${n===true?`<span class="bdg dot"></span>`:n?`<span class="bdg">${n}</span>`:""}</span><span>${KURZ[l]||l}</span></button>`).join("");
+ $("#bottom").classList.toggle("leer",st.role!=="schueler"&&items.length<2);document.querySelector(".shell")?.classList.toggle("einzeln",st.role!=="schueler"&&items.length<2&&st.angemeldet);$("#bottom").innerHTML=items.map(([v,l,i,n,ro])=>`<button ${v.startsWith("b:")?`data-bereich="${v.slice(2)}"`:`data-go="${v}"`}${ro?` data-rolle="${ro}"`:""} aria-current="${navAkt(v,l,cur)}" aria-label="${l}${n===true?", Neues":n?`, ${n} offen`:""}"><span class="bi">${ico(i)}${n===true?`<span class="bdg dot"></span>`:n?`<span class="bdg">${n}</span>`:""}</span><span>${KURZ[l]||l}</span></button>`).join("");
  document.body.classList.toggle("team",st.angemeldet&&st.role!=="schueler");$("#mobilebar").innerHTML=`<span class="mb-l"><button type="button" class="logolink" data-go="start" aria-label="Zur Startseite"><svg class="logo logo-s" viewBox="0 0 744 202" role="img" aria-label="MATE"><g transform="translate(0 52) scale(1.5)"><path fill="#F7900A" d="M4 30V24A20 20 0 0 1 24 4H27V30Z"/><path fill="#A8C614" d="M27 4H50V30H27Z"/><path fill="#1E9BDE" d="M50 4H73V30H50Z"/><path fill="#5E2396" d="M73 4H76A20 20 0 0 1 96 24V30H73Z"/><path d="M24 4H76A20 20 0 0 1 96 24V76A20 20 0 0 1 76 96H24A20 20 0 0 1 4 76V24A20 20 0 0 1 24 4Z" fill="none" stroke="currentColor" stroke-width="8"/><path d="M28 62L44 77L73 46" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g><path fill="currentColor" d="M360.83000000000004 64.62V198.0H328.34000000000003V118.01L298.51 198.0H272.29L242.27 117.82V198.0H209.78V64.62H248.16L285.59000000000003 156.96L322.64 64.62ZM471.23 174.44H421.45000000000005L413.47 198.0H379.46000000000004L427.72 64.62H465.34000000000003L513.6 198.0H479.21000000000004ZM462.87 149.36 446.34000000000003 100.53 430.0 149.36ZM628.1800000000001 64.62V90.65H592.84V198.0H560.35V90.65H525.01V64.62ZM681.01 90.65V117.63H724.52V142.71H681.01V171.97H730.22V198.0H648.52V64.62H730.22V90.65Z"/></svg></button>${bereichWahl()}${bereichTabs()}</span>${kontoMenu()}${st.role==="schueler"?`<button class="mb-me" data-go="profil" aria-label="Profil von ${esc(u.vn)} öffnen" aria-current="${st.view==="profil"}">${esc(u.vn)} ${avatar(u)}</button>`:""}`;
  document.querySelectorAll(".demo [data-role]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.role===st.role);if(b.dataset.role==="admin")b.hidden=NUR_SCHUELER});
 }
@@ -2511,7 +2513,8 @@ function nRechne(k,uid){const kid=k.id,std=nStunden(kid),abzug=+nE(kid,"abzug"),
 const SP_TAGE=["Mo","Di","Mi","Do","Fr"],SP_TAGE_LANG=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag"];
 function spDaten(){const d=db.stundenplan&&typeof db.stundenplan==="object"?db.stundenplan:null;return d||{plaene:[],lk:{},fach:{},ign:{}}}
 function spSetzen(d){db.stundenplan={plaene:d.plaene||[],lk:d.lk||{},fach:d.fach||{},ign:d.ign||{}};nSpeichern()}
-function spPlan(iso){return (spDaten().plaene||[]).filter(p=>p.ab<=iso&&(!p.bis||iso<=p.bis)).sort((a,b)=>b.ab.localeCompare(a.ab))[0]||null}
+/* Vor dem ersten Stundenplan gilt der erste (sonst gäbe es nach dem ersten Einlesen bis zum Gültig-ab keine Stunden) */
+function spPlan(iso){const ps=(spDaten().plaene||[]).slice().sort((a,b)=>a.ab.localeCompare(b.ab));const p=ps.filter(p=>p.ab<=iso&&(!p.bis||iso<=p.bis)).pop();return p||(ps.length&&iso<ps[0].ab?ps[0]:null)}
 function spEinh(plan){return (plan&&plan.e||[]).map(s=>{const [tag,std,kl,fach,kz]=String(s).split("|");return {tag:+tag,std:+std,kl,fach,kz}})}
 function spKlassen(kl){return String(kl||"").match(/[1-4][A-E]|FMS/g)||[]}
 function spFachEindeutig(code){const f=FAECHER.filter(x=>x.ab===code&&!x.aus);return f.length===1?f[0].n:null}
@@ -2627,6 +2630,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.matches)
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sp]");if(!b||b.disabled)return;const a=b.dataset.sp,d=b.dataset;
  if(a==="nf-naechste"){if(!af)return;syncAf();af.nf={...(af.nf||{}),art:"bis",bis:d.iso,bisZeit:"08:00"};render();return}
  if(a==="std-alle"||a==="std-tag"){const k=K(d.k);if(!nDarf(k))return;const f=spFehlend(k).filter(x=>a==="std-alle"||x.d===d.d);const n=spStundenAnlegen(k,f);toast(n===1?"1 Stunde angelegt.":`${n} Stunden angelegt.`);render();return}
+ if(a==="heute"){const k=K(d.k);if(!nDarf(k))return;const t=nHeute();const f=spFehlend(k).filter(x=>x.d===t);if(f.length)spStundenAnlegen(k,f);const ist=nStunden(k.id,true).filter(s=>s.datum===t);if(ist.length){st.ntab="stunden";go("nstunde",{id:ist[ist.length-(f.length?f[0].fehlt.length:1)].id})}else render();return}
  if(a==="std-weg"){const k=K(d.k);if(!nDarf(k))return;const ke=nK(k.id);ke.spWeg=[...(ke.spWeg||[]).filter(x=>x>=spAddTage(nHeute(),-60)),d.d];nSpeichern();toast("Als entfallen vermerkt.");render();return}
  if(a==="slots"){const k=K(d.k);if(nDarf(k))spSlotModal(k);return}
  if(a==="slots-ok"){const k=K(d.k);if(!nDarf(k))return;nK(k.id).sp=[...document.querySelectorAll(".sp-slot:checked")].map(x=>x.value).sort();closeModal();nSpeichern();toast("Stunden gespeichert.");render();return}
@@ -2643,11 +2647,16 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(v.weg.includes(k.eigentuemer))k.eigentuemer=v.neu[0]||neuL[0];k.lehrer=[k.eigentuemer,...neuL.filter(u=>u!==k.eigentuemer)];toast(`${kursKurz(k)}: Lehrkräfte übernommen.`);render();return}});
 
 /* ---------- Ansichten ---------- */
+/* Heute laut Stundenplan (9. 12. 2026): Einstieg in „Unterricht & Noten“, eine Zeile je Kurs mit den heutigen Stunden */
+function spHeutePanel(ks){if(!spDaten().plaene.length)return "";const d=nHeute();const z=ks.map(k=>({k,h:spStundenAm(k,d)})).filter(x=>x.h.length).sort((a,b)=>a.h[0]-b.h[0]);
+ const li=({k,h})=>{const ist=nStunden(k.id,true).filter(s=>s.datum===d);const offen=h.length-ist.length;
+  return `<li><div class="row">${kursIcon(k,"m")}<span class="main"><b>${esc(kursKurz(k))}</b><span class="sub">${h.map(x=>x+".").join(" und ")} Stunde${ist.length?` · ${ist.length===1?"1 Stunde angelegt":ist.length+" Stunden angelegt"}`:""}</span></span><span class="actions">${offen>0?`<button class="btn small primary" data-sp="heute" data-k="${k.id}">${offen===1?"Stunde anlegen":offen+" Stunden anlegen"}</button>`:""}${ist.length?`<button class="btn small" data-nstunde="${ist[ist.length-1].id}">Erfassen</button>`:""}</span></div></li>`};
+ return `<section class="panel"><header><h2>Heute, ${nDatum(d)}</h2><span style="color:var(--muted);font-size:.85rem">laut Stundenplan</span></header><ul class="list">${z.map(li).join("")||`<li class="empty">Laut Stundenplan hast du heute keine Stunde in deinen Kursen.</li>`}</ul></section>`}
 function vNoten(){const ks=nKurse();
- const row=k=>{const s=nStunden(k.id);const l=s[s.length-1];return `<li><button class="row click" data-nkurs="${k.id}">${kursIcon(k,"m")}<span class="main"><b>${esc(kursKurz(k))}</b><span class="sub">${k.schueler.length} Schüler·innen · ${s.length?`${s.length} ${s.length===1?"Stunde":"Stunden"}, zuletzt ${nDatum(l.datum)}`:"noch nichts erfasst"}</span></span>${ico("chev")}</button></li>`};
+ const row=k=>{const s=nStunden(k.id);const l=s[s.length-1];const fe=spDaten().plaene.length?spFehlend(k).filter(x=>x.d<nHeute()).reduce((a,x)=>a+x.fehlt.length,0):0;return `<li><button class="row click" data-nkurs="${k.id}">${kursIcon(k,"m")}<span class="main"><b>${esc(kursKurz(k))}</b><span class="sub">${k.schueler.length} Schüler·innen · ${s.length?`${s.length} ${s.length===1?"Stunde":"Stunden"}, zuletzt ${nDatum(l.datum)}`:"noch nichts erfasst"}</span></span>${fe?`<span class="pill p-warn">${fe===1?"1 Stunde fehlt":fe+" Stunden fehlen"}</span>`:""}${ico("chev")}</button></li>`};
  return `<div class="head"><div><h1>Unterricht & Noten</h1><p>Stunden, Mitarbeit, Schularbeiten und Notenvorschlag je Kurs · Schuljahr ${SJ}</p></div></div>
  ${!bereichAlle("noten")?`<div class="note info" style="margin-bottom:14px"><b>Testphase:</b> Den Bereich „Unterricht & Noten“ sehen nur Freigeschaltete. Du siehst hier nur deine eigenen Kurse.</div>`:""}
- <section class="panel"><header><h2>Meine Kurse</h2></header><ul class="list">${ks.map(row).join("")||`<li class="empty">Du hast in diesem Schuljahr noch keinen Kurs.</li>`}</ul></section>`}
+ ${spHeutePanel(ks)}<section class="panel"><header><h2>Meine Kurse</h2></header><ul class="list">${ks.map(row).join("")||`<li class="empty">Du hast in diesem Schuljahr noch keinen Kurs.</li>`}</ul></section>`}
 
 function vNKurs(k){if(!nDarf(k))return vNoten();nTerminSync(k.id);const L=nLabel(k.id);const t=st.ntab||"stunden";
  const tabs=[["stunden","Stunden","Stunden"],["arbeiten",`${L.sa} und ${L.lzk}`,L.saK],["uebersicht","Leistungsübersicht","Noten"]];
