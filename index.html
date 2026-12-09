@@ -874,7 +874,7 @@ function kursAufgaben(kId){return db.aufgaben.filter(a=>a.kurs===kId)}
 function aSichtbarGewesen(a){return !!a.aus||a.sichtbar<=Date.now()}
 function naechsteNr(kId){const k=K(kId);return Math.max(0,...kursAufgaben(kId).map(a=>a.nr||0),...((k&&k.luecken)||[]).map(l=>l.nr))+1}
 function nrBadge(a){return a&&a.nr?`<span class="anr" title="Aufgabe Nr. ${a.nr}">${a.nr}</span>`:""}
-function aTitel(a){const x=a&&a.art&&a.art!=="hue"&&a.art!=="sue"?(nAArten(a.kurs).find(t=>t.id===a.art)||null):null;return nrBadge(a)+esc(a.titel)+(istSue(a)?' <span class="tag">SÜ</span>':x?` <span class="tag">${esc(x.k)}</span>`:"")}
+function aTitel(a){const x=a&&a.art&&a.art!=="hue"&&a.art!=="sue"?(nAArten(a.kurs).find(t=>t.id===a.art)||null):null;const kz=x?x.k:a&&a.art&&a.art!=="hue"&&a.art!=="sue"?a.artK:"";return nrBadge(a)+esc(a.titel)+(istSue(a)?' <span class="tag">SÜ</span>':kz?` <span class="tag">${esc(kz)}</span>`:"")}
 /* Art der Aufgabe (Christian 9. 12. 2026): Hausübung (Standard) oder Schulübung in der Stunde; SÜ zählt im Hauptfach zur Mitarbeit */
 function istSue(a){return !!a&&a.art==="sue"}
 function nArtOk(kid,art){return art&&art!=="hue"&&nAArten(kid).some(x=>x.id===art)?art:"hue"}
@@ -1542,7 +1542,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612100110";
+const APP_VERSION="202612100120";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -3632,7 +3632,7 @@ document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
   let nachfrist={art:"keine"};if(af.abgabe!=="keine"){const n=af.nf||nfAf(null,k);if(n.art==="tage"){const tx=String(n.tage||"").trim();if(!/^\d+$/.test(tx)||+tx<1||+tx>180){fehlt("#af-nft","Gib die Nachfrist als ganze Zahl von 1 bis 180 Tagen ein.");return}nachfrist={art:"tage",tage:+tx}}
    else if(n.art==="bis"){if(!/^\d{4}-\d{2}-\d{2}$/.test(n.bis||"")){fehlt("#af-nfb","Wähle, bis wann verspätet abgegeben werden kann.");return}const bt=new Date(n.bis+"T"+(/^\d{2}:\d{2}$/.test(n.bisZeit||"")?n.bisZeit:"23:59")).getTime();if(bt<=dd.getTime()){fehlt("#af-nfb","Das Ende der Nachfrist muss nach der Frist liegen.");return}if(bt>letzterSchultag(k.sj)){fehlt("#af-nfb",`Die Nachfrist kann höchstens bis zum letzten Schultag (${fmtDate(letzterSchultag(k.sj))}) gehen.`);return}nachfrist={art:"bis",bis:bt}}
    else nachfrist={art:n.art==="sj"?"sj":"keine"}}
-  const felder={titel:af.titel.trim(),beschreibung:af.beschreibung.trim(),anhaenge:af.anhaenge,fuer:af.fuer,auswahl:af.auswahl,bew:af.bew,max:af.max,art:nArtOk(af.kurs,af.art),abgabe:af.abgabe,frist:dd.getTime(),spaet:nachfrist.art!=="keine",nachfrist,gruppe:!!af.gruppe};
+  const felder={titel:af.titel.trim(),beschreibung:af.beschreibung.trim(),anhaenge:af.anhaenge,fuer:af.fuer,auswahl:af.auswahl,bew:af.bew,max:af.max,art:nArtOk(af.kurs,af.art),artK:((nAArten(af.kurs).find(t=>t.id===af.art&&!t.basis)||{}).k)||"",abgabe:af.abgabe,frist:dd.getTime(),spaet:nachfrist.art!=="keine",nachfrist,gruppe:!!af.gruppe};
   let sichtZeitpunkt=null;if(af.sicht==="zeit"){if(!/^\d{4}-\d{2}-\d{2}$/.test(af.sichtDatum||"")){fehlt("#af-sd","Wähle, ab wann die Aufgabe sichtbar ist.");return}const sd=new Date(af.sichtDatum+"T00:00");const[sh,sm]=(af.sichtZeit||"07:00").split(":");sd.setHours(+sh,+sm,0,0);sichtZeitpunkt=sd.getTime();{const a0=af.edit?A(af.edit):null;if(sichtZeitpunkt<Date.now()-6e4&&!(a0&&Math.floor(a0.sichtbar/6e4)===Math.floor(sichtZeitpunkt/6e4))){fehlt("#af-sd","„Sichtbar ab“ liegt in der Vergangenheit. Wähle „Sofort“, wenn die Aufgabe gleich sichtbar sein soll.");return}}if(sichtZeitpunkt>dd.getTime()){fehlt("#af-sd","Die Aufgabe muss vor der Frist sichtbar werden.");return}}
   if(af.edit){const a=A(af.edit);const warSichtbar=a.sichtbar<=Date.now();Object.assign(a,felder);if(af.sicht==="sofort"&&!warSichtbar)a.sichtbar=Date.now()-1000;if(af.sicht==="spaeter")a.sichtbar=at(365);if(af.sicht==="zeit")a.sichtbar=sichtZeitpunkt;zielgruppe(a).forEach(u=>getSub(a,u));toast(`Änderungen an „${a.titel}“ gespeichert.`);go("aufgabe",{id:a.id});return}
   const a=addA(k,{...felder,nr:naechsteNr(k.id),sichtbar:af.sicht==="sofort"?Date.now()-1000:af.sicht==="zeit"?sichtZeitpunkt:at(365)});zielgruppe(a).forEach(u=>getSub(a,u));
