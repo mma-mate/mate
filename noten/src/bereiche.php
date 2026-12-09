@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Bereiche stufenweise freischalten (Christian, 8. 12. 2026).
  * Je Bereich (Aufgaben, Termine, Noten): für das ganze Schulteam, für ganze Rollen
- * (lk/dir/verw = Rollen im Schulteam je Konto, Feld "fn"; admin = Admins; kadmin = Klassenvorstände/Klassenadmins)
+ * (lk/dir/verw = Rollen im Schulteam je Konto, Feld "fn"; admin = Admins; kadmin = Klassenvorstände und Co-KV)
  * und/oder für einzelne Konten.
  * Einstellung "bereiche" (JSON). Ohne Eintrag gilt: Aufgaben und Termine für alle, Noten nur für Admins
  * (bei „noten“ zählt noch die alte Einstellung "noten_frei" = "alle").
@@ -67,7 +67,7 @@ function bereich_zugang(string $name, array $b): bool
     if (!$x) return false;
     if ($x['alle'] || in_array($b['id'], $x['konten'], true)) return true;
     if (in_array('admin', $x['rollen'], true) && ist_admin($b)) return true;
-    if (in_array('kadmin', $x['rollen'], true) && klassen_als_klassenadmin($b)) return true;
+    if (in_array('kadmin', $x['rollen'], true) && kvteam_klassen($b)) return true;
     return (bool)array_intersect($x['rollen'], funktionen_von($b));
 }
 

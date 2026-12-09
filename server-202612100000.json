@@ -1,0 +1,27 @@
+[
+ [
+  "src/sync_speichern.php",
+  "    if ($name === 'cokv') { cokv_setzen($set->wert ?? null, $b); return; }\n",
+  "    if ($name === 'cokv') { cokv_setzen($set->wert ?? null, $b); return; }\n    if ($name === 'jit') { jit_setzen($set->wert ?? null, $b); return; }\n"
+ ],
+ [
+  "src/sync_speichern.php",
+  "function ist_klassenadmin_des_kurses(",
+  "/** Rollen ab 9. 12. 2026: Schularbeiten/Tests in fremden Kursen nur noch KV-Team (KV, Co-KV), siehe kvteam.php */\nfunction ist_klassenadmin_des_kurses(string $kursId, array $b): bool\n{\n    require_once __DIR__ . '/kvteam.php';\n    return kvteam_des_kurses($kursId, $b);\n}\n\nfunction ist_klassenadmin_des_kurses_alt("
+ ],
+ [
+  "src/sync_speichern.php",
+  "function ist_klassenadmin_einer_klasse(",
+  "/** Rollen ab 9. 12. 2026: Klassentermine nur noch KV-Team (KV, Co-KV), siehe kvteam.php */\nfunction ist_klassenadmin_einer_klasse(array $namen, array $b): bool\n{\n    require_once __DIR__ . '/kvteam.php';\n    return kvteam_einer_klasse($namen, $b);\n}\n\nfunction ist_klassenadmin_einer_klasse_alt("
+ ],
+ [
+  "public/mate-server.js",
+  "      if (db.cokv) m.set(\"x:cokv\", { wert: db.cokv });\n",
+  "      if (db.cokv) m.set(\"x:cokv\", { wert: db.cokv });\n      if (db.jit) m.set(\"x:jit\", { wert: db.jit });\n"
+ ],
+ [
+  "public/mate-server.js",
+  "    db.cokv = d.cokv || {};\n",
+  "    db.cokv = d.cokv || {};\n    db.jit = d.jit || {};\n"
+ ]
+]

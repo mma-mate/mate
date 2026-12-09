@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Klassenvorstand und Co-Klassenvorstand lesen die Klassenübersicht (G4, Christian 9. 12. 2026).
+ * Klassenvorstand und Co-Klassenvorstand (KV-Team) lesen die Klassenübersicht (G4, Christian 9. 12. 2026).
+ * KV-Team: Schularbeiten/Tests aller Fächer und Klassentermine; Jahrgangs-IT: nur Passwörter.
  *
  * KV:     klassenadmins.ist_kv = 1 (wie bisher, setzt der Admin).
  * Co-KV:  eigene Markierung, nicht dasselbe wie Klassenadmin. Einstellung "cokv" (JSON) {Klassenname: Konto-ID}.
@@ -18,11 +19,73 @@ function cokv_lesen(): array
     return is_array($d) ? $d : [];
 }
 
-/** GET /api/sync: Co-KV-Liste für das Schulteam (nur Konto-IDs) */
+/** GET /api/sync: Co-KV und Jahrgangs-IT für das Schulteam (nur Konto-IDs) */
 function cokv_laden(array $b): array
 {
     if ($b['rolle'] !== 'l') return [];
-    return ['cokv' => (object)cokv_lesen()];
+    return ['cokv' => (object)cokv_lesen(), 'jit' => (object)jit_lesen()];
+}
+
+/**
+ * Jahrgangs-IT (Christian 9. 12. 2026): je Jahrgang ("1"–"4", "FMS") Lehrkräfte mit IT-Rechten
+ * (Passwörter, Zugangskärtchen, Anmeldestand) für alle Klassen des Jahrgangs. Einstellung "jit" (JSON)
+ * {Jahrgang: [Konto-IDs]}. Das Passwort-Recht selbst kommt über klassenadmins (ist_kv = 0), die die App
+ * aus Co-KV und Jahrgangs-IT ableitet.
+ */
+function jit_lesen(): array
+{
+    $roh = q_wert("SELECT wert FROM einstellungen WHERE schluessel = 'jit'");
+    $d = $roh !== null ? json_decode((string)$roh, true) : null;
+    return is_array($d) ? $d : [];
+}
+
+/** POST /api/sync x:jit (nur Admin) */
+function jit_setzen($wert, array $b): void
+{
+    if (!ist_admin($b)) fehler(403, 'Nur der Admin legt die Jahrgangs-IT fest.');
+    $d = json_decode(json_encode($wert), true);
+    if (!is_array($d)) fehler(400, 'Ungültige Angabe.');
+    $neu = [];
+    foreach ($d as $jg => $ids) {
+        $jg = (string)$jg;
+        if (!in_array($jg, ['1', '2', '3', '4', 'FMS'], true) || !is_array($ids)) continue;
+        $ok = [];
+        foreach ($ids as $u) {
+            if (!is_string($u) || !preg_match('/^u[0-9a-z]{5,14}$/', $u)) continue;
+            if (q_wert("SELECT id FROM benutzer WHERE id = ? AND rolle = 'l'", [$u]) === null) continue;
+            $ok[] = $u;
+        }
+        if ($ok) $neu[$jg] = array_values(array_unique($ok));
+    }
+    $alt = jit_lesen();
+    q("DELETE FROM einstellungen WHERE schluessel = 'jit'");
+    einfuegen('einstellungen', ['schluessel' => 'jit', 'wert' => j_enc((object)$neu)]);
+    $teile = [];
+    foreach (array_unique(array_merge(array_keys($alt), array_keys($neu))) as $jg) {
+        if (($alt[$jg] ?? []) !== ($neu[$jg] ?? [])) $teile[] = $jg . ': ' . (implode(' ', $neu[$jg] ?? []) ?: '–');
+    }
+    if ($teile) protokoll('jit', null, 'Jahrgangs-IT ' . implode(', ', $teile), $b['id']);
+}
+
+/** Schularbeiten/Tests in fremden Kursen: nur KV-Team (KV, Co-KV) einer Klasse des Kurses */
+function kvteam_des_kurses(string $kursId, array $b): bool
+{
+    $kl = kvteam_klassen($b);
+    if (!$kl) return false;
+    $ids = array_map('strval', q_spalte('SELECT klasse_id FROM kurs_klassen WHERE kurs_id = ?', [$kursId]));
+    return (bool)array_intersect($ids, $kl);
+}
+
+/** Klassentermine: nur KV-Team einer der Klassen */
+function kvteam_einer_klasse(array $namen, array $b): bool
+{
+    $kl = kvteam_klassen($b);
+    if (!$kl) return false;
+    foreach ($namen as $n) {
+        $id = q_wert('SELECT id FROM klassen WHERE name = ?', [(string)$n]);
+        if ($id !== null && in_array((string)$id, $kl, true)) return true;
+    }
+    return false;
 }
 
 /** POST /api/sync x:cokv (nur Admin) */
