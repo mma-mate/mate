@@ -17,11 +17,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bereiche.php';
 require_once __DIR__ . '/stundenplan.php';
+require_once __DIR__ . '/kvteam.php';
 
 const NOTEN_FELD = '/^(e_|s_)u[0-9a-z]{5,14}$/';
 const NOTEN_FELDER = ['id', 'kurs', 'datum', 'nr0', 'imp', 'max', 'inhalt', 'hue', 'aus', 'zeit', 'von',
     'art', 'nr', 'titel', 'reflg', 'fach', 'w', 'std', 'abzug', 'hueNach', 'fehl', 'schl', 'fak',
-    'hn', 'aufg', 'termin', 'sp', 'spWeg'];
+    'hn', 'aufg', 'termin', 'sp', 'spWeg', 'ue'];
 
 /** Tabellen anlegen (einmalig). Nie innerhalb einer Transaktion aufrufen (DDL beendet sie bei MariaDB). */
 function noten_tabelle(): void
@@ -73,10 +74,11 @@ function noten_zugang(array $b): bool
     return bereich_zugang('noten', $b);
 }
 
-/** GET /api/sync: Notendaten der eigenen Kurse */
+/** GET /api/sync: Notendaten der eigenen Kurse, dazu für KV/Co-KV die Klassenübersicht */
 function noten_laden(array $b, array $eigeneKurse): array
 {
     $out = ['nstunden' => [], 'nleist' => [], 'nkurse' => [], 'notenZugang' => noten_zugang($b), 'nFrei' => noten_frei()];
+    if ($out['notenZugang']) $out += kvteam_laden($b);
     if (!$out['notenZugang'] || !$eigeneKurse) return $out;
     noten_tabelle();
     foreach (zeilen_in('SELECT * FROM noten WHERE kurs_id IN (%s)', $eigeneKurse) as $r) {
@@ -119,7 +121,7 @@ function s_noten(string $typ, string $id, string $op, stdClass $set, array $unse
     // Protokoll: je geändertes Feld alter und neuer Wert
     $altFelder = $alt ? get_object_vars($alt) : [];
     foreach (array_unique(array_merge(array_keys(get_object_vars($set)), $unset)) as $f) {
-        if (!is_string($f) || in_array($f, ['zeit', 'von'], true)) continue;
+        if (!is_string($f) || in_array($f, ['zeit', 'von', 'ue'], true)) continue; // ue = berechneter Stand für KV, kein Protokoll
         $va = $altFelder[$f] ?? null; $vn = $neu->$f ?? null;
         if (j_enc($va) === j_enc($vn)) continue;
         noten_protokollieren($key, $kursId, $f, $va, $vn, $b);

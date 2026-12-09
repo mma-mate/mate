@@ -24,7 +24,7 @@ function stundenplan_laden(array $b): array
 {
     if ($b['rolle'] !== 'l') return [];
     $d = stundenplan_lesen();
-    return $d ? ['stundenplan' => $d] : [];
+    return ($d ? ['stundenplan' => $d] : []) + (function_exists('cokv_laden') ? cokv_laden($b) : []);
 }
 
 function stundenplan_text($v, int $max): string

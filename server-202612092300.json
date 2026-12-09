@@ -1,0 +1,17 @@
+[
+ [
+  "src/sync_speichern.php",
+  "    if ($name === 'stundenplan') { stundenplan_setzen($set->wert ?? null, $b); return; }\n",
+  "    if ($name === 'stundenplan') { stundenplan_setzen($set->wert ?? null, $b); return; }\n    if ($name === 'cokv') { cokv_setzen($set->wert ?? null, $b); return; }\n"
+ ],
+ [
+  "public/mate-server.js",
+  "      if (db.stundenplan) m.set(\"x:stundenplan\", { wert: db.stundenplan });\n",
+  "      if (db.stundenplan) m.set(\"x:stundenplan\", { wert: db.stundenplan });\n      if (db.cokv) m.set(\"x:cokv\", { wert: db.cokv });\n"
+ ],
+ [
+  "public/mate-server.js",
+  "    db.stundenplan = d.stundenplan || null;\n",
+  "    db.stundenplan = d.stundenplan || null;\n    db.cokv = d.cokv || {};\n    db.nklasse = Array.isArray(d.nklasse) ? d.nklasse : [];\n"
+ ]
+]
