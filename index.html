@@ -2565,7 +2565,7 @@ function spSeite(items,H){
   r.lehrer.push({kz:L.t,einh})}
  return r}
 let SP_PDF=null;
-async function spPdfJs(){if(SP_PDF)return SP_PDF;const basis=new URL("vorschau/pdfjs/",location.href).href;const m=await import(basis+"pdf.min.mjs");m.GlobalWorkerOptions.workerSrc=basis+"pdf.worker.min.mjs";return SP_PDF=m}
+async function spPdfJs(){if(SP_PDF)return SP_PDF;const basis=new URL("vorschau/pdfjs/",location.href).href;const m=await import(basis+"pdf.min.js");m.GlobalWorkerOptions.workerSrc=basis+"pdf.worker.min.js";return SP_PDF=m}
 async function spDateienLesen(files){const imp={dateien:[],lehrer:[],fehler:[],gueltig:null};let pdfjs;
  try{pdfjs=await spPdfJs()}catch(e){imp.fehler.push("Das PDF-Lesemodul ist hier nicht verfügbar. Der Import geht nur in MATE am Server.");return imp}
  for(const f of files){const d={name:f.name,seiten:0,lehrer:0,fehler:[]};imp.dateien.push(d);
