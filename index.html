@@ -1542,7 +1542,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612100100";
+const APP_VERSION="202612100110";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2513,7 +2513,7 @@ function nKritGew(kid){return nKrit(kid).filter(c=>c.art==="punkte"||c.zu==="eig
 function nIstHaken(kid,f){return f==="a"||nKrit(kid,true).some(c=>c.id===f&&c.art==="haken")}
 function nAbzug(kid,c){return c.id==="m"?+nE(kid,"abzug"):(+c.abzug||0)}
 function nMaxNeu(kid){const sd=nStd(kid);const m={};nKrit(kid).filter(c=>c.art==="punkte").forEach(c=>{m[c.id]=+sd[c.id]||0});return m}
-function nKurzVon(n){n=String(n||"").trim();if(n.length<=6)return n;const w=n.split(/\s+/);if(w.length>1&&w.every(x=>x))return w.map(x=>x[0].toUpperCase()).join("").slice(0,6);
+function nKurzVon(n){n=String(n||"").trim();if(n.length<=6)return n;const w=n.split(/\s+/).filter(x=>/^[A-Za-zÄÖÜäöüß]/.test(x));if(w.length>1)return w.map(x=>x[0].toUpperCase()).join("").slice(0,6);n=w[0]||n;if(n.length<=6)return n;
  const m=n.match(/^[^aeiouäöüAEIOUÄÖÜ]*[aeiouäöüAEIOUÄÖÜ]+[^aeiouäöüAEIOUÄÖÜ]{1,2}/);const k=(m?m[0]:n.slice(0,4)).slice(0,5);return k+"."}
 /* Aufgabenarten: HÜ, SÜ und eigene (ke.aarten [{id,n,k,zu}]); ke.azu {hue,sue} = zählt zu Kriterium */
 function nAArten(kid){const e=(db.nkurse||[]).find(x=>x.id===kid)||{};const az=e.azu||{};const L=nLabel(kid);const hn=nHN(kid)==="hue";
