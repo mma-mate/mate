@@ -16,11 +16,12 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/bereiche.php';
+require_once __DIR__ . '/stundenplan.php';
 
 const NOTEN_FELD = '/^(e_|s_)u[0-9a-z]{5,14}$/';
 const NOTEN_FELDER = ['id', 'kurs', 'datum', 'nr0', 'imp', 'max', 'inhalt', 'hue', 'aus', 'zeit', 'von',
     'art', 'nr', 'titel', 'reflg', 'fach', 'w', 'std', 'abzug', 'hueNach', 'fehl', 'schl', 'fak',
-    'hn', 'aufg', 'termin'];
+    'hn', 'aufg', 'termin', 'sp', 'spWeg'];
 
 /** Tabellen anlegen (einmalig). Nie innerhalb einer Transaktion aufrufen (DDL beendet sie bei MariaDB). */
 function noten_tabelle(): void

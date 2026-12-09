@@ -1,0 +1,22 @@
+[
+[
+"src/sync_speichern.php",
+"    if ($name === 'bereiche') { bereiche_setzen($set->wert ?? null, $b); return; }\n",
+"    if ($name === 'bereiche') { bereiche_setzen($set->wert ?? null, $b); return; }\n    if ($name === 'stundenplan') { stundenplan_setzen($set->wert ?? null, $b); return; }\n"
+],
+[
+"src/sync_laden.php",
+"] + $bereiche + ($lk ? noten_laden($b, $eigene) : []) + (function_exists('als_info') ? als_info($b) : []);\n",
+"] + $bereiche + ($lk ? noten_laden($b, $eigene) : []) + (function_exists('als_info') ? als_info($b) : []) + (function_exists('stundenplan_laden') ? stundenplan_laden($b) : []);\n"
+],
+[
+"public/mate-server.js",
+"      m.set(\"x:faecher\", { wert: FAECHER });\n      if (db.bereiche) m.set(\"x:bereiche\", { wert: db.bereiche });\n",
+"      m.set(\"x:faecher\", { wert: FAECHER });\n      if (db.bereiche) m.set(\"x:bereiche\", { wert: db.bereiche });\n      if (db.stundenplan) m.set(\"x:stundenplan\", { wert: db.stundenplan });\n"
+],
+[
+"public/mate-server.js",
+"db.nFreiAlle = !!db.bAlle.noten;\n",
+"db.nFreiAlle = !!db.bAlle.noten;\n    db.stundenplan = d.stundenplan || null;\n"
+]
+]
