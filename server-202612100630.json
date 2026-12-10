@@ -1,0 +1,32 @@
+[
+ [
+  "public/mate-server.js",
+  "      if (db.stundenplan) m.set(\"x:stundenplan\", { wert: db.stundenplan });\n",
+  "      // Nur senden, was dieses Gerät seit dem letzten Laden geändert hat (sonst überschreibt ein veraltetes Gerät den Stand)\n      if (db.stundenplan && db._spVom !== undefined && JSON.stringify(db.stundenplan) !== db._spVom) m.set(\"x:stundenplan\", { wert: db.stundenplan });\n"
+ ],
+ [
+  "public/mate-server.js",
+  "      if (db.cokv) m.set(\"x:cokv\", { wert: db.cokv });\n",
+  "      if (db.cokv && db._cokvVom !== undefined && JSON.stringify(db.cokv) !== db._cokvVom) m.set(\"x:cokv\", { wert: db.cokv });\n"
+ ],
+ [
+  "public/mate-server.js",
+  "      if (db.jit) m.set(\"x:jit\", { wert: db.jit });\n",
+  "      if (db.jit && db._jitVom !== undefined && JSON.stringify(db.jit) !== db._jitVom) m.set(\"x:jit\", { wert: db.jit });\n"
+ ],
+ [
+  "public/mate-server.js",
+  "    db.stundenplan = d.stundenplan || null;\n",
+  "    db.stundenplan = d.stundenplan || null;\n    db._spVom = JSON.stringify(db.stundenplan);\n"
+ ],
+ [
+  "public/mate-server.js",
+  "    db.cokv = d.cokv || {};\n",
+  "    db.cokv = d.cokv || {};\n    db._cokvVom = JSON.stringify(db.cokv);\n"
+ ],
+ [
+  "public/mate-server.js",
+  "    db.jit = d.jit || {};\n",
+  "    db.jit = d.jit || {};\n    db._jitVom = JSON.stringify(db.jit);\n"
+ ]
+]
