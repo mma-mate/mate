@@ -547,7 +547,9 @@ let datenBereit=false;window.mateDatenBereit=()=>{datenBereit=true};
 let SEEDING=true,_seed=20261019;function rnd(){if(!SEEDING)return Math.random();_seed=(_seed*1103515245+12345)%2147483648;return _seed/2147483648}
 function uid(p){return p+rnd().toString(36).slice(2,8)}
 const AVC=["#5B2C83","#1A8FC6","#7FA10C","#E8890C","#4F5A5C","#B4467A","#2E7D6B"];
-function avatar(u,cls=""){const ini=(u.vn[0]+u.nn[0]).toUpperCase();const c=AVC[(u.id.charCodeAt(u.id.length-1))%AVC.length];
+/* Lehrkräfte: Kürzel laut Stundenplan im Profilbild (Christian 10. 12. 2026) */
+function lkKuerzel(u){if(!u||u.rolle!=="l")return "";if(u.kz)return u.kz;const lk=(db.stundenplan&&db.stundenplan.lk)||{};const k=Object.keys(lk).filter(x=>lk[x]===u.id);return k.length===1?k[0]:""}
+function avatar(u,cls=""){const ini=lkKuerzel(u)||(u.vn[0]+u.nn[0]).toUpperCase();const c=AVC[(u.id.charCodeAt(u.id.length-1))%AVC.length];
   return `<span class="av ${cls}" style="background:${c}" aria-hidden="true">${u.foto?`<img src="${u.foto}" alt="">`:esc(ini)}</span>`}
 function slug(s){return s.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9._-]+/g,"_")}
 
@@ -1546,7 +1548,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612100700";
+const APP_VERSION="202612100710";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2631,7 +2633,7 @@ function vNKlasse(){const kls=nKvKlassen();if(!kls.length)return vNoten();const 
 const SP_TAGE=["Mo","Di","Mi","Do","Fr"],SP_TAGE_LANG=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag"];
 /* Kinder bekommen vom Server nur den Plan ihrer Klasse (db.spk, wird nie zurückgeschickt) */
 function spDaten(){const d=db.stundenplan&&typeof db.stundenplan==="object"?db.stundenplan:db.spk&&typeof db.spk==="object"?db.spk:null;return d&&Array.isArray(d.plaene)?d:{plaene:[],lk:{},fach:{},ign:{}}}
-function spSetzen(d){const z=d.zeiten||spDaten().zeiten||{};db.stundenplan={plaene:d.plaene||[],lk:d.lk||{},fach:d.fach||{},ign:d.ign||{},zeiten:z};nSpeichern()}
+function spSetzen(d){const z=d.zeiten||spDaten().zeiten||{};db.stundenplan={plaene:d.plaene||[],lk:d.lk||{},fach:d.fach||{},ign:d.ign||{},zeiten:z};Object.entries(db.stundenplan.lk).forEach(([kz,id])=>{const u=id&&U(id);if(u&&u.rolle==="l"&&u.kz!==kz)u.kz=kz});nSpeichern()}
 /* Vor dem ersten Stundenplan gilt der erste (sonst gäbe es nach dem ersten Einlesen bis zum Gültig-ab keine Stunden) */
 function spPlan(iso){const ps=(spDaten().plaene||[]).slice().sort((a,b)=>a.ab.localeCompare(b.ab));const p=ps.filter(p=>p.ab<=iso&&(!p.bis||iso<=p.bis)).pop();return p||(ps.length&&iso<ps[0].ab?ps[0]:null)}
 function spEinh(plan){return (plan&&plan.e||[]).map(s=>{const [tag,std,kl,fach,kz]=String(s).split("|");return {tag:+tag,std:+std,kl,fach,kz}})}
