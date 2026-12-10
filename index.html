@@ -1550,7 +1550,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612100830";
+const APP_VERSION="202612100840";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2805,12 +2805,14 @@ function spRollen(uid){const r=[];(db.klassen||[]).forEach(c=>{const kv=klassenv
  Object.keys(db.jit||{}).forEach(j=>{if(jitIds(j).includes(uid))r.push("Jahrgangs-IT "+jgName(j))});return r}
 function spJetzt(iso,h){if(iso!==nHeute())return false;const [a,b]=spZeit(h);const d=new Date();const z=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");return a<=z&&z<b}
 /* Stundenplan als Wochenraster Mo–Fr mit Kürzeln (Christian 10. 12. 2026) */
+/* Förderkurse (Christian 10. 12. 2026): bei Lehrkräften mit Fach D, E oder M, Zeile „Förderkurs“; nicht bei Klassen */
+const SP_FK={FD:"D",FE:"E",FM:"M"};
 function spTagZellen(plan,wt,aw,kind,lang){const FK=x=>lang?spFach(x):spFachK(x),LN=k=>lang?spLkName(k):k;const einh=spEinh(plan).filter(e=>e.tag===wt&&spSichtbar(e));const z={};
  if(aw.art==="kl"){const e=einh.filter(x=>spKlassen(x.kl).includes(aw.w));
   /* UÜ: wo es zu einer Stunde UÜ gibt und die Klasse nichts hat, allgemein „UÜ“ */
   [...new Set(spEinh(plan).filter(x=>x.tag===wt&&x.std>=1&&x.fach==="UÜ").map(x=>x.std))].forEach(h=>{if(!e.some(x=>x.std===h))e.push({tag:wt,std:h,kl:aw.w,fach:"UÜ",kz:""})});
   [...new Set(e.map(x=>x.std))].forEach(h=>{const g={};e.filter(x=>x.std===h).forEach(x=>{const f=FK(x);(g[f]=g[f]||[]);if(!(kind&&SP_ALLG[x.fach])&&x.kz)g[f].push(x.kz)});z[h]=Object.entries(g).sort().map(([f,kz])=>({f,sub:[...new Set(kz)].map(LN).join(", ")}))})}
- else{const e=einh.filter(x=>x.kz===aw.w);[...new Set(e.map(x=>x.std))].forEach(h=>{z[h]=e.filter(x=>x.std===h).map(x=>{const mit=[...new Set(einh.filter(y=>y.std===h&&y.kl===x.kl&&y.fach===x.fach&&y.kz!==x.kz).map(y=>y.kz))];return {f:FK(x),sub:spKlassen(x.kl).join(", ")+(mit.length?" · mit "+mit.map(LN).join(", "):"")}})})}
+ else{const e=einh.concat(spEinh(plan).filter(x=>x.tag===wt&&x.std>=1&&SP_FK[x.fach])).filter(x=>x.kz===aw.w);[...new Set(e.map(x=>x.std))].forEach(h=>{z[h]=e.filter(x=>x.std===h).map(x=>{if(SP_FK[x.fach])return {f:FK({...x,fach:SP_FK[x.fach]}),sub:"Förderkurs"};const mit=[...new Set(einh.filter(y=>y.std===h&&y.kl===x.kl&&y.fach===x.fach&&y.kz!==x.kz).map(y=>y.kz))];return {f:FK(x),sub:spKlassen(x.kl).join(", ")+(mit.length?" · mit "+mit.map(LN).join(", "):"")}})})}
  return z}
 /* Ansicht (Christian 10. 12. 2026): am PC immer Woche Mo–Fr, am Handy Tag; Umschalter für beides */
 function spAnsicht(){return st.spAns||(matchMedia("(max-width:700px)").matches?"tag":"woche")}
@@ -2836,7 +2838,7 @@ function vStundenplan(){const kind=st.role==="schueler";const iso=spTagWahl();co
  const woche=`<div class="sp-woche${tagA?" sp-tag":""}"><button class="btn small ghost" data-spwo="${vor}" aria-label="${tagA?"Voriger Tag":"Vorige Woche"}">‹</button><span class="sp-wtext">${tagA?SP_TAGE_LANG[wt]+", "+spDat(iso):spDat(mo)+" – "+spDat(spAddTage(mo,4))}</span>${istHeute?"":`<button class="btn small ghost" data-spd="${nHeute()}">Heute</button>`}<button class="btn small ghost" data-spwo="${nach}" aria-label="${tagA?"Nächster Tag":"Nächste Woche"}">›</button>${umsch}</div>`;
  const tt=termine.filter(t=>tage.some(x=>tLaeuft(t,new Date(x.d+"T12:00:00").getTime()))).sort((a,b)=>terminBeginn(a)-terminBeginn(b));
  const gilt=plaene.map(p=>`gültig ${spDat(p.ab)} bis ${spDat(p.bis).replace(/\.?$/,".")}`).join(" Ab dann: ");
- return kopf+suche+`<section class="panel"><header><h2>${esc(titel)}</h2>${pills.length?`<span class="sp-pills">${pills.map(p=>`<span class="tag">${esc(p)}</span>`).join("")}</span>`:""}</header>${woche}${raster}${plaene.length?`<div class="body" style="padding-top:6px"><span class="hint">Stundenplan ${gilt}${kind?"":" Ohne 0. Stunde und ohne Stunden außerhalb der Klassen."}</span></div>`:""}</section>
+ return kopf+suche+`<section class="panel"><header><h2>${esc(titel)}</h2>${pills.length?`<span class="sp-pills">${pills.map(p=>`<span class="tag">${esc(p)}</span>`).join("")}</span>`:""}</header>${woche}${raster}${plaene.length?`<div class="body" style="padding-top:6px"><span class="hint">Stundenplan ${gilt}${kind?"":" Ohne 0. Stunde, außerhalb der Klassen nur Förderkurse."}</span></div>`:""}</section>
  ${tt.length?`<section class="panel"><header><h2>Termine ${tagA?"an diesem Tag":"in dieser Woche"}</h2></header><ul class="list">${tt.map(t=>terminRow(t,"termine")).join("")}</ul></section>`:""}`}
 document.addEventListener("input",e=>{const t=e.target;if(!t||t.id!=="sp-such")return;const box=document.getElementById("sp-sug");if(box)box.innerHTML=spSugHtml(spVorschlaege(t.value,spPlan(spTagWahl())))});
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target||e.target.id!=="sp-such")return;const b=document.querySelector("#sp-sug [data-sperst]");if(b){e.preventDefault();b.click()}});
