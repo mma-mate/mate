@@ -43,15 +43,21 @@ function stundenplan_kind(array $b): array
     $plaene = [];
     foreach (is_array($d['plaene'] ?? null) ? $d['plaene'] : [] as $p) {
         $e = [];
+        $uue = [];
+        $belegt = [];
         foreach (is_array($p['e'] ?? null) ? $p['e'] : [] as $x) {
             $t = explode('|', (string)$x);
             if (count($t) !== 5 || (int)$t[1] < 1) continue;
             preg_match_all('/[1-4][A-E]|FMS/', $t[2], $m);
+            if ($t[3] === 'UÜ') $uue[$t[0] . '|' . $t[1]] = true;
             if (!in_array($kl, $m[0], true)) continue;
+            $belegt[$t[0] . '|' . $t[1]] = true;
             if (in_array($t[3], $allg, true)) $t[4] = '';
             else $kzs[$t[4]] = true;
             $e[] = implode('|', $t);
         }
+        // UÜ für alle Kinder allgemein, wo die Klasse sonst nichts hat (wer hingeht, kommt später mit der Freizeitleitung)
+        foreach (array_keys($uue) as $s) if (!isset($belegt[$s])) $e[] = $s . '|' . $kl . '|UÜ|';
         $plaene[] = ['id' => $p['id'] ?? '', 'ab' => $p['ab'] ?? '', 'bis' => $p['bis'] ?? '', 'e' => array_values(array_unique($e))];
     }
     $lkn = [];
