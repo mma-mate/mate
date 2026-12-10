@@ -6,7 +6,9 @@ declare(strict_types=1);
  * Der Admin liest den EduPage-„Gesamtstundenplan der Lehrkräfte“ im Browser ein; am Server liegt nur das Ergebnis
  * als Einstellung "stundenplan" (JSON): plaene [{id, ab, bis, e: ["tag|std|klasse|fach|kürzel"], zeit, von}],
  * lk {kürzel: konto-id|""}, fach {code: fachname|""}, ign {kurs-id: signatur}.
- * Lesen: alle Lehrkräfte (Schulteam), nie Kinder. Schreiben: nur Admins.
+ * zeiten {"0".."10": ["HH:MM","HH:MM"]} (nur abweichende Stundenzeiten, 10. 12. 2026).
+ * Lesen: alle Lehrkräfte (Schulteam). Kinder bekommen als "spk" nur die Einheiten ihrer Klasse (ohne 0. Stunde),
+ * bei Essen, Lernstunde und UÜ ohne Lehrkraft, dazu Stundenzeiten und die Namen ihrer Lehrkräfte. Schreiben: nur Admins.
  */
 
 const STUNDENPLAN_MAX_PLAENE = 3;
@@ -22,9 +24,46 @@ function stundenplan_lesen(): ?array
 /** GET /api/sync: nur für Lehrkräfte */
 function stundenplan_laden(array $b): array
 {
+    if ($b['rolle'] === 's') return stundenplan_kind($b);
     if ($b['rolle'] !== 'l') return [];
     $d = stundenplan_lesen();
     return ($d ? ['stundenplan' => $d] : []) + (function_exists('cokv_laden') ? cokv_laden($b) : []);
+}
+
+/** Kinder: nur die eigene Klasse (Christian 10. 12. 2026) */
+function stundenplan_kind(array $b): array
+{
+    $d = stundenplan_lesen();
+    if (!$d) return [];
+    $kl = q_wert('SELECT k.name FROM benutzer b JOIN klassen k ON k.id = b.klasse_id WHERE b.id = ?', [$b['id']]);
+    if ($kl === null || $kl === '') return [];
+    $kl = (string)$kl;
+    $allg = ['Ess', 'LS', 'UÜ'];
+    $kzs = [];
+    $plaene = [];
+    foreach (is_array($d['plaene'] ?? null) ? $d['plaene'] : [] as $p) {
+        $e = [];
+        foreach (is_array($p['e'] ?? null) ? $p['e'] : [] as $x) {
+            $t = explode('|', (string)$x);
+            if (count($t) !== 5 || (int)$t[1] < 1) continue;
+            preg_match_all('/[1-4][A-E]|FMS/', $t[2], $m);
+            if (!in_array($kl, $m[0], true)) continue;
+            if (in_array($t[3], $allg, true)) $t[4] = '';
+            else $kzs[$t[4]] = true;
+            $e[] = implode('|', $t);
+        }
+        $plaene[] = ['id' => $p['id'] ?? '', 'ab' => $p['ab'] ?? '', 'bis' => $p['bis'] ?? '', 'e' => array_values(array_unique($e))];
+    }
+    $lkn = [];
+    $lk = is_array($d['lk'] ?? null) ? $d['lk'] : [];
+    foreach (array_keys($kzs) as $kz) {
+        $u = $lk[$kz] ?? '';
+        $r = $u !== '' ? q_alle('SELECT vorname, nachname FROM benutzer WHERE id = ?', [$u]) : [];
+        if ($r) $lkn[$kz] = $r[0]['vorname'] . ' ' . $r[0]['nachname'];
+    }
+    $fach = [];
+    foreach (is_array($d['fach'] ?? null) ? $d['fach'] : [] as $c => $n) if (is_string($n) && $n !== '') $fach[$c] = $n;
+    return ['spk' => ['plaene' => $plaene, 'fach' => (object)$fach, 'lkn' => (object)$lkn, 'zeiten' => (object)($d['zeiten'] ?? [])]];
 }
 
 function stundenplan_text($v, int $max): string
@@ -81,7 +120,13 @@ function stundenplan_setzen($wert, array $b): void
         if (preg_match('/^[0-9a-z_-]{1,30}$/i', (string)$k)) $ign[(string)$k] = stundenplan_text(is_scalar($s) ? (string)$s : '', 400);
     }
 
-    $neu = ['plaene' => $plaene, 'lk' => (object)$lk, 'fach' => (object)$fach, 'ign' => (object)$ign];
+    $zeiten = [];
+    foreach (is_array($d['zeiten'] ?? null) ? $d['zeiten'] : [] as $h => $z) {
+        if (!preg_match('/^(10|[0-9])$/', (string)$h) || !is_array($z) || count($z) !== 2) continue;
+        [$a, $e] = array_values($z);
+        if (is_string($a) && is_string($e) && preg_match('/^\d{2}:\d{2}$/', $a) && preg_match('/^\d{2}:\d{2}$/', $e) && $a < $e) $zeiten[(string)$h] = [$a, $e];
+    }
+    $neu = ['plaene' => $plaene, 'lk' => (object)$lk, 'fach' => (object)$fach, 'ign' => (object)$ign, 'zeiten' => (object)$zeiten];
     $json = j_enc($neu);
     if (strlen($json) > STUNDENPLAN_MAX_BYTES) fehler(400, 'Der Stundenplan ist zu groß. Bitte einen älteren Stundenplan entfernen.');
     q("DELETE FROM einstellungen WHERE schluessel = 'stundenplan'");

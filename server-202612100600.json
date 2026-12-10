@@ -1,0 +1,7 @@
+[
+ [
+  "public/mate-server.js",
+  "    db.stundenplan = d.stundenplan || null;\n",
+  "    db.stundenplan = d.stundenplan || null;\n    db.spk = d.spk || null;\n"
+ ]
+]
