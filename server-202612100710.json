@@ -1,0 +1,17 @@
+[
+ [
+  "public/mate-server.js",
+  "    db.stundenplan = d.stundenplan || null;\n    db._spVom = JSON.stringify(db.stundenplan);\n",
+  "    // Lokale, noch nicht gesendete Änderung nicht vom Laden überschreiben lassen (gleich mit Server = gesendet)\n    if (!(db._spVom !== undefined && db.stundenplan && JSON.stringify(db.stundenplan) !== db._spVom && JSON.stringify(d.stundenplan || null) !== JSON.stringify(db.stundenplan))) { db.stundenplan = d.stundenplan || null; db._spVom = JSON.stringify(db.stundenplan); }\n"
+ ],
+ [
+  "public/mate-server.js",
+  "    db.cokv = d.cokv || {};\n    db._cokvVom = JSON.stringify(db.cokv);\n",
+  "    // Lokale, noch nicht gesendete Änderung nicht vom Laden überschreiben lassen (gleich mit Server = gesendet)\n    if (!(db._cokvVom !== undefined && db.cokv && JSON.stringify(db.cokv) !== db._cokvVom && JSON.stringify(d.cokv || {}) !== JSON.stringify(db.cokv))) { db.cokv = d.cokv || {}; db._cokvVom = JSON.stringify(db.cokv); }\n"
+ ],
+ [
+  "public/mate-server.js",
+  "    db.jit = d.jit || {};\n    db._jitVom = JSON.stringify(db.jit);\n",
+  "    // Lokale, noch nicht gesendete Änderung nicht vom Laden überschreiben lassen (gleich mit Server = gesendet)\n    if (!(db._jitVom !== undefined && db.jit && JSON.stringify(db.jit) !== db._jitVom && JSON.stringify(d.jit || {}) !== JSON.stringify(db.jit))) { db.jit = d.jit || {}; db._jitVom = JSON.stringify(db.jit); }\n"
+ ]
+]
