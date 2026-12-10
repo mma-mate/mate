@@ -1550,7 +1550,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612100850";
+const APP_VERSION="202612100900";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2669,7 +2669,7 @@ function spStundenAnlegen(k,liste){nInit();const sd=nStd(k.id);let n=0;for(const
 function spKursPanel(k){const plan=spPlan(nHeute());const eig=nDarf(k);if(!plan&&!(eig&&Array.isArray(nE(k.id,"sp"))))return "";const sl=spKursSlots(k);const ov=eig&&Array.isArray(nE(k.id,"sp"));
  return `<section class="panel"><header><h2>Stundenplan</h2>${ov?`<span class="tag">selbst angepasst</span>`:""}</header><div class="body"><p style="margin:0">${sl.length?sl.map(spSlotText).join(", "):"Laut Stundenplan hat dieser Kurs keine Stunden."}</p><span class="hint">${plan?`Stundenplan gültig ${nDatum(plan.ab)} bis ${nDatum(plan.bis)}. `:""}Daraus schlägt MATE fehlende Stunden in „Unterricht & Noten“ und die Nachfrist „bis zur nächsten Stunde“ vor.</span>${eig?`<div class="actions" style="margin-top:8px"><button class="btn small" data-sp="slots" data-k="${k.id}">Stunden anpassen</button>${ov?`<button class="btn small ghost" data-sp="slots-zurueck" data-k="${k.id}">Wieder laut Stundenplan</button>`:""}</div>`:""}</div></section>`}
 function spSlotModal(k){const sl=new Set(spKursSlots(k));
- modal(`<h2>Stunden von ${esc(kursKurz(k))}</h2><p>Hake die Stunden an, in denen dieser Kurs stattfindet.</p><div class="tablewrap"><table class="ntab"><thead><tr><th></th>${SP_TAGE.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${Array.from({length:10},(_,h)=>`<tr><th>${h}.</th>${SP_TAGE.map((t,i)=>`<td style="text-align:center"><input type="checkbox" class="sp-slot" value="${i}|${h}" ${sl.has(i+"|"+h)?"checked":""} aria-label="${t} ${h}. Stunde"></td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="actions"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" data-sp="slots-ok" data-k="${k.id}">Speichern</button></div>`)}
+ modal(`<h2>Stunden von ${esc(kursKurz(k))}</h2><p>Hake die Stunden an, in denen dieser Kurs stattfindet.</p><div class="tablewrap"><table class="ntab"><thead><tr><th></th>${SP_TAGE.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${Array.from({length:11},(_,h)=>`<tr><th>${h}.</th>${SP_TAGE.map((t,i)=>`<td style="text-align:center"><input type="checkbox" class="sp-slot" value="${i}|${h}" ${sl.has(i+"|"+h)?"checked":""} aria-label="${t} ${h}. Stunde"></td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="actions"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" data-sp="slots-ok" data-k="${k.id}">Speichern</button></div>`)}
 
 /* PDF lesen: eine Seite des Gesamtstundenplans der Lehrkräfte. Zellen: Klasse (klein, oben), Fach (groß), Lehrkräfte im Team (klein, unten, mit „/“). */
 function spSeite(items,H){
@@ -2679,9 +2679,9 @@ function spSeite(items,H){
  const g=txt.match(/Gültigkeit:?\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*-\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/);const z=n=>String(n).padStart(2,"0");
  if(g)r.gueltig={ab:`${g[3]}-${z(g[2])}-${z(g[1])}`,bis:`${g[6]}-${z(g[5])}-${z(g[4])}`};else r.fehler.push("Die Gültigkeit fehlt.");
  r.tage=SP_TAGE_LANG.filter(t=>ws.some(w=>w.t===t)).length;if(r.tage<5)r.fehler.push(`Nur ${r.tage} von 5 Tagen (Seite abgeschnitten? Im Querformat exportieren).`);
- const kopf=ws.filter(w=>/^\d\.$/.test(w.t));const ky=kopf.length?Math.min(...kopf.map(w=>w.y)):0;
- const sp=kopf.filter(w=>Math.abs(w.y-ky)<3).sort((a,b)=>a.x-b.x).map((w,i)=>({c:w.x+w.w/2,tag:Math.floor(i/10),std:+w.t[0]}));
- r.spalten=sp.length;if(sp.length!==50)r.fehler.push(`${sp.length} statt 50 Stundenspalten (Seite abgeschnitten? Im Querformat exportieren).`);
+ const kopf=ws.filter(w=>/^\d{1,2}\.$/.test(w.t));const ky=kopf.length?Math.min(...kopf.map(w=>w.y)):0;
+ const sp=kopf.filter(w=>Math.abs(w.y-ky)<3).sort((a,b)=>a.x-b.x).map((w,i,a)=>({c:w.x+w.w/2,tag:Math.floor(i/(a.length===55?11:10)),std:parseInt(w.t,10)}));
+ r.spalten=sp.length;if(sp.length!==50&&sp.length!==55)r.fehler.push(`${sp.length} statt 50 oder 55 Stundenspalten (Seite abgeschnitten? Im Querformat exportieren).`);
  const breite=sp.length>1?(sp[sp.length-1].c-sp[0].c)/(sp.length-1):15;const x0=sp.length?sp[0].c-breite/2:50;
  const fuss=ws.find(w=>/^Gültigkeit/.test(w.t));const yEnde=fuss?fuss.y:1e9;
  const lab=ws.filter(w=>w.x+w.w<x0-2&&w.y>ky+5&&w.y<yEnde-2&&/^[A-ZÄÖÜ][A-Za-zÄÖÜäöü]{0,3}$/.test(w.t)).sort((a,b)=>a.y-b.y);
@@ -2689,10 +2689,10 @@ function spSeite(items,H){
   for(const w of ws){if(w===L||w.y<top||w.y>=unten||w.x<x0-1)continue;const c=w.x+w.w/2;let best=null,d=1e9;for(const s of sp){const dd=Math.abs(s.c-c);if(dd<d){d=dd;best=s}}if(!best||d>breite)continue;
    /* Doppelstunde (Zelle über zwei Spalten): Text steht mittig zwischen zwei Spalten, dann gehört er zu beiden */
    const zs=[best];if(d>breite*0.3){const nb=sp.find(s=>s!==best&&s.tag===best.tag&&Math.abs(s.std-best.std)===1&&Math.abs(s.c-c)<breite*0.75);if(nb)zs.push(nb)}
-   for(const z of zs){const k=z.tag*10+z.std;if(!zellen.has(k))zellen.set(k,[]);zellen.get(k).push(w)}}
+   for(const z of zs){const k=z.tag*11+z.std;if(!zellen.has(k))zellen.set(k,[]);zellen.get(k).push(w)}}
   const einh=[];for(const [k,arr] of zellen){const gross=arr.filter(w=>w.h>=6.5).sort((a,b)=>a.y-b.y||a.x-b.x);if(!gross.length)continue;const fy=gross[0].y;
    const kl=arr.filter(w=>w.h<6.5&&w.y<fy&&!/\s\/$/.test(w.t)&&/^[0-9A-Z\/]+$/.test(w.t)).sort((a,b)=>a.y-b.y||a.x-b.x).map(w=>w.t).join("");
-   einh.push({tag:Math.floor(k/10),std:k%10,kl:spKlassen(kl).join("/"),fach:gross.map(w=>w.t).join("").replace(/\|/g,"")})}
+   einh.push({tag:Math.floor(k/11),std:k%11,kl:spKlassen(kl).join("/"),fach:gross.map(w=>w.t).join("").replace(/\|/g,"")})}
   r.lehrer.push({kz:L.t,einh})}
  return r}
 let SP_PDF=null;
@@ -2741,7 +2741,7 @@ function spImportAnsicht(imp){const lk=db.users.filter(u=>u.rolle==="l"&&u.aktiv
  const zaehl={};imp.lehrer.forEach(l=>l.einh.forEach(e=>zaehl[e.fach]=(zaehl[e.fach]||0)+1));
  return `<section class="panel"><header><h2>Stundenplan prüfen</h2></header><div class="body">
  <ul style="margin:0 0 8px;padding-left:18px">${imp.dateien.map(d=>`<li>${esc(d.name)}: ${d.lehrer} Lehrkräfte${d.fehler.length?` <span class="pill p-late">Problem</span>`:` <span class="pill p-graded">vollständig</span>`}</li>`).join("")}</ul>
- ${fehler.length?`<div class="note warn"><b>So kann der Stundenplan nicht übernommen werden:</b><ul style="margin:6px 0 0;padding-left:18px">${fehler.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:`<div class="note info">${imp.lehrer.length} Lehrkräfte, ${neu.length} Einheiten. Alle Seiten haben 5 Tage und 50 Stundenspalten.</div>`}
+ ${fehler.length?`<div class="note warn"><b>So kann der Stundenplan nicht übernommen werden:</b><ul style="margin:6px 0 0;padding-left:18px">${fehler.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:`<div class="note info">${imp.lehrer.length} Lehrkräfte, ${neu.length} Einheiten. Alle Seiten haben 5 Tage mit den Stunden 0 bis 9 bzw. 10.</div>`}
  <div class="frow"><div class="field"><label for="sp-ab">Gültig ab</label><input type="date" id="sp-ab" value="${esc(imp.ab||"")}"></div><div class="field"><label for="sp-bis">Gültig bis</label><input type="date" id="sp-bis" value="${esc(imp.bis||"")}"></div></div></div></section>
  <section class="panel"><header><h2>Kürzel zuordnen</h2>${offenLk?`<span class="pill p-warn">${offenLk} offen</span>`:""}</header><div class="body"><p class="hint" style="margin-top:0">MATE merkt sich die Zuordnung für den nächsten Stundenplan. „Nicht in MATE“ für Lehrkräfte ohne Konto.</p><div class="sp-raster">${Object.keys(imp.lk).sort().map(kz=>`<label class="sp-zeile"><b>${esc(kz)}</b><select data-sp-lk="${esc(kz)}"><option value="" ${imp.lk[kz]===null?"selected":""} disabled>wählen …</option><option value="-" ${imp.lk[kz]===""?"selected":""}>nicht in MATE</option>${lk.map(u=>`<option value="${u.id}" ${imp.lk[kz]===u.id?"selected":""}>${esc(u.nn+" "+u.vn)}</option>`).join("")}</select></label>`).join("")}</div></div></section>
  <section class="panel"><header><h2>Fächer zuordnen</h2></header><div class="body"><p class="hint" style="margin-top:0">Fächer ohne Zuordnung (z. B. Essen, Lernstunde) werden nicht genutzt.</p><div class="sp-raster">${Object.keys(imp.fach).sort((a,b)=>a.localeCompare(b,"de")).map(c=>`<label class="sp-zeile"><b>${esc(c)}</b> <span style="color:var(--muted);font-size:.8rem">${zaehl[c]||0}×</span><select data-sp-fach="${esc(c)}"><option value="">nicht nutzen</option>${fnamen.map(n=>`<option ${imp.fach[c]===n?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`).join("")}</div></div></section>
