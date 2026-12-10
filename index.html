@@ -1546,7 +1546,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612100600";
+const APP_VERSION="202612100610";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2894,6 +2894,7 @@ function vNEinst(k){const kid=k.id,w=nW(kid),sd=nStd(kid),L=nLabel(kid),f={...N_
  ${zahl("ne-fehl",+nE(kid,"fehl"),"Hinweis „fehlt oft“ ab Fehlstunden in %","Dann solltest du eine Zusatzleistung überlegen.")}
  <h3 style="margin:14px 0 4px;font-size:1rem">Notenschlüssel (ab … %)</h3>
  <div class="nmax">${[1,2,3,4].map(i=>zahl("ne-schl"+i,schl[i-1],"Note "+i)).join("")}</div>
+ <div class="actions" style="margin-top:6px"><button type="button" class="btn small" data-nact="schl-std">Auf Standard zurücksetzen</button></div>
  ${nOhneLG(kid)?"":`<h3 style="margin:14px 0 4px;font-size:1rem">Umrechnung zwischen Standard (S) und Standard AHS (A)</h3><div class="nmax">${zahl("ne-a2s",f.a2s,"Punkte A → S (aufwerten)")}${zahl("ne-s2a",f.s2a,"Punkte S → A (abwerten)")}</div>
  <div class="actions" style="margin-top:6px"><button type="button" class="btn small" data-nact="fak-std">Auf Standard zurücksetzen (× ${nFmt(N_STD.fak.a2s,2)} / × ${nFmt(N_STD.fak.s2a,2)})</button></div>
  ${warum("Woher kommen die Standardwerte?",`Laut Handbuch zur SuS-Doku braucht man auf AHS-Niveau für dieselbe Note rund 20 % mehr Punkte als in Standard. Darum werden Standard-Punkte für AHS mit 0,8 gerechnet und AHS-Punkte für Standard mit 1 / 0,8 = 1,25.\nDie Werte sind mit dem Notenschlüssel der Schule abgestimmt: In beiden Gruppen liegt die Grenze für „Nicht genügend“ bei 50 %.`)}`}
@@ -3091,6 +3092,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  if(a==="stunde-weg-ok"){const s=db.nstunden.find(x=>x.id===d.s);closeModal();if(!s)return;db.nstunden=db.nstunden.filter(x=>x.id!==s.id);nSpeichern();toast("Stunde gelöscht.");st.ntab="stunden";go("nkurs",{id:s.kurs});return}
  if(a==="leist-weg"){const l=db.nleist.find(x=>x.id===d.l);if(!l)return;modal(`<h2>${esc(l.titel||"Arbeit")} löschen?</h2><p>Es sind noch keine Ergebnisse eingetragen. Das kann nicht rückgängig gemacht werden.</p><div class="actions"><button class="btn ghost" data-close>Abbrechen</button><button class="btn danger" data-nact="leist-weg-ok" data-l="${l.id}">Löschen</button></div>`);return}
  if(a==="leist-weg-ok"){const l=db.nleist.find(x=>x.id===d.l);closeModal();if(!l)return;db.nleist=db.nleist.filter(x=>x.id!==l.id);nSpeichern();toast("Gelöscht.");st.ntab="arbeiten";go("nkurs",{id:l.kurs});return}
+ if(a==="schl-std"){const f=t.closest("form");if(!f)return;N_STD.schl.forEach((x,i)=>{const el=f.querySelector("#ne-schl"+(i+1));if(el)el.value=nFmt(x,1)});toast("Standard-Notenschlüssel eingesetzt. Zum Übernehmen speichern.");return}
  if(a==="fak-std"){const f=t.closest("form");if(!f)return;const a2=f.querySelector("#ne-a2s"),s2=f.querySelector("#ne-s2a");if(a2)a2.value=nFmt(N_STD.fak.a2s,2);if(s2)s2.value=nFmt(N_STD.fak.s2a,2);toast("Standardwerte eingesetzt. Zum Übernehmen speichern.");return}
  if(a==="stunde-aus"||a==="stunde-ein"){const s=db.nstunden.find(x=>x.id===d.s);if(!s)return;if(a==="stunde-aus"){s.aus=true;toast("Stunde ausgeblendet. Sie zählt nicht mehr, die Einträge bleiben gespeichert.")}else delete s.aus;s.zeit=Date.now();nSpeichern();render();return}
  if(a==="alle-wert"){const s=db.nstunden.find(x=>x.id===d.s);if(!s)return;const k=K(s.kurs);const max=+((s.max||{})[d.f])||0;if(!(max>0))return;let n=0;nKids(k).forEach(u=>{const e=s["e_"+u.id]||{};if(e.a===0||typeof e[d.f]==="number")return;s["e_"+u.id]={...e,[d.f]:max};n++});s.zeit=Date.now();nSpeichern();toast(n?`${n} ${n===1?"Kind":"Kinder"} ergänzt.`:"Alle haben schon einen Wert.");render();return}
