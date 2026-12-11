@@ -1,0 +1,17 @@
+[
+ [
+  "src/bereiche.php",
+  "const BEREICHE = ['aufgaben', 'termine', 'noten'];",
+  "const BEREICHE = ['aufgaben', 'termine', 'noten', 'datenraum'];"
+ ],
+ [
+  "src/bereiche.php",
+  "const BEREICH_NAMEN = ['aufgaben' => 'Aufgaben', 'termine' => 'Termine', 'noten' => 'Noten'];",
+  "const BEREICH_NAMEN = ['aufgaben' => 'Aufgaben', 'termine' => 'Termine', 'noten' => 'Noten', 'datenraum' => 'Datenraum'];"
+ ],
+ [
+  "src/bereiche.php",
+  "        if (!is_array($x)) {\n            $alle = $n !== 'noten' || q_wert(\"SELECT wert FROM einstellungen WHERE schluessel = 'noten_frei'\") === 'alle';",
+  "        if (!is_array($x) && $n === 'datenraum') {\n            // Datenraum (11. 12. 2026): ohne Einstellung nur Direktion, Verwaltung und Admins (Pilot)\n            $x = ['alle' => false, 'rollen' => ['dir', 'verw', 'admin'], 'konten' => []];\n        }\n        if (!is_array($x)) {\n            $alle = $n !== 'noten' || q_wert(\"SELECT wert FROM einstellungen WHERE schluessel = 'noten_frei'\") === 'alle';"
+ ]
+]
