@@ -2542,7 +2542,7 @@ function nAArt(a){const l=nAArten(a.kurs);return l.find(t=>t.id===(a.art||"hue")
 function nAufgZiel(a){const z=nAArt(a).zu;return nKrit(a.kurs).some(c=>c.id===z&&c.art==="punkte")?z:null}
 function nErsteKl(kid){const k=K(kid);return !!k&&Array.isArray(k.klassen)&&k.klassen.length>0&&k.klassen.every(c=>/^1/.test(c))}
 function nOhneLG(kid){return nNeben(kid)||nErsteKl(kid)}
-function nLabel(kid){const n=nNeben(kid);const ab=nHN(kid)==="abgabe";return {hue:ab?"Schriftliche Abgaben":"Hausübungen",hue1:ab?"Schriftliche Abgabe":"Hausübung",hueK:ab?"Abg.":"HÜ",sa:n?"Tests":"Schularbeiten",sa1:n?"Test":"Schularbeit",saK:n?"Tests":"SA",lzk:n?"Projekte":"Lernzielkontrollen",lzk1:n?"Projekt":"Lernzielkontrolle",lzkK:n?"Proj.":"LZK"}}
+function nLabel(kid){const n=nNeben(kid);const ab=nHN(kid)==="abgabe";return {hue:ab?"Schriftliche Abgaben":"Hausübungen",hue1:ab?"Schriftliche Abgabe":"Hausübung",hueK:ab?"Abg.":"HÜ",sa:n?"Tests":"Schularbeiten",sa1:n?"Test":"Schularbeit",saK:n?"Tests":"SCHA",lzk:n?"Projekte":"Lernzielkontrollen",lzk1:n?"Projekt":"Lernzielkontrolle",lzkK:n?"Proj.":"LZK"}}
 /* Aufgaben einer Stunde (Christian 9. 12. 2026): automatisch die Aufgaben des Kurses mit Startdatum (sichtbar ab) am Tag der Stunde (erste Stunde des Tages),
    änderbar über s.aufg (Liste der Aufgaben-IDs); mehrere möglich, jede zählt für sich im HÜ-Teil. Stunde mit Aufgaben: händische HÜ-Spalte entfällt. */
 function nTagIso(ts){const d=new Date(ts);const z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
