@@ -432,6 +432,7 @@ details.warum>div>.fmt>*:first-child{margin-top:0}details.warum>div>.fmt>*:last-
 .dr-pdf{width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff}.dr-bild{max-width:100%;border-radius:8px;border:1px solid var(--line);background:#fff}
 .dr-h3{font-size:.95rem;margin:16px 0 6px}.dr-verlauf{margin:0;padding-left:18px;color:var(--muted);font-size:.88rem;line-height:1.6}
 .dr-offen{color:var(--orange-ink)}.dr-aktionen{margin-bottom:12px}
+body.dr-ziehen::after{content:"Zum Hochladen hier loslassen";position:fixed;inset:12px;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;border:3px dashed var(--orange);border-radius:16px;background:var(--tint-orange);color:var(--orange-ink);font-weight:700;font-size:1.1rem;opacity:.94}
 </style>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
@@ -1559,7 +1560,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612111130";
+const APP_VERSION="202612111145";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2549,7 +2550,7 @@ function vDrRaum(id){const s=drStand();if(s)return s;const r=drR(id);if(!r)retur
  const wer=[...new Set([r.haupt,...r.mitglieder.filter(m=>m.art!=="ausnahme_weg").map(m=>m.k)].filter(Boolean))];
  const stp=r.quelle!=="hand";const mDarf=d.ich.verwaltung||(r.leitung&&!stp);
  return `<p class="dr-pfad">${pfad.slice(0,-1).map(x=>x.ebene===1?`<span>${esc(x.name)}</span>`:`<button type="button" class="linkbtn" data-dr-raum="${x.id}">${esc(x.name)}</button>`).join(" › ")}</p>
- <div class="head"><div><h1>${esc(r.name)}</h1><p>${r.haupt?`Hauptverantwortlich: ${esc(drKonto(r.haupt))}`:`<span class="dr-offen">Noch ohne hauptverantwortliche Person</span>`}</p></div>${r.schreiben?`<label class="btn primary" for="dr-hoch">${ico("plus")}Hochladen</label><input type="file" id="dr-hoch" class="vh" data-dr-hoch="${r.id}" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.ods,.odp,.txt">`:""}</div>
+ <div class="head"><div><h1>${esc(r.name)}</h1><p>${r.haupt?`Hauptverantwortlich: ${esc(drKonto(r.haupt))}`:`<span class="dr-offen">Noch ohne hauptverantwortliche Person</span>`}</p></div>${r.schreiben&&r.status==="aktiv"?`<label class="btn primary" for="dr-hoch">${ico("plus")}Hochladen</label><input type="file" id="dr-hoch" class="vh" data-dr-hoch="${r.id}" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.ods,.odp,.txt">`:""}</div>
  ${r.status==="archiv"?`<p class="note info">Archiv · nur lesen</p>`:""}
  ${DR.hoch&&DR.hoch.raum===r.id?`<p class="hint" role="status">${esc(DR.hoch.text)}</p>`:""}
  <section class="panel"><header><h2>Unterlagen</h2>${ul.length?`<span class="pill">${ul.length}</span>`:""}</header><ul class="list">${ul.map(zeile).join("")||`<li class="empty">${r.schreiben?"Noch keine Unterlagen. Mit „Hochladen“ legst du die erste ab.":"Noch keine Unterlagen."}</li>`}</ul></section>
@@ -2605,6 +2606,13 @@ function drMitgliedForm(raum){const r=drR(raum);const drin=new Set([r.haupt,...r
  modal(`<h2>${r.quelle!=="hand"?"Ausnahme eintragen":"Mitglied hinzufügen"}</h2><p class="hint" style="margin-top:0">${esc(r.name)}</p><div class="field"><label for="dr-f-k">Person</label><select id="dr-f-k">${k.map(x=>`<option value="${x.id}">${esc(x.nn)} ${esc(x.vn)}</option>`).join("")}</select></div><div class="actions"><button class="btn primary" data-dr="mitglied-speichern" data-raum="${raum}"${k.length?"":" disabled"}>Hinzufügen</button><button class="btn ghost" data-close-btn>Abbrechen</button></div>`)}
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.drKlapp)DR.klapp[d.dataset.drKlapp]=d.open},true);
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="dr-suche"){DR.suche=e.target.value;render()}});
+// Ziehen und Ablegen (11. 12. 2026): Dateien aus dem Explorer auf eine Raumseite ziehen = hochladen
+function drZiel(){if(st.view!=="draum"||!DR.d||DR.hoch)return null;const r=drR(st.p&&st.p.id);return r&&r.schreiben&&r.status==="aktiv"&&r.ebene>1?r:null}
+function drDateienZiehen(e){return !!(e.dataTransfer&&[...e.dataTransfer.types].includes("Files"))}
+function drZiehenAus(){document.body.classList.remove("dr-ziehen")}
+document.addEventListener("dragover",e=>{if(!drDateienZiehen(e)||!DR_VIEWS.includes(st.view))return;e.preventDefault();const r=drZiel();e.dataTransfer.dropEffect=r?"copy":"none";document.body.classList.toggle("dr-ziehen",!!r)});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)drZiehenAus()});
+document.addEventListener("drop",e=>{if(!drDateienZiehen(e)||!DR_VIEWS.includes(st.view))return;e.preventDefault();drZiehenAus();const r=drZiel();if(r)drHochladen(e.dataTransfer.files,r.id,null)});
 document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.drHoch){drHochladen(t.files,t.dataset.drHoch,null);t.value=""}else if(t.dataset.drVersion){drHochladen(t.files,null,t.dataset.drVersion);t.value=""}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dr],[data-dr-raum],[data-dr-dok]");if(!b||!DR.d&&!b.dataset.dr)return;e.preventDefault();const d=b.dataset;
  if(d.drRaum){go("draum",{id:d.drRaum});return}if(d.drDok){go("drdok",{id:d.drDok});return}
@@ -2638,6 +2646,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 HILFE.lehrkraft.push(
  {b:"datenraum",f:"Was ist der Datenraum?",a:"Im Datenraum liegen die allgemeinen Unterlagen der Schule: Abläufe, Vorlagen, Konzepte, Protokolle. **Daten einzelner Kinder und Personalunterlagen gehören nicht hinein.**\n\nDer Datenraum ist in **Bereiche** gegliedert (z. B. Arbeitsgruppen, Fachbereiche). Jeder Bereich hat **Räume**, ein Raum kann **Unterräume** haben."},
  {b:"datenraum",f:"Wer darf im Datenraum etwas ändern?",a:"Lesen dürfen alle, für die der Datenraum freigeschaltet ist.\n\nHochladen, umbenennen und archivieren dürfen die **hauptverantwortliche Person und die Mitglieder** des Raums. In Unterräumen schreiben die Mitglieder des Raums mit. Direktion, Verwaltung und Admins dürfen überall."},
+ {b:"datenraum",f:"Wie lade ich Unterlagen hoch?",a:"1. Öffne den Raum.\n2. Tippe auf „Hochladen“ und wähle eine oder mehrere Dateien.\n\nAm Computer geht es auch so: Dateien aus dem Explorer (am Mac aus dem Finder) auf die Raumseite ziehen und loslassen.\n\nErlaubt sind PDF, Bilder, Word, Excel, PowerPoint, OpenDocument und Text, bis 20 MB je Datei."},
  {b:"datenraum",f:"Wie lade ich eine neue Fassung hoch?",a:"1. Öffne die Unterlage.\n2. Tippe auf „Neue Version hochladen“ und wähle die Datei.\n\nDie alten Fassungen bleiben unter „Versionen und Verlauf“ erhalten und lassen sich herunterladen."},
  {b:"datenraum",f:"Was passiert beim Archivieren und im Papierkorb?",a:"**Archivieren** ist der Normalfall: Die Unterlage bleibt im Raum unter „Archiv · nur lesen“.\n\nIm **Papierkorb** sehen sie nur die Mitglieder des Raums. Nach 30 Tagen wird er automatisch geleert, vorher löschen nur Admins endgültig. Unterlagen mit einer Kenntnisnahme lassen sich nur archivieren."});
 
