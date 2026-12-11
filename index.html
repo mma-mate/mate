@@ -1560,7 +1560,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612111145";
+const APP_VERSION="202612111405";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -3019,7 +3019,7 @@ function vStundenplan(){const kind=st.role==="schueler";const iso=spTagWahl();co
  else{const uid=spWerVonKz(aw.w);titel=spLkLang(aw.w);if(uid)pills=spRollen(uid);if(uid===T1.id)termine=meineTermine()}
  const suid=aw.art==="lk"?spWerVonKz(aw.w):null;const quelle=kind?meineTermine():aw.art==="kl"?klassenTermine(aw.w):(db.termine||[]);
  const tage=SP_TAGE.map((t,i)=>{const d=spAddTage(mo,i);const plan=spPlan(d);return {t,d,i,plan,z:plan?spTagZellen(plan,i,aw,kind,tagA):{},T:spTermTag(d,aw,suid,quelle)}}).filter(x=>!tagA||x.d===iso);
- const hs=tage.flatMap(x=>Object.keys(x.z).map(Number));const plaene=[...new Set(tage.map(x=>x.plan).filter(Boolean))];
+ const hs=tage.flatMap(x=>Object.keys(x.z).map(Number));/* Außer Haus (Christian 11. 12. 2026): alle Stunden zeigen, die der Termin dauert, auch außerhalb des Plans */if(hs.length)tage.forEach(x=>{if(x.T.frei)return;for(let h=0;h<EINHEITEN_STD.length;h++)if(!hs.includes(h)&&spZelleT(x.T,x.d,h,[],aw,suid).blk)hs.push(h)});const plaene=[...new Set(tage.map(x=>x.plan).filter(Boolean))];
  let raster;
  const alleFrei=tage.every(x=>x.T.frei);
  if(alleFrei){const fs=[...new Set(tage.map(x=>x.T.frei))];raster=`<div class="body"><div class="sp-ferien">${fs.map(t=>`<button type="button" class="sp-ferien-i" data-open-termin="${t.id}" data-from="tplan"><b>${esc(t.titel)}</b><span>${spDat(spIso(t.datum))}${tEnde(t)>t.datum?" – "+spDat(spIso(tEnde(t))):""}</span></button>`).join("")}</div></div>`}
