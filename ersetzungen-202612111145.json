@@ -1,0 +1,22 @@
+[
+ [
+  "document.addEventListener(\"change\",e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.drHoch){",
+  "// Ziehen und Ablegen (11. 12. 2026): Dateien aus dem Explorer auf eine Raumseite ziehen = hochladen\nfunction drZiel(){if(st.view!==\"draum\"||!DR.d||DR.hoch)return null;const r=drR(st.p&&st.p.id);return r&&r.schreiben&&r.status===\"aktiv\"&&r.ebene>1?r:null}\nfunction drDateienZiehen(e){return !!(e.dataTransfer&&[...e.dataTransfer.types].includes(\"Files\"))}\nfunction drZiehenAus(){document.body.classList.remove(\"dr-ziehen\")}\ndocument.addEventListener(\"dragover\",e=>{if(!drDateienZiehen(e)||!DR_VIEWS.includes(st.view))return;e.preventDefault();const r=drZiel();e.dataTransfer.dropEffect=r?\"copy\":\"none\";document.body.classList.toggle(\"dr-ziehen\",!!r)});\ndocument.addEventListener(\"dragleave\",e=>{if(!e.relatedTarget)drZiehenAus()});\ndocument.addEventListener(\"drop\",e=>{if(!drDateienZiehen(e)||!DR_VIEWS.includes(st.view))return;e.preventDefault();drZiehenAus();const r=drZiel();if(r)drHochladen(e.dataTransfer.files,r.id,null)});\ndocument.addEventListener(\"change\",e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.drHoch){"
+ ],
+ [
+  "${r.schreiben?`<label class=\"btn primary\" for=\"dr-hoch\">",
+  "${r.schreiben&&r.status===\"aktiv\"?`<label class=\"btn primary\" for=\"dr-hoch\">"
+ ],
+ [
+  " {b:\"datenraum\",f:\"Wie lade ich eine neue Fassung hoch?\"",
+  " {b:\"datenraum\",f:\"Wie lade ich Unterlagen hoch?\",a:\"1. Öffne den Raum.\\n2. Tippe auf „Hochladen“ und wähle eine oder mehrere Dateien.\\n\\nAm Computer geht es auch so: Dateien aus dem Explorer (am Mac aus dem Finder) auf die Raumseite ziehen und loslassen.\\n\\nErlaubt sind PDF, Bilder, Word, Excel, PowerPoint, OpenDocument und Text, bis 20 MB je Datei.\"},\n {b:\"datenraum\",f:\"Wie lade ich eine neue Fassung hoch?\""
+ ],
+ [
+  ".dr-aktionen{margin-bottom:12px}",
+  ".dr-aktionen{margin-bottom:12px}\nbody.dr-ziehen::after{content:\"Zum Hochladen hier loslassen\";position:fixed;inset:12px;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;border:3px dashed var(--orange);border-radius:16px;background:var(--tint-orange);color:var(--orange-ink);font-weight:700;font-size:1.1rem;opacity:.94}"
+ ],
+ [
+  "APP_VERSION=\"202612111130\"",
+  "APP_VERSION=\"202612111145\""
+ ]
+]
