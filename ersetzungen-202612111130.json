@@ -1,0 +1,18 @@
+[
+ [
+  "${r.status===\"archiv\"?`<p class=\"note\">Archiv · nur lesen</p>`",
+  "${r.status===\"archiv\"?`<p class=\"note info\">Archiv · nur lesen</p>`"
+ ],
+ [
+  "${e.status===\"archiv\"?`<p class=\"note\">Archiv · nur lesen</p>`",
+  "${e.status===\"archiv\"?`<p class=\"note info\">Archiv · nur lesen</p>`"
+ ],
+ [
+  "${knopf?`<button type=\"button\" class=\"btn ghost\" data-dr=\"umbenennen\"",
+  "${knopf&&e.status===\"aktiv\"?`<button type=\"button\" class=\"btn ghost\" data-dr=\"umbenennen\""
+ ],
+ [
+  "APP_VERSION=\"202612111115\"",
+  "APP_VERSION=\"202612111130\""
+ ]
+]

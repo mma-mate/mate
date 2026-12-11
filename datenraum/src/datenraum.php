@@ -488,7 +488,10 @@ function dr_eintrag_aendern(string $id, array $d, array $b): array
     $raum = dr_raum($e['raum_id']);
     if (!dr_darf_schreiben($raum, $b)) fehler(403, 'Ändern dürfen nur Mitglieder des Raums.');
     $neu = [];
-    if (array_key_exists('titel', $d)) $neu['titel'] = dr_name($d, 'titel', 200);
+    if (array_key_exists('titel', $d)) {
+        if ($e['status'] !== 'aktiv') fehler(409, 'Archivierte Unterlagen und Unterlagen im Papierkorb kann man nicht umbenennen.');
+        $neu['titel'] = dr_name($d, 'titel', 200);
+    }
     if (array_key_exists('status', $d)) {
         $s = (string)$d['status'];
         if (!in_array($s, ['aktiv', 'archiv', 'papierkorb'], true)) fehler(400, 'Ungültiger Status.');
