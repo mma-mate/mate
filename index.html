@@ -1378,7 +1378,7 @@ function vTerminForm(){if(!tf)return vTermine();const ks=meineKurse().filter(k=>
  ${zeitWahl}
  ${zeitFelder||`<div class="frow"><div class="field"><label for="tf-datum">Datum</label><input type="date" id="tf-datum" value="${tf.datum}"></div>
  <div class="field"><label for="tf-von">Von</label><select id="tf-von">${opt(tf.von)}</select></div><div class="field"><label for="tf-bis">Bis</label><select id="tf-bis">${opt(tf.bis)}</select><span class="hint">Bei einer Einheit „Bis“ leer lassen.</span></div></div>`}
- ${tf.art==="aussen"&&(tf.zeit==="einheit"||tf.zeit==="uhrzeit")?`<div class="field"><label class="check"><input type="checkbox" id="tf-ende" ${tf.ende?"checked":""}> Unterrichtsende nach dem Lehrausgang</label><span class="hint">Danach fällt der Unterricht der Klasse aus, ebenso deine weiteren Stunden an diesem Tag. Im Stundenplan werden sie ausgegraut.</span></div>`:""}
+ ${tf.art==="aussen"&&(tf.zeit==="einheit"||tf.zeit==="uhrzeit")?`<div class="field"><label class="check"><input type="checkbox" id="tf-ende" ${tf.ende?"checked":""}> Unterrichtsende nach dem Lehrausgang</label><span class="hint">Danach fällt der Unterricht der Klasse aus, ebenso deine weiteren Stunden an diesem Tag. Im Stundenplan werden sie ausgegraut.</span><div id="tf-ende-h">${laEndeHinweis()}</div></div>`:""}
  ${FREI_ARTEN.includes(tf.art)?"":freiHinweis(tf.datum,e==="kurs"?k.klassen:e==="klasse"?tf.klassen:db.klassen,"Der Termin")}
  <div id="tf-pruef" aria-live="polite">${pruefHinweisHTML()}</div>
  ${e==="kurs"?`<div class="field"><span class="lbl">Für wen?</span><div class="radio"><label><input type="radio" name="tf-fuer" value="alle" ${tf.fuer==="alle"?"checked":""}>Alle Schüler·innen des Kurses</label><label><input type="radio" name="tf-fuer" value="auswahl" ${tf.fuer==="auswahl"?"checked":""}>Ausgewählte Schüler·innen</label>${k.niveaus?`<label><input type="radio" name="tf-fuer" value="niveau:Standard" ${tf.fuer==="niveau:Standard"?"checked":""}>Nur Standard</label><label><input type="radio" name="tf-fuer" value="niveau:Standard AHS" ${tf.fuer==="niveau:Standard AHS"?"checked":""}>Nur Standard AHS</label>`:""}</div>
@@ -1561,7 +1561,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612121500";
+const APP_VERSION="202612121530";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -3006,6 +3006,15 @@ function spIso(ms){const d=new Date(ms);const z=n=>String(n).padStart(2,"0");ret
 function spTGanz(t){return !((t.zeit==="einheit"&&t.von!=null)||(t.zeit==="uhrzeit"&&t.uvon))}
 function spDeckt(t,d,h){if(!tLaeuft(t,new Date(d+"T12:00:00").getTime()))return false;if(t.zeit==="einheit"&&t.von!=null){const b=t.bis!=null?t.bis:t.von;return h>=t.von&&h<=b}if(t.zeit==="uhrzeit"&&t.uvon){const [a,b]=spZeit(h);return b>t.uvon&&a<(t.ubis||"24:00")}return true}
 /* Unterrichtsende nach dem Lehrausgang (Christian 11. 12. 2026): Stunden nach dem Ende fallen aus */
+/* Hinweis beim Häkchen (Christian 12. 12. 2026): Essen, Lernstunde und UÜ nach dem Lehrausgang fallen mit aus, das soll niemand übersehen */
+function laEndeHinweis(){if(!tf||tf.art!=="aussen"||!tf.ende||!/^\d{4}-\d\d-\d\d$/.test(tf.datum||""))return "";const iso=tf.datum,wt=spWochentag(iso),plan=spPlan(iso);if(wt<0||!plan)return "";
+ const kls=tf.ebene==="kurs"?((K(tf.kurs)||{}).klassen||[]):tf.ebene==="klasse"?(tf.klassen||[]):db.klassen.filter(c=>!(tf.ziel==="teile"&&(tf.stufen||[]).length)||tf.stufen.includes(String(stufeOf(c))));
+ const nach=h=>tf.zeit==="einheit"&&tf.von!=null?h>(tf.bis!=null?tf.bis:tf.von):tf.zeit==="uhrzeit"&&tf.ubis?spZeit(h)[0]>=tf.ubis:false;
+ const e=spEinh(plan).filter(x=>x.tag===wt&&SP_ALLG[x.fach]&&nach(x.std)&&(x.fach==="UÜ"||spKlassen(x.kl).some(c=>kls.includes(c))));if(!e.length)return "";
+ const g={};e.forEach(x=>{(g[x.fach]=g[x.fach]||new Set()).add(x.std)});const N={"Ess":"Mittagessen","LS":"Lernstunde","UÜ":"UÜ"};
+ const teile=["Ess","LS","UÜ"].filter(f=>g[f]).map(f=>{const h=[...g[f]].sort((a,b)=>a-b);return `${N[f]} (${h.length>1?h[0]+".–"+h[h.length-1]+".":h[0]+"."} Stunde${f==="UÜ"?", falls Kinder der Klasse teilnehmen":""})`});
+ return `<div class="note warn" role="status" style="margin-top:8px"><b>Achtung:</b> An diesem Tag sind laut Stundenplan nach dem Lehrausgang noch ${teile.length>1?teile.slice(0,-1).join(", ")+" und "+teile[teile.length-1]:teile[0]}. Mit dem Häkchen fallen auch diese für die Klasse aus. Kläre bitte vorher, ob die Kinder dort trotzdem hingehen.</div>`}
+document.addEventListener("change",e=>{if(st.view!=="terminneu"||!tf)return;const id=(e.target&&e.target.id)||"";if(!/^tf-(ende|datum|von|bis|uvon|ubis|kurs|klassen)/.test(id)&&!(e.target.closest&&e.target.closest("#tf-klassen,#tf-stufen")))return;const b=$("#tf-ende-h");if(!b)return;syncTf();b.innerHTML=laEndeHinweis()});
 function spNachEnde(t,d,h){if(!t.ende||!tLaeuft(t,new Date(d+"T12:00:00").getTime()))return false;if(t.zeit==="einheit"&&t.von!=null)return h>(t.bis!=null?t.bis:t.von);if(t.zeit==="uhrzeit"&&t.ubis)return spZeit(h)[0]>=t.ubis;return false}
 function spTKurz(t){if(t.zeit==="uhrzeit"&&t.uvon)return (t.ubis?`${t.uvon}–${t.ubis} `:`ab ${t.uvon} `)+t.titel;if(t.zeit==="einheit"&&t.von!=null)return (t.bis!=null&&t.bis!==t.von?`${t.von}.–${t.bis}. `:`${t.von}. `)+t.titel;return t.titel}
 function spPruefK(t){return /schularbeit/i.test(t.titel||"")?"SCHA":"Test"}
