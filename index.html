@@ -406,6 +406,17 @@ body.login .wrap>.head,body.login .wrap>.chips,body.login .wrap>.field,body.logi
 .mit-l{display:flex;flex-direction:column;gap:6px}.mit-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.86rem;color:var(--muted);padding-left:4px}.mit-meta summary{cursor:pointer;color:var(--fg)}.mit-wer{margin:6px 0 0;padding-left:4px;list-style:none;columns:2;font-size:.85rem}@media (max-width:560px){.mit-wer{columns:1}}
 .umst ul{margin:4px 0 10px;padding-left:20px}.umst p{margin:6px 0 0}
 /* Größere Tippflächen bei Touch (Affentest 8. 11.), Aussehen bleibt */
+.abg-zwei>.grid2{margin-bottom:24px}
+@media (min-width:1100px){
+  .abg-zwei:has(.abg-foto){display:grid;grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr);grid-template-rows:auto 1fr;gap:24px 20px;align-items:start}
+  .abg-zwei:has(.abg-foto)>.grid2{display:contents}
+  .abg-zwei:has(.abg-foto)>.grid2>.panel:first-child{grid-column:1;grid-row:1 / span 2}
+  .abg-zwei:has(.abg-foto)>.grid2>.panel:last-child{grid-column:2;grid-row:1}
+  .abg-zwei:has(.abg-foto)>#fb-panel{grid-column:2;grid-row:2}
+  .abg-zwei .abg-foto{width:100%}
+  .abg-zwei .abg-foto-bild img{height:auto;max-height:78vh}
+  .abg-zwei .abg-foto figcaption .main{flex-basis:auto;flex:1}
+}
 @media (max-width:640px){
   .abgtab,.abgtab tbody,.abgtab thead{display:block;min-width:0;width:100%}
   .abgtab thead tr{display:flex;flex-wrap:wrap;gap:0 16px;padding:6px 14px;border-bottom:1px solid var(--line)}
@@ -1595,7 +1606,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612131830";
+const APP_VERSION="202612131900";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2222,7 +2233,7 @@ function vAbgabeL(a,uId){if(!a||!U(uId))return vAufgabenL();const k=K(a.kurs),u=
  return `<div class="head"><div>${ZUR?`<button class="crumb" data-act="abg-zurueck">← ${ZUR}</button>`:`<button class="crumb" data-act="zur-aufgabe" data-a="${a.id}" data-u="${uId}">← ${aTitel(a)}</button>`}<h1 class="abg-titel">${avatar(u)}<span>${esc(u.vn)} ${esc(u.nn)}</span></h1><p>${ZUR?aTitel(a)+" · ":""}${esc(kursKurz(k))} · Frist ${fmtDate(fr(a,uId))}, ${fmtTime(fr(a,uId))}${eigen?" (eigene Frist)":""} · <button class="linkbtn" data-sk="${uId}" data-k="${k.id}" data-froma="${a.id}">Alle Aufgaben von ${esc(u.vn)} ›</button></p></div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${pill(status(a,uId))}${abwAbg(s)?ABW_ABG_PILL:""}</span></div>
  <nav class="abg-nav" aria-label="Weitere Abgaben">${navBtn(vor,"Vorheriges","vor")}<span class="abg-pos">${i>=0?`${i+1} von ${liste.length}`:""}</span>${navBtn(nach,"Nächstes","nach")}</nav>
  ${i<0?`<div class="note warn">${esc(u.vn)} gehört nicht (mehr) zu den Schüler·innen dieser Aufgabe.</div>`:""}
- <div class="grid2">
+ <div class="abg-zwei"><div class="grid2">
  <section class="panel"><header><h2>Abgabe</h2>${s.files.length&&s.zeit?`<span class="due ${s.zeit>fr(a,uId)&&!s.abwesend?"late":""}"><b>${fmtDate(s.zeit)}, ${fmtTime(s.zeit)}</b>${s.zeit>fr(a,uId)?(s.abwesend?"nachgereicht":s.zeit>nfEnde(a,uId)?"verspätet, nach der Nachfrist":"verspätet"):"rechtzeitig"}</span>`:""}</header><div class="body">${abgabe}${dateien}${verbFotos}${zipBtn||fotoPill(a,u)?`<div class="actions" style="align-items:center">${zipBtn}${fotoPill(a,u)}</div>`:""}${!ro&&s.files.length?`<div class="zw-box"><button type="button" class="btn small ghost" data-act="zw" data-a="${a.id}" data-u="${uId}">Abgabe zurückweisen</button><span class="hint">Nur verwenden, wenn die Abgabe eine andere Aufgabe betrifft.</span></div>`:s.zurueck&&!s.files.length?`<p class="hint">Abgabe am ${fmtDate(s.zurueck)}, ${fmtTime(s.zurueck)} zurückgewiesen (siehe Feedback). Noch keine neue Abgabe.</p>`:""}</div></section>
  <section class="panel"><header><h2>Bewertung</h2></header><div class="body">
   ${ohneBew(a)?`<p class="hint" style="margin-top:0">Diese Aufgabe wird nicht bewertet, Abgaben werden nur gesammelt. Wer abgegeben hat, ist erledigt.</p>`:`<div class="field"><span class="lbl">${BEW[a.bew]}${a.bew==="punkte"?` (max. ${a.max})`:""}</span><span class="abg-score">${scoreFeld(a,u,s,ro)}</span></div>`}
@@ -2234,7 +2245,7 @@ function vAbgabeL(a,uId){if(!a||!U(uId))return vAufgabenL();const k=K(a.kurs),u=
  <section class="panel" id="fb-panel"><header><h2>Feedback</h2>${fbPill(fbStatusL(s))}</header><div class="body">${verlauf(a,uId,"l")}
   ${ro?"":`<div class="field"><label for="fb">Feedback an ${esc(u.vn)}</label>${fmtLeiste("fb")}<textarea id="fb" placeholder="Nur ${esc(u.vn)} sieht diese Nachricht.">${esc(st.p.entwurf||"")}</textarea></div>${anhWerkzeug("fbl",false)}
   <div class="actions"><button class="btn primary" data-act="fb-ok" data-a="${a.id}" data-u="${uId}">Senden</button>${s.verbesserung&&(ohneBew(a)||s.score!==null&&s.score!=="")?`<button class="btn" data-act="verb-ok" data-a="${a.id}" data-u="${uId}">${ohneBew(a)?"Angesehen":"Bewertung bleibt"}</button>`:""}${!s.verbesserung&&(offenL(s)||(istFrage(s)&&!s.lErledigt))?`<button class="btn" data-act="fb-l-erledigt" data-a="${a.id}" data-u="${uId}" title="Ohne Antwort aus „Du bist dran“ entfernen">Erledigt</button>`:""}</div>`}
- </div></section>
+ </div></section></div>
  <div class="actions"><button class="btn" data-act="zur-aufgabe" data-a="${a.id}" data-u="${uId}">Zur Aufgabe mit allen Abgaben</button></div>`}
 
 /* Kurs anlegen */
@@ -2529,7 +2540,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 /* Zurück dorthin, wo man hergekommen ist (Sprung aus Unterricht & Noten in die Kurseinstellungen, Christian 13. 12. 2026) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-zurueck]");if(!b)return;const z=st.p&&st.p.zur;if(!z){go("kurse");return}if(z.ntab)st.ntab=z.ntab;go(z.view,z.p||{})});
 /* Passt eine Tabelle nicht in die normale Breite, bekommt die Seite die ganze Bildschirmbreite */
-function breitPruefen(){const w=document.querySelector("#main .wrap");if(!w)return;w.classList.remove("breit");if(innerWidth<1100)return;if([...w.querySelectorAll(".tablewrap")].some(t=>t.offsetParent&&t.scrollWidth>t.clientWidth+2))w.classList.add("breit")}
+function breitPruefen(){const w=document.querySelector("#main .wrap");if(!w)return;w.classList.remove("breit");if(innerWidth<1100)return;if(w.querySelector(".abg-zwei .abg-foto")||[...w.querySelectorAll(".tablewrap")].some(t=>t.offsetParent&&t.scrollWidth>t.clientWidth+2))w.classList.add("breit")}
 addEventListener("resize",breitPruefen);
 function render(){if(rendering){renderAgain=true;return}NOW=new Date();if(st.role==="lehrkraft")setTimeout(nUeAktualisieren,2000);if(!window.MateApi||st.role==="lehrkraft")nrMigration();if(datenBereit&&st.angemeldet&&zielDa()&&zielOeffnen())return;rendering=true;const fk=focusKey(document.activeElement);const inSide=fk&&document.getElementById("side").contains(document.activeElement);const sel=document.activeElement&&document.activeElement.selectionStart;
  try{renderInner()}finally{rendering=false}
