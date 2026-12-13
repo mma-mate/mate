@@ -95,6 +95,9 @@ a{color:var(--blue-ink)}
 
 main{min-width:0;padding-block:28px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+/* Breite Tabellen am Computer: Seite nutzt die ganze Breite, Namensspalte bleibt stehen (Christian 13. 12. 2026) */
+.wrap.breit{max-width:none}
+.wrap.breit .tablewrap>table:not(.stack):not(.ntab) th:first-child,.wrap.breit .tablewrap>table:not(.stack):not(.ntab) td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
 .head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
 .head p{color:var(--muted);margin-top:4px}
 .namelink{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.namelink:hover{color:var(--blue-ink);text-decoration-color:currentColor}
@@ -1570,7 +1573,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612131500";
+const APP_VERSION="202612131530";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2489,9 +2492,12 @@ const PFLICHT=["af-titel","af-datum","tf-datum","tf-bisdatum","tf-uvon","kf-fach
 function linkKnoepfe(root){(root||document).querySelectorAll("details.linkadd").forEach(d=>{const box=d.closest(".field,.anhbox,section,form");const sm=d.querySelector("summary");if(!box||!sm)return;const hat=box.querySelector("a.linkanh");const t=hat?"Weiteren Link anhängen":"Link anhängen";const tn=[...sm.childNodes].reverse().find(n=>n.nodeType===3);if(tn&&tn.textContent!==t)tn.textContent=t})}
 let _lkRaf=0;try{new MutationObserver(()=>{if(_lkRaf)return;_lkRaf=requestAnimationFrame(()=>{_lkRaf=0;linkKnoepfe()})}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 function pflichtMarken(root){linkKnoepfe(root);(root||document).querySelectorAll("label[for]").forEach(l=>{if(PFLICHT.includes(l.htmlFor))l.classList.add("pf")});(root||document).querySelectorAll("form.f").forEach(f=>{if(f.querySelector(".pf")&&!f.querySelector(".pfh")){const a=f.querySelector(".actions");const p=document.createElement("p");p.className="pfh";p.textContent="* Pflichtfeld";a?a.before(p):f.append(p)}})}
+/* Passt eine Tabelle nicht in die normale Breite, bekommt die Seite die ganze Bildschirmbreite */
+function breitPruefen(){const w=document.querySelector("#main .wrap");if(!w)return;w.classList.remove("breit");if(innerWidth<1100)return;if([...w.querySelectorAll(".tablewrap")].some(t=>t.offsetParent&&t.scrollWidth>t.clientWidth+2))w.classList.add("breit")}
+addEventListener("resize",breitPruefen);
 function render(){if(rendering){renderAgain=true;return}NOW=new Date();if(st.role==="lehrkraft")setTimeout(nUeAktualisieren,2000);if(!window.MateApi||st.role==="lehrkraft")nrMigration();if(datenBereit&&st.angemeldet&&zielDa()&&zielOeffnen())return;rendering=true;const fk=focusKey(document.activeElement);const inSide=fk&&document.getElementById("side").contains(document.activeElement);const sel=document.activeElement&&document.activeElement.selectionStart;
  try{renderInner()}finally{rendering=false}
- pflichtMarken();
+ pflichtMarken();breitPruefen();
  if(fk){const scope=inSide?document.getElementById("side"):document.getElementById("main");const el=scope.querySelector(fk)||document.querySelector(fk);if(el&&el!==document.activeElement&&!(TOUCH()&&(el.tagName==="SELECT"||/^(date|time|datetime-local|month|week|color|file)$/.test(el.type)))){el.focus({preventScroll:true});if(typeof sel==="number"&&el.setSelectionRange&&/^(text|search|email)$/.test(el.type))try{el.setSelectionRange(sel,sel)}catch(e){}}}
  if(renderAgain){renderAgain=false;render()}}
 /* Neu zeichnen erst nach dem Loslassen von Maus/Finger: Sonst ersetzt das Speichern beim Verlassen eines Feldes (z. B. Punkte) den angeklickten Knopf, bevor der Klick ankommt, und man muss zweimal klicken. */
