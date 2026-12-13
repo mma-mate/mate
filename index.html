@@ -971,7 +971,12 @@ function warum(label,text){return `<details class="warum"><summary>${esc(label)}
 function aufgabeLink(a){return location.origin+location.pathname.replace(/index\.html$/,"")+"#aufgabe/"+a.id}
 function zielMerken(id){try{sessionStorage.setItem("mate-ziel",id)}catch(e){}try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}}
 function zielDa(){try{return sessionStorage.getItem("mate-ziel")}catch(e){return null}}
-function zielOeffnen(){const id=zielDa();try{sessionStorage.removeItem("mate-ziel")}catch(e){}if(!id)return false;const a=A(id);
+function zielSeite(z){const [art,id]=z.split("/");const weg=()=>{modal(`<h2>Seite nicht gefunden</h2><p>Dieser Link führt zu einer Seite, die es für dein Konto nicht gibt. Prüfe, ob du mit dem richtigen Konto angemeldet bist.</p><div class="actions"><button class="btn primary" data-close-btn>OK</button></div>`);return false};
+ if(art==="kurs"){const k=K(id);if(!k||(st.role==="schueler"?!k.schueler.includes(ME_S.id):!(k.lehrer.includes(T1.id)||T1.admin)))return weg();go("kurs",{id});return true}
+ if(art==="termin"){if(!T_(id))return weg();go("termin",{id,from:"termine"});return true}
+ if(art==="raum"||art==="unterlage"){if(st.role==="schueler"||!drFrei())return weg();drLaden().then(()=>{if(art==="raum"?drR(id):drE(id))go(art==="raum"?"draum":"drdok",{id});else weg()});return false}
+ return weg()}
+function zielOeffnen(){const id=zielDa();try{sessionStorage.removeItem("mate-ziel")}catch(e){}if(!id)return false;if(id.includes("/"))return zielSeite(id);const a=A(id);
  const fremd=()=>{modal(`<h2>Aufgabe nicht gefunden</h2><p>Diese Aufgabe gehört nicht zu deinen Kursen. Prüfe, ob du mit dem richtigen Konto angemeldet bist.</p><div class="actions"><button class="btn primary" data-close-btn>OK</button></div>`);return false};
  if(st.role==="schueler"){if(!a){modal(`<h2>Aufgabe noch nicht da</h2><p>Diese Aufgabe ist für dich gerade nicht zu sehen. Meistens hat deine Lehrkraft sie <b>noch nicht freigeschaltet</b> – probier es später noch einmal.</p><p>Klappt es auch dann nicht, gehört die Aufgabe nicht zu deinen Kursen. Prüfe, ob du mit deinem eigenen Konto angemeldet bist.</p><div class="actions"><button class="btn primary" data-close-btn>OK</button></div>`);return false}if(!K(a.kurs)||!zielBasis(a).includes(ME_S.id))return fremd();if(a.aus){modal(`<h2>Aufgabe nicht mehr verfügbar</h2><p>Deine Lehrkraft hat diese Aufgabe ausgeblendet. Frag nach, wenn du dazu noch etwas wissen willst.</p><div class="actions"><button class="btn primary" data-close-btn>OK</button></div>`);return false}
   if(!sichtbarFuer(a,ME_S.id)){modal(`<h2>Noch nicht freigeschaltet</h2><p>Deine Lehrkraft hat diese Aufgabe noch nicht freigegeben.${a.sichtbar<Date.now()+300*864e5?` Sie ist ab <b>${fmtDate(a.sichtbar)}, ${fmtTime(a.sichtbar)}</b> sichtbar.`:""} Dann findest du sie unter „Aufgaben“, oder du scannst den Code noch einmal.</p><div class="actions"><button class="btn primary" data-close-btn>OK</button></div>`);return false}
@@ -1608,7 +1613,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612132030";
+const APP_VERSION="202612132100";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -1704,7 +1709,17 @@ function go(view,p={}){if(view==="tplan"&&st.view!=="tplan")st.spd=null;if((view
 /* Verlauf: Zurück-Taste, Wischgeste am Handy und Browser-Zurück führen zur vorigen Ansicht */
 let VERLAUF_POP=false,VERLAUF_ERSETZEN=false;
 function verlaufZustand(){return {mate:1,v:st.view,p:st.p,role:st.role,tab:st.tab}}
-function verlaufMerken(){if(VERLAUF_POP)return;try{const z=verlaufZustand();const alt=history.state;const url=location.pathname+location.search+(st.view==="recht"?location.hash:"");
+/* Seiten mit eigener Adresse (Gesamtanalyse D3, 13. 12. 2026): Die Adresse zeigt Aufgabe, Kurs, Termin, Raum oder Unterlage (#kurs/ID …),
+   so ein Link öffnet nach dem Anmelden genau diese Seite. Neuladen bleibt auf der Seite: der letzte Ort steht je Tab im sessionStorage. */
+const ORT_HASH={aufgabe:"aufgabe",kurs:"kurs",termin:"termin",draum:"raum",drdok:"unterlage"};
+const ORT_NICHT=["erstlogin","terminneu","neu","kursneu","recht","wechsel","schuljahr","karten","vergessen"];
+let ORT_START=null;try{ORT_START=JSON.parse(sessionStorage.getItem("mate-ort")||"null")}catch(e){}
+function ortHash(){const h=ORT_HASH[st.view];return st.angemeldet&&h&&st.p&&typeof st.p.id==="string"&&/^[\w-]+$/.test(st.p.id)?"#"+h+"/"+st.p.id:""}
+function ortMerken(z){try{if(!st.angemeldet||ORT_NICHT.includes(z.v)){sessionStorage.removeItem("mate-ort");return}const s=JSON.stringify({v:z.v,p:z.p,role:z.role,tab:z.tab,u:me()&&me().id});if(s.length<2000)sessionStorage.setItem("mate-ort",s);else sessionStorage.removeItem("mate-ort")}catch(e){}}
+function ortOeffnen(){const z=ORT_START;ORT_START=null;if(!z||!z.v||z.v==="start"||ORT_NICHT.includes(z.v)||!me()||z.u!==me().id)return false;
+ if(z.role&&z.role!==st.role){if(st.role==="schueler"||z.role==="schueler"||(z.role==="admin"&&(NUR_SCHUELER||!me().admin)))return false;st.role=z.role;loginSetzen(st.role)}
+ go(z.v,z.p||{});if(z.v==="kurs"&&z.tab){st.tab=z.tab;render()}return true}
+function verlaufMerken(){if(VERLAUF_POP)return;try{const z=verlaufZustand();ortMerken(z);const alt=history.state;const url=location.pathname+location.search+(st.view==="recht"?location.hash:ortHash());
  if(VERLAUF_ERSETZEN||(alt&&alt.mate&&alt.v===z.v&&alt.role===z.role&&JSON.stringify(alt.p)===JSON.stringify(z.p)))history.replaceState(z,"",url);else history.pushState(z,"",url)}catch(e){}}
 window.addEventListener("popstate",e=>{const z=e.state;if(!z||!z.mate||!st.angemeldet)return;if($("#layer .modal"))closeModal();VERLAUF_POP=true;try{if(z.role&&z.role!==st.role&&!(NUR_SCHUELER&&z.role==="admin")){st.role=z.role;loginSetzen(st.role)}go(z.v,z.p||{});if(z.v==="kurs"&&z.tab){st.tab=z.tab;render()}}finally{VERLAUF_POP=false}});
 /* Wischen vom linken Rand nach rechts = zurück (in der installierten App am iPhone gibt es keine eigene Geste) */
@@ -1898,7 +1913,7 @@ function vLogin(){const S=ME_S,L=T1;
   <div class="lp-logo"><svg class="logo" viewBox="0 0 744 202" role="img" aria-label="MATE"><g transform="translate(0 52) scale(1.5)"><path fill="#F7900A" d="M4 30V24A20 20 0 0 1 24 4H27V30Z"/><path fill="#A8C614" d="M27 4H50V30H27Z"/><path fill="#1E9BDE" d="M50 4H73V30H50Z"/><path fill="#5E2396" d="M73 4H76A20 20 0 0 1 96 24V30H73Z"/><path d="M24 4H76A20 20 0 0 1 96 24V76A20 20 0 0 1 76 96H24A20 20 0 0 1 4 76V24A20 20 0 0 1 24 4Z" fill="none" stroke="currentColor" stroke-width="8"/><path d="M28 62L44 77L73 46" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g><path fill="currentColor" d="M360.83000000000004 64.62V198.0H328.34000000000003V118.01L298.51 198.0H272.29L242.27 117.82V198.0H209.78V64.62H248.16L285.59000000000003 156.96L322.64 64.62ZM471.23 174.44H421.45000000000005L413.47 198.0H379.46000000000004L427.72 64.62H465.34000000000003L513.6 198.0H479.21000000000004ZM462.87 149.36 446.34000000000003 100.53 430.0 149.36ZM628.1800000000001 64.62V90.65H592.84V198.0H560.35V90.65H525.01V64.62ZM681.01 90.65V117.63H724.52V142.71H681.01V171.97H730.22V198.0H648.52V64.62H730.22V90.65Z"/></svg></div>
   <p class="lp-lang">MMA Aufgaben, Termine, Erledigungen</p>
   <h2 id="lp-h">Anmelden</h2>
-  ${zielDa()?`<div class="note info" style="margin-bottom:10px"><b>Du kommst von einem QR-Code.</b> Melde dich an, danach geht es direkt zur Aufgabe.</div>`:""}
+  ${zielDa()?`<div class="note info" style="margin-bottom:10px"><b>Du kommst von einem Link oder QR-Code.</b> Melde dich an, danach geht es direkt dorthin.</div>`:""}
   <p class="lp-hinweis">Später meldest du dich hier mit deiner Schul-E-Mail-Adresse an. In der Testversion wählst du ein Beispielkonto, ein Passwort brauchst du nicht.</p>
   <div class="lp-konten" role="group" aria-label="Beispielkonto wählen">
    ${konto("schueler",S,`${esc(S.vn)} ${esc(S.nn)}`,`Schüler·in, Klasse ${esc(S.klasse)}`)}
@@ -2564,7 +2579,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* Passt eine Tabelle nicht in die normale Breite, bekommt die Seite die ganze Bildschirmbreite */
 function breitPruefen(){const w=document.querySelector("#main .wrap");if(!w)return;w.classList.remove("breit");if(innerWidth<1100)return;if(w.querySelector(".abg-zwei .abg-foto")||[...w.querySelectorAll(".tablewrap")].some(t=>t.offsetParent&&t.scrollWidth>t.clientWidth+2))w.classList.add("breit")}
 addEventListener("resize",breitPruefen);
-function render(){if(rendering){renderAgain=true;return}NOW=new Date();if(st.role==="lehrkraft")setTimeout(nUeAktualisieren,2000);if(!window.MateApi||st.role==="lehrkraft")nrMigration();if(datenBereit&&st.angemeldet&&zielDa()&&zielOeffnen())return;rendering=true;const fk=focusKey(document.activeElement);const inSide=fk&&document.getElementById("side").contains(document.activeElement);const sel=document.activeElement&&document.activeElement.selectionStart;
+function render(){if(rendering){renderAgain=true;return}NOW=new Date();if(st.role==="lehrkraft")setTimeout(nUeAktualisieren,2000);if(!window.MateApi||st.role==="lehrkraft")nrMigration();if(datenBereit&&st.angemeldet&&zielDa()&&zielOeffnen())return;if(ORT_START&&st.angemeldet&&(datenBereit||!window.MATE_SERVER)&&!zielDa()&&ortOeffnen())return;rendering=true;const fk=focusKey(document.activeElement);const inSide=fk&&document.getElementById("side").contains(document.activeElement);const sel=document.activeElement&&document.activeElement.selectionStart;
  try{renderInner()}finally{rendering=false}
  pflichtMarken();breitPruefen();mhintTimer();
  if(fk){const scope=inSide?document.getElementById("side"):document.getElementById("main");const el=scope.querySelector(fk)||document.querySelector(fk);if(el&&el!==document.activeElement&&!(TOUCH()&&(el.tagName==="SELECT"||/^(date|time|datetime-local|month|week|color|file)$/.test(el.type)))){el.focus({preventScroll:true});if(typeof sel==="number"&&el.setSelectionRange&&/^(text|search|email)$/.test(el.type))try{el.setSelectionRange(sel,sel)}catch(e){}}}
@@ -3710,7 +3725,7 @@ document.addEventListener("click",e=>{const kl=e.target.closest&&e.target.closes
  if(d.act==="import-ok"){kontoImportAnlegen();return}
  if(d.act==="import-beispiel"){const sch=st.kimp.rolle==="s";const csv=sch?"Vorname;Nachname;E-Mail;Klasse\nMax;Muster;max.muster@s.edu.magwien.gv.at;1A\nMaria;Beispiel;maria.beispiel@s.edu.magwien.gv.at;1A\n":"Vorname;Nachname;E-Mail\nMax;Muster;max.muster@schule.wien.gv.at\n";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=sch?"MATE-Import-Schueler.csv":"MATE-Import-Lehrkraefte.csv";document.body.appendChild(a);a.click();a.remove();return}
  if(d.act==="pw-aendern"){const u=me();modal(`<h2>Passwort ändern</h2><form class="f" novalidate id="pwform"><div class="note info">Testversion: Denk dir ein Passwort aus, nimm nie ein echtes. MATE prüft es nur und speichert es nicht.</div>${st.role==="schueler"?`<div class="note tipp"><b>Tipp für die echte MATE:</b> Nimm am besten dein persönliches Plattformpasswort, das du von der Schule bekommen hast. Dann musst du dir nur ein Passwort merken. In dieser Testversion bitte nicht, denk dir hier eines aus.</div>`:""}<div class="field"><label for="pa-alt">Bisheriges Passwort</label><input type="password" id="pa-alt" autocomplete="current-password"></div><div class="field"><label for="pa-neu">Neues Passwort</label><input type="password" id="pa-neu" autocomplete="new-password"><span class="hint">Mindestens 10 Zeichen, nicht dein Name.</span></div><div class="field"><label for="pa-neu2">Neues Passwort wiederholen</label><input type="password" id="pa-neu2" autocomplete="new-password"></div><div class="actions"><button class="btn primary" type="submit">Speichern</button><button class="btn ghost" type="button" data-close-btn>Abbrechen</button></div></form>`);return}
- if(d.act==="abmelden"){st.angemeldet=false;loginSetzen(null);identitaet(null);closeModal();go("start");toast("Du bist abgemeldet.");return}
+ if(d.act==="abmelden"){ORT_START=null;try{sessionStorage.removeItem("mate-ort")}catch(e){}st.angemeldet=false;loginSetzen(null);identitaet(null);closeModal();go("start");toast("Du bist abgemeldet.");return}
  if(d.openTermin){closeModal();go("termin",{id:d.openTermin,from:d.from||st.view});return}
  if(d.tkl){st.tfilter.kurs="kl:"+d.tkl;render();return}
  if(d.tz){st.tfilter.zeit=d.tz;if(d.tz==="monat")st.tfilter.monat=0;render();return}
@@ -4362,8 +4377,9 @@ async function anhaengen(files){const list=[...files];if(!list.length)return;if(
  st.reply.text=($("#antwort")?.value)||st.reply.text;const{ok,fehler}=await pruefeAlle(list);if(st.role==="schueler"&&st.view==="aufgabe"&&ME_S){const a=A(st.p.id);if(a)fotoNamen(a,ME_S,ok,[...alleDateien(getSub(a,ME_S.id)),...st.reply])}st.reply.push(...ok);if(fehler.length)toast(fehler.join(" "));render()}
 
 SEED.forEach(f=>f());
-{const h=(location.hash||"").slice(1);if(RECHT[h]){st.view="recht";st.p={seite:h}}else if(h==="hilfe"){st.view="hilfe";st.p={}}else if(/^aufgabe\/[\w-]+$/.test(h))zielMerken(h.slice(8))}
-addEventListener("hashchange",()=>{const h=(location.hash||"").slice(1);if(/^aufgabe\/[\w-]+$/.test(h)){zielMerken(h.slice(8));render()}});
+{const h=(location.hash||"").slice(1);if(RECHT[h]){st.view="recht";st.p={seite:h}}else if(h==="hilfe"){st.view="hilfe";st.p={}}else if(/^aufgabe\/[\w-]+$/.test(h))zielMerken(h.slice(8));else if(/^(kurs|termin|raum|unterlage)\/[\w-]+$/.test(h))zielMerken(h)}
+/* Nur von außen geänderte Adressen (Link eingefügt): die eigene Adresse der aktuellen Seite löst nichts aus */
+addEventListener("hashchange",()=>{const h=(location.hash||"").slice(1);if("#"+h===ortHash())return;if(/^aufgabe\/[\w-]+$/.test(h)){zielMerken(h.slice(8));render()}else if(/^(kurs|termin|raum|unterlage)\/[\w-]+$/.test(h)){zielMerken(h);render()}});
 async function neueVersionLaden(b,v){b.disabled=true;b.textContent="Lädt …";try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith("mate-")).map(k=>caches.delete(k)))}catch(e){}const u=new URL(location.href);u.searchParams.set("neu",v||Date.now());location.replace(u.href)}
 try{const u=new URL(location.href);if(u.searchParams.has("neu")){u.searchParams.delete("neu");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(e){}
 async function updatePruefen(){if(!/^\d{12}$/.test(APP_VERSION)||!location.protocol.startsWith("http"))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v>APP_VERSION&&!document.querySelector(".update-hinweis")){const b=document.createElement("button");b.className="update-hinweis";b.type="button";b.textContent="Neue Version laden";b.title="Es gibt eine neuere Version von MATE. Tippen zum Laden.";b.onclick=()=>neueVersionLaden(b,j.v);document.querySelector(".demo-act")?.prepend(b)}}catch(e){}}
