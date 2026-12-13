@@ -1608,7 +1608,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612132000";
+const APP_VERSION="202612132030";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2667,7 +2667,7 @@ function vDrRaum(id){const s=drStand();if(s)return s;const r=drR(id);if(!r)retur
  const wer=[...new Set([r.haupt,...r.mitglieder.filter(m=>m.art!=="ausnahme_weg").map(m=>m.k)].filter(Boolean))];
  const stp=r.quelle!=="hand";const mDarf=d.ich.verwaltung||(r.leitung&&!stp);
  return `${(x=>x&&x.ebene>1?`<button class="crumb" data-dr-raum="${x.id}">← ${esc(x.name)}</button>`:`<button class="crumb" data-go="datenraum">← Räume</button>`)(pfad[pfad.length-2])}<p class="dr-pfad">${pfad.slice(0,-1).map(x=>x.ebene===1?`<span>${esc(x.name)}</span>`:`<button type="button" class="linkbtn" data-dr-raum="${x.id}">${esc(x.name)}</button>`).join(" › ")}</p>
- <div class="head"><div><h1>${esc(r.name)}</h1><p>${r.haupt?`Hauptverantwortlich: ${esc(drKonto(r.haupt))}`:`<span class="dr-offen">Noch ohne hauptverantwortliche Person</span>`}</p></div>${r.schreiben&&r.status==="aktiv"?`<label class="btn primary" for="dr-hoch">${ico("plus")}Hochladen</label><input type="file" id="dr-hoch" class="vh" data-dr-hoch="${r.id}" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.ods,.odp,.txt">`:""}</div>
+ <div class="head"><div><h1>${esc(r.name)}</h1><p>${r.haupt?`Hauptverantwortlich: ${esc(drKonto(r.haupt))}`:`<span class="dr-offen">Noch ohne hauptverantwortliche Person</span>`}${r.nurMitglieder||(r.ebene===3&&(drR(r.eltern)||{}).nurMitglieder)?` · <span class="tag" title="Nur Mitglieder, Direktion, Verwaltung und Admins sehen diesen Raum">nur für Mitglieder</span>`:""}</p></div>${r.schreiben&&r.status==="aktiv"?`<label class="btn primary" for="dr-hoch">${ico("plus")}Hochladen</label><input type="file" id="dr-hoch" class="vh" data-dr-hoch="${r.id}" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.ods,.odp,.txt">`:""}</div>
  ${r.status==="archiv"?`<p class="note info">Archiv · nur lesen</p>`:""}
  ${DR.hoch&&DR.hoch.raum===r.id?`<p class="hint" role="status">${esc(DR.hoch.text)}</p>`:""}
  <section class="panel"><header><h2>Unterlagen</h2>${ul.length?`<span class="pill">${ul.length}</span>`:""}</header><ul class="list">${ul.map(zeile).join("")||`<li class="empty">${r.schreiben?"Noch keine Unterlagen. Mit „Hochladen“ legst du die erste ab.":"Noch keine Unterlagen."}</li>`}</ul></section>
@@ -2719,6 +2719,7 @@ function drRaumForm(r,eltern){const el=eltern?drR(eltern):r&&r.eltern?drR(r.elte
  const konten=DR.d.konten.slice().sort((a,b)=>a.nn.localeCompare(b.nn,"de"));
  modal(`<h2>${r?was+" bearbeiten":was+" anlegen"}</h2>${el?`<p class="hint" style="margin-top:0">in ${esc(el.name)}</p>`:""}<div class="field"><label for="dr-f-name">Name</label><input id="dr-f-name" maxlength="120" value="${esc(r?r.name:"")}" required></div>
  ${ebene>1?`<div class="field"><label for="dr-f-haupt">Hauptverantwortlich</label><select id="dr-f-haupt"><option value="">noch niemand</option>${konten.map(k=>`<option value="${k.id}"${r&&r.haupt===k.id?" selected":""}>${esc(k.nn)} ${esc(k.vn)}</option>`).join("")}</select><span class="hint">Wo es noch niemanden gibt, steht der Raum in der Baustelle.</span></div>`:""}
+ ${r&&ebene===2&&DR.d.ich.verwaltung?`<div class="field"><label class="check" style="margin:0"><input type="checkbox" id="dr-f-vertr" ${r.nurMitglieder?"checked":""}> Nur für Mitglieder lesbar</label><span class="hint">Alle anderen sehen den Raum, seine Unterräume und Unterlagen dann gar nicht. Direktion, Verwaltung und Admins sehen ihn weiter.</span></div>`:""}
  <div class="actions"><button class="btn primary" data-dr="raum-speichern" data-id="${r?r.id:""}" data-eltern="${eltern||""}">${r?"Speichern":"Anlegen"}</button>${r&&r.ebene>1?`<button class="btn ghost" data-dr="raum-archiv" data-id="${r.id}">Archivieren</button>`:""}${r&&!drKinder(r.id).length&&!DR.d.eintraege.some(e=>e.raum===r.id)?`<button class="btn ghost danger" data-dr="raum-loeschen" data-id="${r.id}">Löschen</button>`:""}<button class="btn ghost" data-close-btn>Abbrechen</button></div>`)}
 function drMitgliedForm(raum){const r=drR(raum);const drin=new Set([r.haupt,...r.mitglieder.filter(m=>m.art!=="ausnahme_weg").map(m=>m.k)]);const k=DR.d.konten.filter(x=>!drin.has(x.id)).sort((a,b)=>a.nn.localeCompare(b.nn,"de"));
  modal(`<h2>${r.quelle!=="hand"?"Ausnahme eintragen":"Mitglied hinzufügen"}</h2><p class="hint" style="margin-top:0">${esc(r.name)}</p><div class="field"><label for="dr-f-k">Person</label><select id="dr-f-k">${k.map(x=>`<option value="${x.id}">${esc(x.nn)} ${esc(x.vn)}</option>`).join("")}</select></div><div class="actions"><button class="btn primary" data-dr="mitglied-speichern" data-raum="${raum}"${k.length?"":" disabled"}>Hinzufügen</button><button class="btn ghost" data-close-btn>Abbrechen</button></div>`)}
@@ -2742,8 +2743,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(a==="bereich-neu"){drRaumForm(null,null);return}
  if(a==="raum-neu"){drRaumForm(null,d.eltern);return}
  if(a==="raum-edit"||a==="bereich-edit"){drRaumForm(drR(id),null);return}
- if(a==="raum-speichern"){const name=($("#dr-f-name").value||"").trim();if(!name){toast("Bitte einen Namen eingeben.");return}const hs=$("#dr-f-haupt"),haupt=hs?hs.value||null:null;closeModal();
-  if(id)drAktion(async()=>{if(demo){const r=drR(id);r.name=name;if(hs)r.haupt=haupt}else await drApi("POST","datenraum/raum/"+id,hs?{name,haupt}:{name})},"Gespeichert.");
+ if(a==="raum-speichern"){const name=($("#dr-f-name").value||"").trim();if(!name){toast("Bitte einen Namen eingeben.");return}const hs=$("#dr-f-haupt"),haupt=hs?hs.value||null:null;const vt=$("#dr-f-vertr"),vertr=vt?{nurMitglieder:vt.checked}:{};closeModal();
+  if(id)drAktion(async()=>{if(demo){const r=drR(id);r.name=name;if(hs)r.haupt=haupt;if(vt)r.nurMitglieder=vt.checked}else await drApi("POST","datenraum/raum/"+id,hs?{name,haupt,...vertr}:{name,...vertr})},"Gespeichert.");
   else drAktion(async()=>{const el=d.eltern?drR(d.eltern):null;if(demo)DR.d.raeume.push({id:uid("r"),eltern:el?el.id:null,ebene:el?el.ebene+1:1,name,haupt,quelle:"hand",auchIn:[],status:"aktiv",mitglieder:[]});else await drApi("POST","datenraum/raum",{eltern:el?el.id:null,name,haupt})},"Angelegt.");return}
  if(a==="raum-archiv"){closeModal();drAktion(async()=>{if(demo)drR(id).status="archiv";else await drApi("POST","datenraum/raum/"+id,{status:"archiv"})},"Archiviert.");go("datenraum");return}
  if(a==="raum-loeschen"){closeModal();drAktion(async()=>{if(demo)DR.d.raeume=DR.d.raeume.filter(r=>r.id!==id);else await drApi("POST","datenraum/raum/"+id+"/loeschen")},"Gelöscht.");go("datenraum");return}
