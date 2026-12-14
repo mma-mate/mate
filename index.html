@@ -2726,7 +2726,7 @@ async function drGelesen(e,spaeter){DR.d.gelesen[e.id]={v:spaeter?0:e.version,sp
 let DR_VORSCHAU_URL="";let DR_VC=null;
 function drVorschauFuellen(){const box=document.getElementById("dr-vorschau");if(!box||!box.dataset.url){DR_VORSCHAU_URL="";return}const url=box.dataset.url,name=box.dataset.name,mime=box.dataset.mime;
  if(box.dataset.fertig)return;box.dataset.fertig="1";
- if(DR_VC&&DR_VC.url===url&&DR_VC.box!==box&&DR_VC.ok&&!/application\/pdf/.test(mime)){box.replaceChildren(...DR_VC.box.childNodes);DR_VC.box=box;return}DR_VC={url,box,ok:false};
+ if(DR_VC&&DR_VC.url===url&&DR_VC.box!==box&&DR_VC.ok&&!/application\/pdf/.test(mime)){box.className=DR_VC.box.className;box.replaceChildren(...DR_VC.box.childNodes);DR_VC.box=box;return}DR_VC={url,box,ok:false};
  if(mime==="application/pdf"){box.innerHTML=`<iframe class="dr-pdf" src="${esc(url)}" title="${esc(name)}"></iframe>`;return}
  if(/^image\//.test(mime)){box.innerHTML=`<img src="${esc(url)}" alt="${esc(name)}" class="dr-bild">`;return}
  const laden=()=>window.MateVorschau?Promise.resolve():new Promise((ok,nein)=>{const s=document.createElement("script");s.src="vorschau/office-vorschau.js?v=1";s.onload=ok;s.onerror=nein;document.head.appendChild(s)});
