@@ -1625,7 +1625,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612140630";
+const APP_VERSION="202612140645";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2628,7 +2628,7 @@ function closeModal(){$("#layer").innerHTML="";st.fbFenster=null;st.msgEdit=null
 
 /* ---------- Bereich „Datenraum“ (Christian 11. 12. 2026; Konzept claude/konzept_datenraum.md) ----------
    Allgemeine Unterlagen der Schule für das Schulteam: nie Daten einzelner Kinder, keine Personalunterlagen.
-   Bereich › Raum › Unterraum. Hauptverantwortliche und Mitglieder schreiben, alle mit Zugang lesen.
+   Kategorie › Raum › Unterraum. Hauptverantwortliche und Mitglieder schreiben, alle mit Zugang lesen.
    Am Server eigene Adressen /api/datenraum… (src/datenraum.php), im Prototyp erfundene Beispieldaten nur im Speicher.
    Freischaltung wie alle Bereiche (Admin → Benutzer → Rechte), ohne Einstellung nur Direktion, Verwaltung und Admins. */
 const DR_VIEWS=["datenraum","draum","drdok"];
@@ -2673,7 +2673,7 @@ function drIcon(n){const x=(String(n||"").split(".").pop()||"").toLowerCase();co
 function drWer(r){const n=new Set([r.haupt,...r.mitglieder.filter(m=>m.art!=="ausnahme_weg").map(m=>m.k)].filter(Boolean)).size;return n}
 function drStand(){if(DR.fehler)return `<div class="note warn" role="alert">${esc(DR.fehler)} <button type="button" class="btn small" data-dr="neu-laden">Neu laden</button></div>`;if(!DR.d){drLaden();return `<section class="panel"><div class="body"><p class="hint" style="margin:0">Datenraum wird geladen …</p></div></section>`}return ""}
 
-/* Seite „Räume“: je Bereich ein aufklappbares Panel, Zeigen: Meine Räume / Alle Räume, Suche */
+/* Seite „Räume“: je Kategorie ein aufklappbares Panel, Zeigen: Meine Räume / Alle Räume, Suche */
 function vDatenraum(){const s=drStand();if(s)return `<div class="head"><div><h1>Räume</h1></div></div>`+s;const d=DR.d,q=DR.suche.trim().toLowerCase();
  if(!WAHL_SET.drzeigen)WAHL_SET.drzeigen=v=>{DR.zeigen=v};
  const passt=r=>!q||r.name.toLowerCase().includes(q)||drUnterlagen(r).some(e=>e.titel.toLowerCase().includes(q));
@@ -2682,9 +2682,9 @@ function vDatenraum(){const s=drStand();if(s)return `<div class="head"><div><h1>
  const zeile=(r,tief)=>{const n=drUnterlagen(r).length,neu=drUnterlagen(r).filter(drNeu).length,ur=drKinder(r.id).filter(x=>x.status==="aktiv");
   return `<li><button class="row click${tief?" dr-unter":""}" data-dr-raum="${r.id}">${ico(tief?"chev":"ordner")}<span class="main"><b>${esc(r.name)}</b><span class="sub">${n?`${n} Unterlage${n>1?"n":""}`:"noch leer"}${!tief&&ur.length?` · ${ur.length} Unterr${ur.length>1?"äume":"aum"}`:""}${r.haupt?` · ${esc(drKonto(r.haupt))}`:""}</span></span>${neu?`<span class="pill p-done">${neu} neu</span>`:""}${r.schreiben&&r.ebene>1&&!d.ich.verwaltung?`<span class="tag">Mitglied</span>`:""}</button></li>${!tief?ur.filter(x=>!q||passt(x)||passt(r)).map(x=>zeile(x,true)).join(""):""}`};
  const panels=bereiche.map(b=>{const rs=drKinder(b.id).filter(zeigen);if(!rs.length&&!(d.ich.verwaltung&&!q&&DR.zeigen==="alle"))return "";const offen=b.id in DR.klapp?DR.klapp[b.id]:true;
-  return `<details class="panel klapp" data-dr-klapp="${b.id}"${offen?" open":""}><summary><h2>${esc(b.name)}</h2><span class="pill">${rs.length}</span></summary><ul class="list">${rs.map(r=>zeile(r)).join("")||`<li class="empty">Noch kein Raum.</li>`}</ul>${d.ich.verwaltung?`<div class="dr-fuss"><button type="button" class="btn small" data-dr="raum-neu" data-eltern="${b.id}">${ico("plus")}Raum anlegen</button>${d.ich.direktion?`<button type="button" class="btn small ghost" data-dr="bereich-edit" data-id="${b.id}">Bereich umbenennen</button>`:""}</div>`:""}</details>`}).join("");
+  return `<details class="panel klapp" data-dr-klapp="${b.id}"${offen?" open":""}><summary><h2>${esc(b.name)}</h2><span class="pill">${rs.length}</span></summary><ul class="list">${rs.map(r=>zeile(r)).join("")||`<li class="empty">Noch kein Raum.</li>`}</ul>${d.ich.verwaltung?`<div class="dr-fuss"><button type="button" class="btn small" data-dr="raum-neu" data-eltern="${b.id}">${ico("plus")}Raum anlegen</button>${d.ich.direktion?`<button type="button" class="btn small ghost" data-dr="bereich-edit" data-id="${b.id}">Kategorie umbenennen</button>`:""}</div>`:""}</details>`}).join("");
  const leer=!panels?`<section class="panel"><div class="body"><p class="hint" style="margin:0">${q?"Nichts gefunden.":DR.zeigen==="meine"?"Du bist noch in keinem Raum Mitglied. Unter „Alle Räume“ siehst du alles, was du lesen darfst.":"Es gibt noch keine Räume."}</p></div></section>`:"";
- return `<div class="head"><div><h1>Räume</h1><p>Unterlagen für das Schulteam</p></div>${d.ich.direktion?`<button class="btn primary" data-dr="bereich-neu">${ico("plus")}Bereich anlegen</button>`:""}</div>
+ return `<div class="head"><div><h1>Räume</h1><p>Unterlagen für das Schulteam</p></div>${d.ich.direktion?`<button class="btn primary" data-dr="bereich-neu">${ico("plus")}Kategorie anlegen</button>`:""}</div>
  ${d.uebernahme&&d.ich.direktion?`<p class="hint">Übernahme läuft: Was jetzt hochgeladen wird, zählt nicht als neu. <button type="button" class="btn small ghost" data-dr="uebernahme-aus">Übernahme beenden</button></p>`:""}
  <div class="chips dr-filter" role="group" aria-label="Räume filtern">${wahlMenu("drzeigen",DR.zeigen,[["meine","Meine Räume"],["alle","Alle Räume"]],"Räume zeigen","Zeigen:")}<div class="field dr-suche"><label for="dr-suche" class="vh">Räume und Unterlagen suchen</label><input type="search" id="dr-suche" placeholder="Räume und Unterlagen suchen" autocomplete="off" value="${esc(DR.suche)}"></div></div>
  ${panels}${leer}`}
@@ -2750,7 +2750,7 @@ async function drHochladen(files,raum,eintrag){const list=[...files];if(!list.le
   toast(eintrag?"Neue Version gespeichert.":list.length>1?`${list.length} Unterlagen gespeichert.`:"Unterlage gespeichert.")}catch(x){toast(x.message)}finally{DR.hoch=null;render()}}
 /* Aktionen */
 async function drAktion(fn,ok){try{await fn();if(window.MATE_SERVER){DR.vers={};await drLaden(true)}else drRechteDemo(DR.d);if(ok)toast(ok)}catch(x){toast(x.message)}render()}
-function drRaumForm(r,eltern){const el=eltern?drR(eltern):r&&r.eltern?drR(r.eltern):null;const ebene=r?r.ebene:el?el.ebene+1:1;const was=ebene===1?"Bereich":ebene===2?"Raum":"Unterraum";
+function drRaumForm(r,eltern){const el=eltern?drR(eltern):r&&r.eltern?drR(r.eltern):null;const ebene=r?r.ebene:el?el.ebene+1:1;const was=ebene===1?"Kategorie":ebene===2?"Raum":"Unterraum";
  const konten=DR.d.konten.slice().sort((a,b)=>a.nn.localeCompare(b.nn,"de"));
  modal(`<h2>${r?was+" bearbeiten":was+" anlegen"}</h2>${el?`<p class="hint" style="margin-top:0">in ${esc(el.name)}</p>`:""}<div class="field"><label for="dr-f-name">Name</label><input id="dr-f-name" maxlength="120" value="${esc(r?r.name:"")}" required></div>
  ${ebene===2?`<div class="field"><label for="dr-f-haupt">Hauptverantwortlich</label><select id="dr-f-haupt"><option value="">noch niemand</option>${konten.map(k=>`<option value="${k.id}"${r&&r.haupt===k.id?" selected":""}>${esc(k.nn)} ${esc(k.vn)}</option>`).join("")}</select><span class="hint">Wo es noch niemanden gibt, steht der Raum in der Baustelle.</span></div>`:""}
@@ -2801,7 +2801,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 });
 /* Hilfe-Teil „Datenraum“ (nur mit Zugang sichtbar) */
 HILFE.lehrkraft.push(
- {b:"datenraum",f:"Was ist der Datenraum?",a:"Im Datenraum liegen die allgemeinen Unterlagen der Schule: Abläufe, Vorlagen, Konzepte, Protokolle. **Daten einzelner Kinder und Personalunterlagen gehören nicht hinein.**\n\nDer Datenraum ist in **Bereiche** gegliedert (z. B. Arbeitsgruppen, Fachbereiche). Jeder Bereich hat **Räume**, ein Raum kann **Unterräume** haben."},
+ {b:"datenraum",f:"Was ist der Datenraum?",a:"Im Datenraum liegen die allgemeinen Unterlagen der Schule: Abläufe, Vorlagen, Konzepte, Protokolle. **Daten einzelner Kinder und Personalunterlagen gehören nicht hinein.**\n\nDer Datenraum ist in **Kategorien** gegliedert (z. B. Arbeitsgruppen, Fachbereiche). Jede Kategorie hat **Räume**, ein Raum kann **Unterräume** haben."},
  {b:"datenraum",f:"Wer darf im Datenraum etwas ändern?",a:"Lesen dürfen alle, für die der Datenraum freigeschaltet ist.\n\nHochladen, umbenennen und archivieren dürfen die **hauptverantwortliche Person und die Mitglieder** des Raums. In Unterräumen schreiben die Mitglieder des Raums mit. Jeder Unterraum hat immer eine hauptverantwortliche Person, beim Anlegen ist das die Person vom Raum (änderbar). Direktion, Verwaltung und Admins dürfen überall."},
  {b:"datenraum",f:"Wie lade ich Unterlagen hoch?",a:"1. Öffne den Raum.\n2. Tippe auf „Hochladen“ und wähle eine oder mehrere Dateien.\n\nAm Computer geht es auch so: Dateien aus dem Explorer (am Mac aus dem Finder) auf die Raumseite ziehen und loslassen.\n\nErlaubt sind PDF, Bilder, Word, Excel, PowerPoint, OpenDocument und Text, bis 20 MB je Datei."},
  {b:"datenraum",f:"Wie lade ich eine neue Fassung hoch?",a:"1. Öffne die Unterlage.\n2. Tippe auf „Neue Version hochladen“ und wähle die Datei.\n\nDie alten Fassungen bleiben unter „Verlauf“ erhalten und lassen sich herunterladen."},
