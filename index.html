@@ -110,7 +110,7 @@ main{min-width:0;padding-block:28px 96px;padding-left:max(16px,env(safe-area-ins
 
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 .panel>header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-details.klapp>summary{padding:14px 18px;display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none;min-height:44px}details.klapp>summary::-webkit-details-marker{display:none}details.klapp>summary::before{content:"▸";color:var(--muted);transition:transform .15s}details.klapp[open]>summary::before{transform:rotate(90deg)}details.klapp[open]>summary{border-bottom:1px solid var(--line)}details.klapp>summary h2{margin:0}details.klapp>summary .klapp-r{margin-left:auto;color:var(--muted);font-size:var(--fs-m)}.klapp-r.kz{white-space:nowrap;font-size:var(--fs-s)}@media(max-width:480px){.klapp-r.kz{display:none}.klapp-r.kz+.pill{margin-left:auto}}.okleiste{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 16px;color:var(--green-ink);font-size:var(--fs-m)}.okleiste span{display:inline-flex;align-items:center;gap:6px}.okleiste svg{width:16px;height:16px}
+details.klapp>summary{padding:14px 18px;display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none;min-height:44px}details.klapp>summary::-webkit-details-marker{display:none}details.klapp>summary::before{content:"▸";color:var(--muted);transition:transform .15s}details.klapp[open]>summary::before{transform:rotate(90deg)}details.klapp[open]>summary{border-bottom:1px solid var(--line)}details.klapp>summary h2{margin:0}.zt{overflow:hidden}.zt>.zt-z+.zt-z{border-top:1px solid var(--line)}.zt-z>summary h2{font-size:var(--fs-m);font-weight:600}.zt-z>summary{padding:11px 16px;min-height:0}.zt-z[open]>summary{background:var(--sunk)}details.klapp>summary .klapp-r{margin-left:auto;color:var(--muted);font-size:var(--fs-m)}.klapp-r.kz{white-space:nowrap;font-size:var(--fs-s)}@media(max-width:480px){.klapp-r.kz{display:none}.klapp-r.kz+.pill{margin-left:auto}}.okleiste{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 16px;color:var(--green-ink);font-size:var(--fs-m)}.okleiste span{display:inline-flex;align-items:center;gap:6px}.okleiste svg{width:16px;height:16px}
 input[type=radio],input[type=checkbox]{accent-color:var(--orange)}
 .sleer{color:var(--muted);font-size:var(--fs-m);margin:-4px 0 16px}
 .st-only{display:none}
@@ -1633,7 +1633,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612160945";
+const APP_VERSION="202612161000";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2106,7 +2106,10 @@ const pf=startPf();const H={
  const heute=da.filter(x=>x.b==="sp"||x.b==="ter"),tun=da.filter(x=>!heute.includes(x)&&aktiv(x.h)),rest=da.filter(x=>!heute.includes(x)&&!tun.includes(x));
  const zu=h=>h.replace(/^(\s*<details class="panel klapp" data-klapp="([^"]+)"[^>]*?) open>/,(m,a,key)=>st.klapp&&key in st.klapp?m:a+">");
  const gr=(t,l,leer)=>`<h2 class="sgruppe">${t}</h2>${l.length?`<div class="grid2 lstart">${l.join("")}</div>`:leer?`<p class="sleer">${leer}</p>`:""}`;
- return gr("Zu tun",tun.map(x=>x.h),"Alles erledigt.")+(heute.length?gr("Heute",heute.map(x=>x.h)):"")+(rest.length?gr("Weiteres",rest.map(x=>zu(x.h))):"")+`<div class="start-anpassen"><button type="button" class="btn small ghost" data-act="start-edit">Startseite anpassen</button></div>`})()}
+ /* Kompakt (Christian 16. 12.): je Sache eine Zeile in einer Karte, Inhalt erst beim Antippen */
+ const zeile=h=>h.replace(/^\s*<details class="panel klapp" data-klapp="([^"]+)"[^>]*>/,(m,key)=>`<details class="klapp zt-z" data-klapp="${key}"${st.klapp&&st.klapp[key]?" open":""}>`);
+ const karte=(t,l,leer)=>`<h2 class="sgruppe">${t}</h2>${l.length?`<section class="panel zt">${l.map(zeile).join("")}</section>`:leer?`<p class="sleer">${leer}</p>`:""}`;
+ return karte("Zu tun",tun.map(x=>x.h),"Alles erledigt.")+(heute.length?gr("Heute",heute.map(x=>x.h)):"")+(rest.length?karte("Weiteres",rest.map(x=>x.h)):"")+`<div class="start-anpassen"><button type="button" class="btn small ghost" data-act="start-edit">Startseite anpassen</button></div>`})()}
 `}
 function vAufgabenL(){const f=st.afilter;const ks=meineKurse().filter(k=>!k.archiv);let as=db.aufgaben.filter(a=>ks.some(k=>k.id===a.kurs));
  if(f.kurs)as=as.filter(a=>a.kurs===f.kurs);
