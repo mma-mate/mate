@@ -1633,7 +1633,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612161045";
+const APP_VERSION="202612161100";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2487,7 +2487,7 @@ function startAdminTeile(klappbar){const box=(titel,pill,koerper,key,stil)=>klap
   saison:()=>sk,
   pw:()=>`${ps.length?box("Passwort vergessen",`<span class="pill p-warn">${ps.length}</span>`,`<ul class="list">${ps.map(pwAnfrageZeile).join("")}</ul>`,"a-pw","border-color:var(--orange)"):""}`,
   me:()=>`${ms.length?box("Meldungen aus dem Schulteam",`<span class="pill p-warn">${ms.length}</span>`,`<ul class="list">${ms.map(m=>{const u=U(m.u),l=U(m.von),k=K(m.kurs);return `<li><div class="row">${avatar(u)}<span class="main"><b>${esc(u.vn)} ${esc(u.nn)} ist nicht mehr in der ${esc(m.klasse)}</b><span class="sub">Gemeldet von ${esc(l.vn)} ${esc(l.nn)}${k?` aus ${esc(kursKurz(k))}`:""}, ${fmtDate(m.zeit)}, ${fmtTime(m.zeit)}${u.klasse!==m.klasse?`. Schulklasse ist jetzt ${esc(u.klasse)}`:""}</span>${m.text?`<span class="sub" style="color:var(--fg)">„${esc(m.text)}“</span>`:""}</span><div class="actions"><button class="btn small primary" data-act="edit" data-u="${u.id}" data-rolle="admin">Schulklasse ändern</button><button class="btn small" data-act="abgang" data-u="${u.id}">Schule verlassen</button><button class="btn small ghost" data-act="meldung-ok" data-m="${m.id}">Erledigt</button></div></div></li>`}).join("")}</ul>`,"a-me"):""}`,
-  bau:()=>`${B.length?box("Baustellen",`<span class="pill p-warn">${B.length}</span>`,`<ul class="list">${B.map(b=>`<li><button class="row click" ${b.kurs?`data-kfg="${b.kurs}"`:`data-go="${b.go}" data-rolle="admin"`}><span class="main"><b>${esc(b.t)}</b></span><span class="due"><b>Ansehen ›</b></span></button></li>`).join("")}</ul>`,"a-bau"):""}`}}}
+  bau:()=>`${B.length?box(klappbar?"Admin":"Baustellen",`<span class="pill p-warn">${B.length}</span>`,`<ul class="list">${B.map(b=>`<li><button class="row click" ${b.kurs?`data-kfg="${b.kurs}"`:`data-go="${b.go}" data-rolle="admin"`}><span class="main"><b>${esc(b.t)}</b></span><span class="due"><b>Ansehen ›</b></span></button></li>`).join("")}</ul>`,"a-bau"):""}`}}}
 function adminOffenN(){try{return pwAnfragenFuer(T1).length+meldungen().filter(m=>!m.erledigt&&m.typ!=="pw").length+baustellen().length}catch(e){return 0}}
 function vOffenA(){const S=startAdminTeile();const inh=["saison","pw","me","bau"].map(b=>S.b[b]()).join("");
  return `<div class="head"><div><h1>Offen</h1><p>Was im Admin-Bereich zu tun ist. Dasselbe steht auch auf der Startseite.</p></div></div>${inh.trim()?inh:`<p class="sleer" style="margin-top:4px">Nichts offen.</p>`}`}
