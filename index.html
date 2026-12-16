@@ -1638,7 +1638,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612161845";
+const APP_VERSION="202612161900";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2956,7 +2956,7 @@ function nLAzaehlt(l){if(l.nbew)return false;return (l.bis||l.datum||"")<=nHeute
 function nKritCfg(kid){const e=(db.nkurse||[]).find(x=>x.id===kid);return e&&Array.isArray(e.krit)?e.krit:[]}
 /* Aufgabenart als eigener Teil der Note (Christian 16. 12. 2026): eigenes Kriterium {id:"a_<Art>",art:"punkte",nur:"aufg"}; aktiv, solange eine nicht gelöschte Art dorthin zählt. Steht nur bei der Gewichtung und in der Leistungsübersicht, nicht bei Kriterien, Stunden oder Lernabschnitten. mitAufg=true liefert es mit. */
 function nKrit(kid,alle,mitAufg){const L=nLabel(kid);const cfg=nKritCfg(kid);const o=id=>cfg.find(x=>x.id===id)||{};
- const bzS=nErf(kid)==="abschnitt"?"abschnitt":"stunde";const bz=(c,id)=>c.bez==="abschnitt"||c.bez==="stunde"?c.bez:(id==="m"||id==="wh"?"stunde":bzS);
+ const bzS=nErf(kid)==="abschnitt"?"abschnitt":"stunde";/* Ohne eigene Wahl folgt jedes Kriterium der Erfassung des Kurses, auch Material und Wiederholung (Christian 16. 12. 2026) */const bz=(c,id)=>c.bez==="abschnitt"||c.bez==="stunde"?c.bez:bzS;
  const b=N_KRIT_BASIS.map(([id,n,k,art])=>{const c=o(id);return {id,art,basis:true,n:c.n||n||L.hue,k:c.k||k||L.hueK,an:c.an!==false,zu:id==="m"?"ma":"eigen",bez:id==="hue"?"stunde":bz(c,id)}});
  const AA=cfg.some(c=>c&&c.nur)?nAArten(kid,true):[];const nurAn=c=>AA.some(t=>!t.weg&&t.zu===c.id);
  const eig=cfg.filter(c=>c&&c.art&&!N_KRIT_BASIS.some(x=>x[0]===c.id)&&(mitAufg||!c.nur)).map(c=>({...c,an:c.nur?nurAn(c):c.an!==false,zu:c.art==="haken"&&c.zu==="ma"?"ma":"eigen",bez:c.nur?bzS:bz(c,c.id)}));
