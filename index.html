@@ -1638,7 +1638,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612162115";
+const APP_VERSION="202612162130";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -4055,7 +4055,7 @@ document.addEventListener("click",e=>{const kl=e.target.closest&&e.target.closes
  if(d.kfg){closeModal();if(st.role!=="lehrkraft"){st.role="lehrkraft";if(st.angemeldet)loginSetzen(st.role)}st.tab="aufgaben";go("kurs",{id:d.kfg});return}
  if(d.openKurs){closeModal();if(d.tabTo)st.tab=d.tabTo;let bn=false;if(st.role==="schueler"){const k=K(d.openKurs);bn=beschrNeu(k);if(!nurAns()){k.gesehen=k.gesehen||{};k.gesehen[ME_S.id]=Date.now()}}go("kurs",{id:d.openKurs,beschrNeu:bn});return}
  if(t.hasAttribute("data-back")){const a=A(st.p.id);if(st.p.from==="kurs")go("kurs",{id:a.kurs});else go(st.p.from&&st.p.from!=="aufgabe"?st.p.from:"start");return}
- if(d.tab){st.tab=d.tab;render();return}
+ if(d.tab){/* Einstellungen öffnen immer mit „Allgemein“ (Christian 16. 12. 2026) */if(d.tab==="einst"&&st.tab!=="einst")st.etab="allg";st.tab=d.tab;render();return}
  if(d.sort){const so=st.sorts[d.st]||(st.sorts[d.st]={key:null,dir:1});if(so.key===d.sort)so.dir=-so.dir;else{so.key=d.sort;so.dir=+d.d}sortMerken();render();return}
  if(d.sarch!==undefined){st.p={...st.p,arch:d.sarch==="1"};render();return}
  if(d.ksort){st.sorts[d.st]={key:d.ksort,dir:1};sortMerken();render();return}
