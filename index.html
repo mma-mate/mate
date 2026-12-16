@@ -1633,7 +1633,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612160845";
+const APP_VERSION="202612160915";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2098,7 +2098,7 @@ function vStartL(){const{korr,fristen,frei,antw,fehlt}=dashL();const proA={},ver
    frei:()=>frei.length?klapp("Freigabe fehlt",`<span class="pill p-warn">${frei.length}</span>`,kap(frei,5,"l-frei").map(a=>`<li><button class="row click" data-open-task="${a.id}"><span class="main"><b>${aTitel(a)}</b><span class="sub">${kursLabel(K(a.kurs))}</span></span><span class="pill p-warn">${(()=>{const n=zielgruppe(a).filter(u=>{const x=getSub(a,u);return x.score!==null&&x.score!==""}).length;return n+" zum Freigeben"})()}</span></button></li>`).join("")+mehr(frei,5,"l-frei"),true,"l-frei"):"",
    antw:()=>antw.length?klapp("Neue Antworten und Fragen",`<span class="pill p-done">${antw.length}</span>`,kap(antw,5,"l-antw").map(fbRowL).join("")+mehr(antw,5,"l-antw"),true,"l-antw"):"",
    frist:()=>klapp("Bald endende Fristen",`<span class="klapp-r kz">7 Tage</span><span class="pill p-open">${fristen.length}</span>`,kap(fristen,5,"l-frist").map(a=>`<li><button class="row click" data-open-task="${a.id}"><span class="main"><b>${aTitel(a)}</b><span class="sub tsub">${kursLabel(K(a.kurs))}<span class="tp">${a.sichtbar>Date.now()?`<span class="pill p-open" title="Für die Kinder noch nicht sichtbar">${sichtbarText(a)}</span> `:""}${a.abgabe==="keine"?"keine Abgabe nötig":abgabeStand(a).txt}</span></span></span><span class="due"><b>${rel(a.frist)}</b>${fmtDate(a.frist)}, ${fmtTime(a.frist)}</span></button></li>`).join("")+mehr(fristen,5,"l-frist")||`<li class="empty">Keine Fristen in den nächsten 7 Tagen.</li>`,!handy,"l-frist")}},
-  stundenplan:!startSpDaten()?null:{ok:[],b:{sp:()=>{const x=startSpDaten();if(!x)return "";return klapp(`Meine Stunden ${esc(x.label)}`,"",x.rows+`<li class="mehr"><button type="button" class="linkbtn" data-go="tplan">Ganze Woche ›</button></li>`,true,"l-sp")}}},
+  stundenplan:!startSpDaten()?null:{ok:[],b:{sp:()=>{const x=startSpDaten();if(!x)return "";return klapp(`Meine Stunden ${esc(x.label)}`,x.nOffen?`<span class="pill p-warn" title="${x.nOffen===1?"1 Stunde":x.nOffen+" Stunden"} noch nicht angelegt">${x.nOffen}</span>`:`<span class="pill p-open" title="${x.nStd===1?"1 Stunde":x.nStd+" Stunden"}">${x.nStd}</span>`,x.rows+`<li class="mehr"><button type="button" class="linkbtn" data-go="tplan">Ganze Woche ›</button></li>`,true,"l-sp")}}},
   termine:!bereichFrei("termine")?null:{ok:[],b:{ter:()=>(()=>{const ts=naechsteTermine(14);return klapp("Nächste Termine",`<span class="klapp-r kz">2 Wochen</span><span class="pill p-open">${ts.length}</span>`,kap(ts,4,"l-ter").map(t=>terminRow(t,"start")).join("")+mehr(ts,4,"l-ter")||`<li class="empty">Keine Termine in den nächsten zwei Wochen.</li>`,!handy,"l-ter")})()}}};
  if(st.startEdit)return startEditor(pf,H);
  const okZu={korr:"Alles korrigiert",fehlt:"Alles korrigiert",frei:"Alles freigegeben",antw:"Keine neuen Fragen oder Antworten",pw:"Keine Passwort-Anfragen",me:"Keine Meldungen aus dem Schulteam",bau:"Keine Baustellen"};
@@ -3101,12 +3101,12 @@ function spStdKurse(d,h,z){if(st.role!=="lehrkraft"||!z||!(z.kl||[]).length)retu
 function startSpDaten(){if(st.role!=="lehrkraft"||!spDaten().plaene.length)return null;const kz=lkKuerzel(T1);if(!kz)return null;const aw={art:"lk",w:kz};const jetzt=new Date();const hm=String(jetzt.getHours()).padStart(2,"0")+":"+String(jetzt.getMinutes()).padStart(2,"0");
  let tag=null;for(let i=0;i<14&&!tag;i++){const d=spAddTage(nHeute(),i);const wt=new Date(d+"T12:00:00").getDay();if(wt===0||wt===6)continue;const plan=spPlan(d);if(!plan)continue;const T=spTermTag(d,aw,T1.id,meineTermine());if(T.frei)continue;const z=spTagZellen(plan,wt-1,aw,false,false);const hs=Object.keys(z).map(Number).filter(h=>h>=1).sort((a,b)=>a-b);if(!hs.length)continue;if(i===0&&hm>spZeit(hs[hs.length-1])[1])continue;tag={d,i,z,hs,T}}
  if(!tag)return null;const {d,z,hs,T}=tag;const wtn=SP_TAGE_LANG[new Date(d+"T12:00:00").getDay()-1];const label=tag.i===0?"heute":tag.i===1?"morgen":"am "+wtn+", "+spDat(d);
- const rows=hs.map(h=>{const items=z[h]||[];const Z=spZelleT(T,d,h,items,aw,T1.id);const [von]=spZeit(h);
+ let nOffen=0,nStd=0;const rows=hs.map(h=>{const items=z[h]||[];const Z=spZelleT(T,d,h,items,aw,T1.id);const [von]=spZeit(h);
   return items.map((it,i)=>{const a=Z.aus[i]||(Z.blk?{t:Z.blk,txt:Z.blk.titel}:null);const kk=!a?spStdKurs(d,h,it):null;let pill="";
-   if(a)pill=`<span class="pill p-open">fällt aus</span>`;else if(kk){const v=kk.ks.some(k=>spStdVorhanden(k,d,h));if(v)pill=`<span class="pill p-graded">angelegt</span>`;else if(kk.ks.some(k=>nErf(k.id)==="stunde"))pill=`<span class="pill p-warn">nicht angelegt</span>`}
+   if(a)pill=`<span class="pill p-open">fällt aus</span>`;else if(kk){const v=kk.ks.some(k=>spStdVorhanden(k,d,h));if(v)pill=`<span class="pill p-graded">angelegt</span>`;else if(kk.ks.some(k=>nErf(k.id)==="stunde")){pill=`<span class="pill p-warn">nicht angelegt</span>`;nOffen++}}if(!a)nStd++;
    const inh=`<span class="main"><b>${h}. Stunde · ${esc(it.f)}</b><span class="sub">${esc(von)}${it.sub?" · "+esc(it.sub):""}${a&&a.txt?" · "+esc(a.txt):""}</span></span>${pill}`;
    return kk?`<li><button class="row click" data-sp-std="${kk.id}|${d}|${h}">${inh}</button></li>`:`<li><div class="row">${inh}</div></li>`}).join("")}).join("");
- return {d,label,rows}}
+ return {d,label,rows,nOffen,nStd}}
 function spStdKurs(d,h,z){const ks=spStdKurse(d,h,z);return ks.length?{id:ks.map(k=>k.id).join(","),ks}:null}
 function spStdVorhanden(k,d,h){const tag=nStunden(k.id,true).filter(x=>x.datum===d);let s=tag.find(x=>x.nr0===h);
  if(!s){const roh=spStundenAmRoh(k,d).filter(y=>!tag.some(x=>x.nr0===y));const ohne=tag.filter(x=>x.nr0==null);const i=roh.indexOf(h);if(i>=0&&i<ohne.length)s=ohne[i]}return s||null}
