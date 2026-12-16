@@ -1637,7 +1637,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612161345";
+const APP_VERSION="202612161400";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -1699,7 +1699,7 @@ function kaKlassen(){return st.role==="lehrkraft"?(db.klassen||[]).filter(c=>bin
 function kalKlassen(){return [...new Set([...kaKlassen(),...lkKlassen()])]}
 function istAdmin(){return st.role!=="schueler"&&!!me().admin&&!NUR_SCHUELER}
 const KURSE_VIEWS=["kurse","kurs","kursneu","sk","karchiv","kalle","jit"];
-function bereichL(){const v=st.view;if(v==="start")return"start";if(st.role!=="admin"&&KURSE_VIEWS.includes(v))return"kurse";if(N_VIEWS.includes(v))return"noten";if(DR_VIEWS.includes(v))return"datenraum";if(["profil","hilfe","recht"].includes(v))return"konto";if(v==="tplan")return"termine";if(["termine","termin","terminneu"].includes(v))return st.p.from==="kurs"?"kurse":st.p.from==="start"?"start":"termine";if(st.role==="admin")return"admin";return"aufgaben"}
+function bereichL(){const v=st.view;if(v==="start")return"start";if(st.role!=="admin"&&KURSE_VIEWS.includes(v))return"kurse";if(N_VIEWS.includes(v))return"noten";if(DR_VIEWS.includes(v))return"datenraum";if(["profil","hilfe","recht"].includes(v)||(v==="claude"&&st.role!=="admin"))return"konto";if(v==="karten"&&st.role!=="admin")return"kurse";if(v==="tplan")return"termine";if(["termine","termin","terminneu"].includes(v))return st.p.from==="kurs"?"kurse":st.p.from==="start"?"start":"termine";if(st.role==="admin")return"admin";return"aufgaben"}
 function adminOffen(){return pwAnfragenFuer(T1).length+meldungen().filter(m=>!m.erledigt&&m.typ!=="pw").length+baustellen().length}
 function bereicheL(){const fa=bereichFrei("aufgaben");const dl=fa?dashL():null;return[["start","Startseite","home",0],["kurse","Kurse","book",0],...(fa?[["aufgaben","Aufgaben","tasks",new Set(dl.korr.map(x=>x.a.id)).size+dl.antw.length]]:[]),...(bereichFrei("termine")?[["termine","Termine","cal",0]]:[]),...(notenFrei()?[["noten","Unterricht & Noten","bars",0]]:[]),...(drFrei()?[["datenraum","Datenraum","ordner",0]]:[]),...(istAdmin()?[["admin","Admin","grid",adminOffen()]]:[])]}
 /* Menü (Christian, 8. 12. 2026): am Handy hinter dem eigenen Bild rechts oben (Bereiche, Profil, Hilfe, Abmelden), links nur Logo und Seitenname;
