@@ -1633,7 +1633,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612161000";
+const APP_VERSION="202612161030";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2109,7 +2109,7 @@ const pf=startPf();const H={
  /* Kompakt (Christian 16. 12.): je Sache eine Zeile in einer Karte, Inhalt erst beim Antippen */
  const zeile=h=>h.replace(/^\s*<details class="panel klapp" data-klapp="([^"]+)"[^>]*>/,(m,key)=>`<details class="klapp zt-z" data-klapp="${key}"${st.klapp&&st.klapp[key]?" open":""}>`);
  const karte=(t,l,leer)=>`<h2 class="sgruppe">${t}</h2>${l.length?`<section class="panel zt">${l.map(zeile).join("")}</section>`:leer?`<p class="sleer">${leer}</p>`:""}`;
- return karte("Zu tun",tun.map(x=>x.h),"Alles erledigt.")+(heute.length?gr("Heute",heute.map(x=>x.h)):"")+(rest.length?karte("Weiteres",rest.map(x=>x.h)):"")+`<div class="start-anpassen"><button type="button" class="btn small ghost" data-act="start-edit">Startseite anpassen</button></div>`})()}
+ return karte("Zu tun",tun.map(x=>x.h),"Alles erledigt.")+(heute.length?gr("Stunden und Termine",heute.map(x=>x.h)):"")+(rest.length?karte("Weiteres",rest.map(x=>x.h)):"")+`<div class="start-anpassen"><button type="button" class="btn small ghost" data-act="start-edit">Startseite anpassen</button></div>`})()}
 `}
 function vAufgabenL(){const f=st.afilter;const ks=meineKurse().filter(k=>!k.archiv);let as=db.aufgaben.filter(a=>ks.some(k=>k.id===a.kurs));
  if(f.kurs)as=as.filter(a=>a.kurs===f.kurs);
@@ -3103,14 +3103,14 @@ function spAusfallGrund(k,iso,h){if(!k||!db.termine)return null;const ms=new Dat
 function spStdKurse(d,h,z){if(st.role!=="lehrkraft"||!z||!(z.kl||[]).length)return [];return meineKurse().filter(k=>!k.archiv&&nDarf(k)&&z.kl.every(c=>(k.klassen||[]).includes(c))&&spStundenAmRoh(k,d).includes(h))}
 /* Startseite (Christian 12. 12. 2026): eigener Stundenplan des Tages (nach der letzten Stunde der nächste Schultag), je Stunde: angelegt, noch nicht angelegt (nur Kurse „je Stunde“) oder fällt aus */
 function startSpDaten(){if(st.role!=="lehrkraft"||!spDaten().plaene.length)return null;const kz=lkKuerzel(T1);if(!kz)return null;const aw={art:"lk",w:kz};const jetzt=new Date();const hm=String(jetzt.getHours()).padStart(2,"0")+":"+String(jetzt.getMinutes()).padStart(2,"0");
- let tag=null;for(let i=0;i<14&&!tag;i++){const d=spAddTage(nHeute(),i);const wt=new Date(d+"T12:00:00").getDay();if(wt===0||wt===6)continue;const plan=spPlan(d);if(!plan)continue;const T=spTermTag(d,aw,T1.id,meineTermine());if(T.frei)continue;const z=spTagZellen(plan,wt-1,aw,false,false);const hs=Object.keys(z).map(Number).filter(h=>h>=1).sort((a,b)=>a-b);if(!hs.length)continue;if(i===0&&hm>spZeit(hs[hs.length-1])[1])continue;tag={d,i,z,hs,T}}
+ let tag=null;for(let i=0;i<14&&!tag;i++){const d=spAddTage(nHeute(),i);const wt=new Date(d+"T12:00:00").getDay();if(wt===0||wt===6)continue;const plan=spPlan(d);if(!plan)continue;const T=spTermTag(d,aw,T1.id,meineTermine());if(T.frei)continue;const z=spTagZellen(plan,wt-1,aw,false,true);const hs=Object.keys(z).map(Number).filter(h=>h>=1).sort((a,b)=>a-b);if(!hs.length)continue;if(i===0&&hm>spZeit(hs[hs.length-1])[1])continue;tag={d,i,z,hs,T}}
  if(!tag)return null;const {d,z,hs,T}=tag;const wtn=SP_TAGE_LANG[new Date(d+"T12:00:00").getDay()-1];const label=tag.i===0?"heute":tag.i===1?"morgen":"am "+wtn+", "+spDat(d);
- let nOffen=0,nStd=0;const rows=hs.map(h=>{const items=z[h]||[];const Z=spZelleT(T,d,h,items,aw,T1.id);const [von]=spZeit(h);
+ let nOffen=0,nStd=0,ende="";const rows=hs.map(h=>{const items=z[h]||[];const Z=spZelleT(T,d,h,items,aw,T1.id);const [von,bis]=spZeit(h);
   return items.map((it,i)=>{const a=Z.aus[i]||(Z.blk?{t:Z.blk,txt:Z.blk.titel}:null);const kk=!a?spStdKurs(d,h,it):null;let pill="";
-   if(a)pill=`<span class="pill p-open">fällt aus</span>`;else if(kk){const v=kk.ks.some(k=>spStdVorhanden(k,d,h));if(v)pill=`<span class="pill p-graded">angelegt</span>`;else if(kk.ks.some(k=>nErf(k.id)==="stunde")){pill=`<span class="pill p-warn">nicht angelegt</span>`;nOffen++}}if(!a)nStd++;
-   const inh=`<span class="main"><b>${h}. Stunde · ${esc(it.f)}</b><span class="sub">${esc(von)}${it.sub?" · "+esc(it.sub):""}${a&&a.txt?" · "+esc(a.txt):""}</span></span>${pill}`;
+   if(a)pill=`<span class="pill p-open">fällt aus</span>`;else if(kk){const v=kk.ks.some(k=>spStdVorhanden(k,d,h));if(v)pill=`<span class="pill p-graded">angelegt</span>`;else if(kk.ks.some(k=>nErf(k.id)==="stunde")){pill=`<span class="pill p-warn">nicht angelegt</span>`;nOffen++}}if(!a){nStd++;ende=bis}
+   const inh=`<span class="main"><b>${h}. Stunde · ${esc(it.f)}</b><span class="sub">${esc(von)}${bis?"–"+esc(bis):""}${it.sub?" · "+esc(it.sub):""}${a&&a.txt?" · "+esc(a.txt):""}</span></span>${pill}`;
    return kk?`<li><button class="row click" data-sp-std="${kk.id}|${d}|${h}">${inh}</button></li>`:`<li><div class="row">${inh}</div></li>`}).join("")}).join("");
- return {d,label,rows,nOffen,nStd}}
+ return {d,label,rows:rows+(ende?`<li><div class="row"><span class="main"><b>Unterrichtsende ${esc(ende)}</b></span></div></li>`:""),nOffen,nStd}}
 function spStdKurs(d,h,z){const ks=spStdKurse(d,h,z);return ks.length?{id:ks.map(k=>k.id).join(","),ks}:null}
 function spStdVorhanden(k,d,h){const tag=nStunden(k.id,true).filter(x=>x.datum===d);let s=tag.find(x=>x.nr0===h);
  if(!s){const roh=spStundenAmRoh(k,d).filter(y=>!tag.some(x=>x.nr0===y));const ohne=tag.filter(x=>x.nr0==null);const i=roh.indexOf(h);if(i>=0&&i<ohne.length)s=ohne[i]}return s||null}
