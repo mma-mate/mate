@@ -1635,7 +1635,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612161230";
+const APP_VERSION="202612161245";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2112,7 +2112,9 @@ const pf=startPf();const H={
  const karte=(t,l,leer)=>`<h2 class="sgruppe">${t}</h2>${l.length?`<section class="panel zt">${l.map(zeile).join("")}</section>`:leer?`<p class="sleer">${leer}</p>`:""}`;
  return karte("Zu tun",tun.map(x=>x.h),"Alles erledigt.")+(heute.length?gr("Stunden und Termine",heute.map(x=>x.h)):"")+(rest.length?karte("Weiteres",rest.map(x=>x.h)):"")+`<div class="start-anpassen"><button type="button" class="btn small ghost" data-act="start-edit">Startseite anpassen</button></div>`})()}
 `}
-function vAufgabenL(){const f=st.afilter;const ks=meineKurse().filter(k=>!k.archiv);let as=db.aufgaben.filter(a=>ks.some(k=>k.id===a.kurs));
+function vAufgabenL(){const f=st.afilter;const ks=meineKurse().filter(k=>!k.archiv);
+ /* Ohne Kurs keine Aufgaben (Christian, 16. 12. 2026): Hinweis statt leerer Liste */
+ if(!ks.length)return `<div class="head"><div><h1>Aufgaben</h1><p>Alle Aufgaben aus deinen Kursen im Schuljahr ${SJ}.</p></div></div><section class="panel"><div class="body"><p style="margin-top:0">Du hast in diesem Schuljahr noch keinen Kurs. Aufgaben legst du immer in einem Kurs an. Lege deshalb zuerst unter „Kurse“ deinen Kurs an, am einfachsten aus deinem Stundenplan.</p><button class="btn primary" data-go="kurse">Zu meinen Kursen</button></div></section>`;let as=db.aufgaben.filter(a=>ks.some(k=>k.id===a.kurs));
  if(f.kurs)as=as.filter(a=>a.kurs===f.kurs);
  const zuKorr=a=>zielgruppe(a).filter(u=>{const s=getSub(a,u);return (s.files.length&&!ohneBew(a)&&(s.score===null||s.score===""))||s.verbesserung}).length;
  const bewertet=a=>zielgruppe(a).some(u=>{const s=getSub(a,u);return s.score!==null&&s.score!==""});
