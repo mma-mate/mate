@@ -1635,7 +1635,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612161215";
+const APP_VERSION="202612161230";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2102,8 +2102,7 @@ const pf=startPf();const H={
  if(st.startEdit)return startEditor(pf,H);
  const okZu={korr:"Alles korrigiert",fehlt:"Alles korrigiert",frei:"Alles freigegeben",antw:"Keine neuen Fragen oder Antworten",pw:"Keine Passwort-Anfragen",me:"Keine Meldungen aus dem Schulteam",bau:"Keine Baustellen"};
  /* Startseite „Zu tun zuerst“ (Entwurf, Christian 16. 12. 2026): oben alles, was etwas will (Zahl orange/blau), dann Heute (Stunden, Termine), der Rest zugeklappt unten. */
- const alle=[...extra.map(h=>({b:"",h}))];pf.reihe.filter(k=>H[k]).forEach(k=>{const S=H[k];const pfl=S.pflicht||{};const sAus=pf.aus.includes(k);
-  startBloecke(k,Object.keys(S.b),pf).filter(b=>(!sAus&&!pf.aus.includes(k+"."+b))||pfl[b]).forEach(b=>alle.push({b,h:S.b[b]()}))});
+ const alle=[...extra.map(h=>({b:"",h}))];startOrdnung(pf).forEach(x=>{const [k,b]=x.split(".");const S=H[k];if(!S||!S.b[b])return;const pfl=S.pflicht||{};if(!startAusIst(pf,x)||pfl[b])alle.push({b,h:S.b[b]()})});
  const da=alle.filter(x=>x.h&&x.h.trim());const aktiv=h=>/\bp-(warn|late|done)\b/.test((h.split("</summary>")[0]||"")+(h.includes("</summary>")?"":h.slice(0,400)));
  const heute=da.filter(x=>x.b==="sp"||x.b==="ter"),tun=da.filter(x=>!heute.includes(x)&&aktiv(x.h)),rest=da.filter(x=>!heute.includes(x)&&!tun.includes(x));
  const zu=h=>h.replace(/^(\s*<details class="panel klapp" data-klapp="([^"]+)"[^>]*?) open>/,(m,a,key)=>st.klapp&&key in st.klapp?m:a+">");
@@ -2465,25 +2464,27 @@ function vStartA(){return vStartL()}
 /* Admin-Block auf der gemeinsamen Startseite (7. 12. 2026): alles, wo der Admin etwas tun muss. Leere Teile nur als grüne Zeile. */
 /* Startseite anpassen (Christian, 7. 12. 2026): pro Konto (T1.startseite), Knopf unten auf der Startseite. Passwort vergessen und Meldungen erscheinen trotzdem, wenn etwas offen ist. */
 const START_N={admin:"Admin",stundenplan:"Stundenplan",aufgaben:"Aufgaben",termine:"Termine"};
-const START_BN={saison:"Hinweise zum Schuljahr",pw:"Passwort vergessen",me:"Meldungen aus dem Schulteam",bau:"Baustellen",korr:"Zu korrigieren",fehlt:"Bewertung fehlt",frei:"Freigabe fehlt",antw:"Neue Antworten und Fragen",frist:"Bald endende Fristen",ter:"Nächste Termine",sp:"Meine Stunden"};
+const START_BN={saison:"Hinweise zum Schuljahr",pw:"Passwort vergessen",me:"Meldungen aus dem Schulteam",bau:"Admin",korr:"Zu korrigieren",fehlt:"Bewertung fehlt",frei:"Freigabe fehlt",antw:"Neue Antworten und Fragen",frist:"Bald endende Fristen",ter:"Nächste Termine",sp:"Meine Stunden"};
 /* Filter-Auswahl im Bild halten: nicht links/rechts hinaus, nicht unter die Leiste unten */
 function tfLage(){const m=document.querySelector(".tfmenu");if(!m)return;const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.left="auto";m.style.right="0"}const r2=m.getBoundingClientRect();if(r2.left<8){m.style.right="auto";m.style.left=(8-r2.left)+"px"}const b=document.querySelector("#bottom");const unten=b&&getComputedStyle(b).display!=="none"?b.getBoundingClientRect().top:innerHeight;m.style.maxHeight=Math.max(200,unten-m.getBoundingClientRect().top-12)+"px"}
 function startPf(){const x=(T1&&T1.startseite)||{};const std=["admin","stundenplan","aufgaben","termine"];const reihe=[...(Array.isArray(x.reihe)?x.reihe:[]).filter(k=>std.includes(k)),...std].filter((k,i,a)=>a.indexOf(k)===i);return{reihe,aus:Array.isArray(x.aus)?x.aus.filter(a=>typeof a==="string"):[],bl:x.bl&&typeof x.bl==="object"?x.bl:{}}}
 function startBloecke(k,keys,pf){const o=Array.isArray(pf.bl[k])?pf.bl[k]:[];return [...o.filter(b=>keys.includes(b)),...keys].filter((b,i,a)=>a.indexOf(b)===i)}
+/* Eine Reihenfolge über alle Blöcke wie auf der Startseite (Christian, 16. 12. 2026): Liste "Bereich.Block" in bl._; Stunden und Termine (sp, ter) sind eine eigene Gruppe */
+const START_BL={admin:["saison","pw","me","bau"],stundenplan:["sp"],aufgaben:["korr","fehlt","frei","antw","frist"],termine:["ter"]};
+function startOrdnung(pf){const std=[];pf.reihe.forEach(k=>startBloecke(k,START_BL[k]||[],pf).forEach(b=>std.push(k+"."+b)));const o=Array.isArray(pf.bl._)?pf.bl._:[];return [...o.filter(x=>std.includes(x)),...std].filter((x,i,a)=>a.indexOf(x)===i)}
+function startHeuteBl(x){return /\.(sp|ter)$/.test(x)}
+function startAusIst(pf,x){return pf.aus.includes(x)||pf.aus.includes(x.split(".")[0])}
 function startSpeichern(pf){if(pf)T1.startseite={reihe:pf.reihe,aus:pf.aus,bl:pf.bl};else delete T1.startseite;demoSpeichern();render()}
-function startEditor(pf,H){const sec=pf.reihe.filter(k=>H[k]);
- const pfeile=(k,i,n,name)=>`<button type="button" class="btn small ghost se-pf" data-act="start-hoch" data-k="${k}" aria-label="${name} nach oben"${i===0?" disabled":""}>↑</button><button type="button" class="btn small ghost se-pf" data-act="start-runter" data-k="${k}" aria-label="${name} nach unten"${i===n-1?" disabled":""}>↓</button>`;
- const schalter=(k,aus,name,gesperrt)=>`<button type="button" class="se-sw" role="switch" data-act="start-aus" data-k="${k}" aria-checked="${!aus}" aria-label="${name} anzeigen" title="${aus?"Einblenden":"Ausblenden"}"${gesperrt?" disabled":""}></button>`;
- return `<section class="panel startedit"><header><h2>Startseite anpassen</h2></header><div class="body"><p class="sub" style="margin:0">Blende Bereiche und Blöcke ein oder aus und ändere die Reihenfolge mit den Pfeilen. Das gilt auf allen deinen Geräten. Passwort-Anfragen und Meldungen erscheinen trotzdem, sobald etwas offen ist.</p></div>
- <ul class="list">${sec.map((k,i)=>{const aus=pf.aus.includes(k);const bl=startBloecke(k,Object.keys(H[k].b),pf);
-  return `<li class="se-sek${aus?" aus":""}"><div class="se-z se-kopf"><b>${START_N[k]}</b>${aus?`<span class="pill">ausgeblendet</span>`:""}<span class="se-akt">${pfeile(k,i,sec.length,START_N[k])}${schalter(k,aus,START_N[k])}</span></div>
-  <ul class="se-bl">${bl.map((b,j)=>{const a=pf.aus.includes(k+"."+b);return `<li class="se-z${a||aus?" aus":""}"><span>${START_BN[b]||b}</span><span class="se-akt">${pfeile(k+"."+b,j,bl.length,START_BN[b]||b)}${schalter(k+"."+b,a,START_BN[b]||b,aus)}</span></li>`}).join("")}</ul></li>`}).join("")}</ul>
+function startEditor(pf,H){const da=startOrdnung(pf).filter(x=>{const [k,b]=x.split(".");return H[k]&&H[k].b[b]});
+ const schalter=(x,aus,name,gesperrt)=>`<button type="button" class="se-sw" role="switch" data-act="start-aus" data-k="${x}" aria-checked="${!aus}" aria-label="${name} anzeigen" title="${aus?"Einblenden":"Ausblenden"}"${gesperrt?" disabled":""}></button>`;
+ const liste=(titel,l)=>l.length?`<li class="se-sek"><div class="se-z se-kopf"><b>${titel}</b></div><ul class="se-bl">${l.map((x,j)=>{const [k,b]=x.split(".");const name=START_BN[b]||b;const aus=startAusIst(pf,x);const pfl=(H[k].pflicht||{})[b];
+  return `<li class="se-z${aus?" aus":""}"><span>${name}${pfl&&aus?` <span class="kz">erscheint, solange etwas offen ist</span>`:""}</span><span class="se-akt"><button type="button" class="btn small ghost se-pf" data-act="start-tausch" data-k="${x}" data-z="${j>0?l[j-1]:""}" aria-label="${name} nach oben"${j===0?" disabled":""}>↑</button><button type="button" class="btn small ghost se-pf" data-act="start-tausch" data-k="${x}" data-z="${j<l.length-1?l[j+1]:""}" aria-label="${name} nach unten"${j===l.length-1?" disabled":""}>↓</button>${schalter(x,aus,name)}</span></li>`}).join("")}</ul></li>`:"";
+ return `<section class="panel startedit"><header><h2>Startseite anpassen</h2></header><div class="body"><p class="sub" style="margin:0">Was gerade etwas von dir will, steht auf der Startseite oben unter „Zu tun“, alles andere unter „Weiteres“. Hier legst du fest, welche Blöcke erscheinen und in welcher Reihenfolge. Das gilt auf allen deinen Geräten. Passwort-Anfragen und Meldungen erscheinen immer, sobald etwas offen ist.</p></div>
+ <ul class="list">${liste("Zu tun und Weiteres",da.filter(x=>!startHeuteBl(x)))}${liste("Stunden und Termine",da.filter(startHeuteBl))}</ul>
  <div class="body se-fuss"><button type="button" class="btn ghost small" data-act="start-std">Zurück zum Standard</button><button type="button" class="btn primary" data-act="start-fertig">Fertig</button></div></section>`}
-function startAktion(act,k){const pf=startPf();
- if(act==="start-aus"){pf.aus=pf.aus.includes(k)?pf.aus.filter(x=>x!==k):[...pf.aus,k];return startSpeichern(pf)}
- const d=act==="start-hoch"?-1:1;
- if(!k.includes(".")){const a=pf.reihe;const i=a.indexOf(k),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];return startSpeichern(pf)}
- const [s,b]=k.split(".");const H={admin:["saison","pw","me","bau"],aufgaben:["korr","fehlt","frei","antw","frist"],termine:["ter"]};const a=startBloecke(s,H[s]||[],pf);const i=a.indexOf(b),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];pf.bl[s]=a;startSpeichern(pf)}
+function startAktion(act,k,z){const pf=startPf();
+ if(act==="start-aus"){const [ber]=k.split(".");if(pf.aus.includes(ber)){pf.aus=[...pf.aus.filter(x=>x!==ber),...(START_BL[ber]||[]).map(b=>ber+"."+b)]}pf.aus=pf.aus.includes(k)?pf.aus.filter(x=>x!==k):[...pf.aus,k];return startSpeichern(pf)}
+ if(act==="start-tausch"&&z){const a=startOrdnung(pf);const i=a.indexOf(k),j=a.indexOf(z);if(i<0||j<0)return;[a[i],a[j]]=[a[j],a[i]];pf.bl._=a;startSpeichern(pf)}}
 function startAdminTeile(klappbar){const box=(titel,pill,koerper,key,stil)=>klappbar?startKlapp(titel,pill,koerper,true,key,stil):`<section class="panel"${stil?` style="${stil}"`:""}><header><h2>${titel}</h2>${pill}</header>${koerper}</section>`;const B=baustellen();const ps=pwAnfragenFuer(T1).sort((a,b)=>a.zeit-b.zeit);const ms=meldungen().filter(m=>!m.erledigt&&m.typ!=="pw").sort((a,b)=>a.zeit-b.zeit);const sk=saisonKarten();
  return {ok:[!ps.length&&"Keine Passwort-Anfragen",!ms.length&&"Keine Meldungen aus dem Schulteam",!B.length&&"Keine Baustellen"],pflicht:{pw:ps.length>0,me:ms.length>0},b:{
   saison:()=>sk,
@@ -3810,7 +3811,7 @@ document.addEventListener("click",e=>{const kl=e.target.closest&&e.target.closes
  if(d.act==="bereich-menu"){st.bmenu=!st.bmenu;renderChrome();return}
  if(["start-edit","start-fertig"].includes(d.act)){st.startEdit=d.act==="start-edit";render();scrollTo(0,0);return}
  if(d.act==="start-std"){startSpeichern(null);return}
- if(["start-aus","start-hoch","start-runter"].includes(d.act)){startAktion(d.act,d.k);return}
+ if(["start-aus","start-tausch"].includes(d.act)){startAktion(d.act,d.k,d.z);return}
  if(d.act==="hv-zurueck"){const z=st.hvVon||{view:"start",p:{}};if(z.role&&z.role!==st.role&&st.role!=="schueler"&&z.role!=="schueler")st.role=z.role;go(z.view,z.p);return}
  if(d.act==="tfilter-menu"){const id=d.wm||"termine";st.tfmenu=st.tfmenu===id?false:id;render();tfLage();return}
  if("tfwahl" in d){st.tfmenu=false;(WAHL_SET[d.wm||"termine"]||(()=>{}))(d.tfwahl);render();return}
