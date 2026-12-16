@@ -1633,7 +1633,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612160830";
+const APP_VERSION="202612160845";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -3070,7 +3070,7 @@ function spPlan(iso){const ps=(spDaten().plaene||[]).slice().sort((a,b)=>a.ab.lo
 function spEinh(plan){return (plan&&plan.e||[]).map(s=>{const [tag,std,kl,fach,kz]=String(s).split("|");return {tag:+tag,std:+std,kl,fach,kz}})}
 function spKlassen(kl){return String(kl||"").match(/[1-4][A-E]|FMS/g)||[]}
 /* EduPage-Kürzel, die MATE kennt (Christian, 16. 12. 2026). null = bewusst nicht nutzen (kein Unterricht oder ohne Kurs) */
-const SP_FACH_STD={BS:"Bewegung u. Sport",FD:"Förderkurs Deutsch",FE:"Förderkurs Englisch",FM:"Förderkurs Mathematik",MO:"Modulspezifische Fähigkeiten",LiSk:"Gesundheit & Soziales: Life Skills",BuSk:"Wirtschaft: Business Skills","ÖN":"Wirtschaft: Ökologie",TS:"Technik: Technology Skills",KSM:"Tourismus: Kulinarik & Servicemanagement",PS:null,MiMa:null,Bib:null,BF:null,TA:null,ELS:null,Ess:null,LS:null,"UÜ":null,fS:null};
+const SP_FACH_STD={BS:"Bewegung u. Sport",FD:"Förderkurs Deutsch",FE:"Förderkurs Englisch",FM:"Förderkurs Mathematik",MO:"Modulspezifische Fähigkeiten",LiSk:"Gesundheit & Soziales: Life Skills",BuSk:"Wirtschaft: Business Skills","ÖN":"Wirtschaft: Ökologie",TS:"Technik: Technology Skills",KSM:"Tourismus: Kulinarik & Servicemanagement",PS:null,MiMa:null,Bib:null,BF:null,TA:null,ELS:null,HS:null,GSk:null,HTL:null,Ess:null,LS:null,"UÜ":null,fS:null};
 function spFachEindeutig(code){if(code in SP_FACH_STD){const n=SP_FACH_STD[code];return n&&FAECHER.some(x=>x.n===n&&!x.aus)?n:null}const f=FAECHER.filter(x=>x.ab===code&&!x.aus);return f.length===1?f[0].n:null}
 function spFachName(code,map){const m=map||spDaten().fach||{};if(code in m)return m[code]||null;return spFachEindeutig(code)}
 function spWerVonKz(kz,map){const m=map||spDaten().lk||{};return m[kz]||null}
