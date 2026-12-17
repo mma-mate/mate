@@ -1640,7 +1640,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612162300";
+const APP_VERSION="202612162315";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -3584,8 +3584,8 @@ function nAufgSetzen(kid,nein,altBew,still){const ke=nK(kid);const L=nLabel(kid)
 document.addEventListener("change",e=>{const t=e.target;if(!t||(t.name!=="ne-fach"&&t.name!=="ne-hn")||!t.dataset.k)return;const kid=t.dataset.k;const k=K(kid);if(!k||!nDarf(k))return;const ke=nK(kid);
  /* Schulübung ändert sich beim Umstellen nicht mehr still (Christian 16. 12. 2026): bisherige Zuordnung und Sichtbarkeit festhalten */
  {const su=nAArten(kid,true).find(x=>x.id==="sue");if(su&&!(ke.azu||{}).sue)ke.azu={...(ke.azu||{}),sue:su.zu};if(!Array.isArray(ke.aweg))ke.aweg=nAWeg(kid)}
- if(t.name==="ne-fach"&&t.value==="ohne"){ke.fach="ohne";ke.zeit=Date.now();nSpeichern();const kk=K(kid);if(kk&&bereichFrei("aufgaben")&&!nE(kid,"oaufg")){nAufgSetzen(kid,true,kk.bew);kk.bew="keine";kk.beurt=false;demoSpeichern()}toast("Gespeichert: Ohne Note, nur Teilnahme. Aufgaben werden nur gesammelt.");render();return}
-  if(t.name==="ne-fach"){const hn=nHN(kid);ke.fach=t.value;if(hn!==(t.value==="neben"?"abgabe":"hue"))ke.hn=hn;else delete ke.hn}else{if(t.value!==(nNeben(kid)?"abgabe":"hue"))ke.hn=t.value;else delete ke.hn}
+ if(t.name==="ne-fach"&&t.value==="ohne"){ke.fach="ohne";ke.zeit=Date.now();nSpeichern();const kk=K(kid);if(kk&&bereichFrei("aufgaben")&&!nE(kid,"oaufg")){nAufgSetzen(kid,true,kk.bew,true);if(typeof ke.oaufg==="object")ke.oaufg.ohne=1;nSpeichern();kk.bew="keine";kk.beurt=false;demoSpeichern()}toast("Gespeichert: Ohne Note, nur Teilnahme. Aufgaben werden nur gesammelt.");render();return}
+  if(t.name==="ne-fach"){const hn=nHN(kid);const warO=ke.fach==="ohne";ke.fach=t.value;/* zurück von „Ohne Note“: was dabei umgestellt wurde, wieder herstellen */if(warO&&ke.oaufg&&ke.oaufg.ohne){const r=nAufgSetzen(kid,false,null,true);if(r&&k){k.bew=r.bew;k.beurt=true;demoSpeichern()}}if(hn!==(t.value==="neben"?"abgabe":"hue"))ke.hn=hn;else delete ke.hn}else{if(t.value!==(nNeben(kid)?"abgabe":"hue"))ke.hn=t.value;else delete ke.hn}
  ke.zeit=Date.now();nSpeichern();toast(t.name==="ne-fach"?(t.value==="neben"?"Gespeichert: Nebenfach.":"Gespeichert: Hauptfach."):`Gespeichert: ${nLabel(kid).hue}.`);render()});
 /* Daten übernehmen (Christian 9. 12. 2026): EDHU-Aufgaben und Excel-Klassendoku im Bereich Kurse → Einstellungen */
 function datenPanel(k){const edhu=k.beurt&&bereichFrei("aufgaben"),xl=nDarf(k)&&bereichFrei("xlimport");if(!edhu&&!xl)return "";const L=nLabel(k.id);
