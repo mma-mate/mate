@@ -1642,7 +1642,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612170245";
+const APP_VERSION="202612170300";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -3515,6 +3515,7 @@ function spHeutePanel(ks){if(!spDaten().plaene.length)return "";const d=nHeute()
   if(ist.length&&offen<=0)return `<li><button class="row click" data-nstunde="${ist[ist.length-1].id}">${kursIcon(k,"m")}<span class="main"><b>${esc(kursKurz(k))}</b><span class="sub">${sub}</span></span><span class="lp-pfeil" aria-hidden="true">${ico("chev")}</span></button></li>`;
   return `<li><div class="row">${kursIcon(k,"m")}<span class="main"><b>${esc(kursKurz(k))}</b><span class="sub">${sub}</span></span><span class="actions">${ef==="abschnitt"&&!ist.length?`<button class="btn small" data-nkurs="${k.id}" data-t="abschnitte">Lernabschnitte</button>`:""}${offen>0?`<button class="btn small" data-sp="heute" data-k="${k.id}">${ico("plus")}${offen===1?"Stunde anlegen":offen+" Stunden anlegen"}</button>`:""}${ist.length?`<button class="btn small" data-nstunde="${ist[ist.length-1].id}">Öffnen</button>`:""}</span></div></li>`};
  return `<section class="panel"><header><h2>Deine Stunden heute</h2></header><ul class="list">${z.map(li).join("")||`<li class="empty">Laut Stundenplan hast du heute keine Stunde in deinen Kursen.</li>`}</ul></section>`}
+/* Kursliste in U&N sortiert wie Kurse → Meine Kurse, gleiche Sortierwahl (Christian 17. 12. 2026) */
 /* Unterricht & Noten mit Stundenplan (Christian 9. 12. 2026): Menü „Heute“ (Start) und „Kurse“ */
 function vNoten(){if(!spDaten().plaene.length)return vNListe();const ks=nKurse();
  const fe=ks.map(k=>({k,f:spFehlend(k).filter(x=>x.d<nHeute())})).filter(x=>x.f.length);
@@ -3526,7 +3527,7 @@ function vNListe(){const ks=nKurse();
  const mitPlan=spDaten().plaene.length>0;
  return `<div class="head"><div><h1>${mitPlan?"Kurse":"Unterricht & Noten"}</h1><p>Stunden, Mitarbeit, Schularbeiten und Notenvorschlag je Kurs · Schuljahr ${SJ}</p></div></div>
  ${!bereichAlle("noten")?`<div class="note info" style="margin-bottom:14px"><b>Testphase:</b> Den Bereich „Unterricht & Noten“ sehen nur Freigeschaltete. Du siehst hier nur deine eigenen Kurse.</div>`:""}
- <section class="panel"><header><h2>Meine Kurse</h2></header><ul class="list">${ks.map(row).join("")||`<li class="empty">Du hast in diesem Schuljahr noch keinen Kurs.</li>`}</ul></section>`}
+ ${ks.length>1?kurseSortWahl("kl"):""}<section class="panel"><ul class="list">${kurseSortieren(ks,"kl").map(row).join("")||`<li class="empty">Du hast in diesem Schuljahr noch keinen Kurs.</li>`}</ul></section>`}
 
 function vNKurs(k,nurTeil){if(!nDarf(k))return vNoten();nTerminSync(k.id);const L=nLabel(k.id);const ef=nErf(k.id);const mitLA=ef==="abschnitt"||nLA(k.id).length>0||nKritA(k.id).length>0;let t=st.ntab||(ef==="abschnitt"?"abschnitte":"stunden");if(t==="abschnitte"&&!mitLA)t="stunden";
  const tabs=[...(ef==="abschnitt"?[["abschnitte","Lernabschnitte","Abschnitte"],["stunden","Stunden","Stunden"]]:[["stunden","Stunden","Stunden"],...(mitLA?[["abschnitte","Lernabschnitte","Abschnitte"]]:[])]),...(nOhneNote(k.id)?[["uebersicht","Teilnahme","Teilnahme"]]:[["arbeiten","Schriftliche Arbeiten","Arbeiten"],["uebersicht","Noten","Noten"]])];if(nurTeil==="tabs")return {tabs};if(nOhneNote(k.id)&&t==="arbeiten")t="stunden";
