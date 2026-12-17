@@ -1640,7 +1640,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612162345";
+const APP_VERSION="202612170000";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2695,9 +2695,17 @@ function breitPruefen(){const w=document.querySelector("#main .wrap");if(!w)retu
 addEventListener("resize",breitPruefen);
 function render(){if(rendering){renderAgain=true;return}NOW=new Date();if(st.role==="lehrkraft")setTimeout(nUeAktualisieren,2000);if(!window.MateApi||st.role==="lehrkraft")nrMigration();if(datenBereit&&st.angemeldet&&zielDa()&&zielOeffnen())return;if(ORT_START&&st.angemeldet&&(datenBereit||!window.MATE_SERVER)&&!zielDa()&&ortOeffnen())return;rendering=true;const fk=focusKey(document.activeElement);const ank=ankerVor();const inSide=fk&&document.getElementById("side").contains(document.activeElement);const sel=document.activeElement&&document.activeElement.selectionStart;
  try{renderInner()}finally{rendering=false}
- pflichtMarken();breitPruefen();mhintTimer();ankerNach(ank);
+ pflichtMarken();breitPruefen();mhintTimer();klappNach();ankerNach(ank);
  if(fk){const scope=inSide?document.getElementById("side"):document.getElementById("main");const el=scope.querySelector(fk)||document.querySelector(fk);if(el&&el!==document.activeElement&&!(TOUCH()&&(el.tagName==="SELECT"||/^(date|time|datetime-local|month|week|color|file)$/.test(el.type)))){el.focus({preventScroll:true});if(typeof sel==="number"&&el.setSelectionRange&&/^(text|search|email)$/.test(el.type))try{el.setSelectionRange(sel,sel)}catch(e){}}}
  if(renderAgain){renderAgain=false;render()}}
+/* Aufgeklappte Bereiche bleiben beim Neuzeichnen so, wie man sie selbst auf- oder zugeklappt hat, solange man auf derselben Seite bleibt (Christian, 17. 12. 2026). Bereiche, die sich ihren Zustand schon selbst merken oder absichtlich zuklappen, sind ausgenommen. */
+let KLAPP={seite:"",z:{}},klappKlick=null;
+const klappSeite=()=>[st.view,JSON.stringify(st.p||{}),st.tab||"",st.etab||"",st.ntab||"",st.role].join("|");
+const klappEigen=d=>d.dataset.klapp||d.dataset.drKlapp||d.dataset.nkopf||d.classList.contains("af-mehr")||d.classList.contains("linkadd")||d.closest(".modal,#modal,dialog");
+function klappSchluessel(d){const sm=d.querySelector(":scope>summary");const t=(sm?sm.textContent:"").replace(/[0-9]+/g,"#").replace(/\s+/g," ").trim().slice(0,80);const gl=[...document.querySelectorAll("details")].filter(x=>x!==d&&x.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING&&((x.querySelector(":scope>summary")||{}).textContent||"").replace(/[0-9]+/g,"#").replace(/\s+/g," ").trim().slice(0,80)===t).length;return t+"#"+gl}
+document.addEventListener("click",e=>{const sm=e.target.closest&&e.target.closest("summary");const d=sm&&sm.parentElement;if(d&&d.tagName==="DETAILS"&&!klappEigen(d))klappKlick=d},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(d!==klappKlick)return;klappKlick=null;const sk=klappSeite();if(KLAPP.seite!==sk)KLAPP={seite:sk,z:{}};KLAPP.z[klappSchluessel(d)]=d.open},true);
+function klappNach(){const sk=klappSeite();if(KLAPP.seite!==sk){KLAPP={seite:sk,z:{}};return}const ks=Object.keys(KLAPP.z);if(!ks.length)return;document.querySelectorAll("details").forEach(d=>{if(klappEigen(d))return;const k=klappSchluessel(d);if(k in KLAPP.z&&d.open!==KLAPP.z[k])d.open=KLAPP.z[k]})}
 /* Neu zeichnen erst nach dem Loslassen von Maus/Finger: Sonst ersetzt das Speichern beim Verlassen eines Feldes (z. B. Punkte) den angeklickten Knopf, bevor der Klick ankommt, und man muss zweimal klicken. */
 let zeigerUnten=false,renderWartet=false,renderNotfall=null;
 addEventListener("pointerdown",()=>{zeigerUnten=true},true);
