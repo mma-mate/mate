@@ -1642,7 +1642,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612170100";
+const APP_VERSION="202612170115";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2697,7 +2697,7 @@ function breitPruefen(){const w=document.querySelector("#main .wrap");if(!w)retu
 addEventListener("resize",breitPruefen);
 function render(){if(rendering){renderAgain=true;return}NOW=new Date();if(st.role==="lehrkraft")setTimeout(nUeAktualisieren,2000);if(!window.MateApi||st.role==="lehrkraft")nrMigration();if(datenBereit&&st.angemeldet&&zielDa()&&zielOeffnen())return;if(ORT_START&&st.angemeldet&&(datenBereit||!window.MATE_SERVER)&&!zielDa()&&ortOeffnen())return;rendering=true;const fk=focusKey(document.activeElement);const ank=ankerVor();const inSide=fk&&document.getElementById("side").contains(document.activeElement);const sel=document.activeElement&&document.activeElement.selectionStart;
  try{renderInner()}finally{rendering=false}
- pflichtMarken();breitPruefen();mhintTimer();klappNach();nInhaltHoehe();ankerNach(ank);
+ pflichtMarken();breitPruefen();mhintTimer();klappNach();nInhaltHoehe();nReiterPassen();ankerNach(ank);
  if(fk){const scope=inSide?document.getElementById("side"):document.getElementById("main");const el=scope.querySelector(fk)||document.querySelector(fk);if(el&&el!==document.activeElement&&!(TOUCH()&&(el.tagName==="SELECT"||/^(date|time|datetime-local|month|week|color|file)$/.test(el.type)))){el.focus({preventScroll:true});if(typeof sel==="number"&&el.setSelectionRange&&/^(text|search|email)$/.test(el.type))try{el.setSelectionRange(sel,sel)}catch(e){}}}
  if(renderAgain){renderAgain=false;render()}}
 /* Aufgeklappte Bereiche bleiben beim Neuzeichnen so, wie man sie selbst auf- oder zugeklappt hat, solange man auf derselben Seite bleibt (Christian, 17. 12. 2026). Bereiche, die sich ihren Zustand schon selbst merken oder absichtlich zuklappen, sind ausgenommen. */
@@ -3689,6 +3689,7 @@ function nPunkteLeiste(s,u,f,max,v,abw,titel){if(!(max>0))return"";const ganz=Nu
    am Handy je Spalte ein Reiter (bis 6 Punkte Knöpfe, darüber Zahlenfeld mit „Weiter“). Kein Verhalten mehr. */
 function nMobil(){return !!(window.matchMedia&&matchMedia("(max-width:820px)").matches)}
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("ns-inhalt")){t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}});
+function nReiterPassen(){document.querySelectorAll(".nhreiter").forEach(t=>{if(t.scrollWidth>t.clientWidth+1)t.querySelectorAll("button[data-kurz]").forEach(b=>{b.textContent=b.dataset.kurz})})}
 function nInhaltHoehe(){const t=document.getElementById("ns-inhalt");if(t&&t.scrollHeight>t.clientHeight){t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}}
 /* Mögliche Punkte gehören zur Erfassung (Christian, 17. 12. 2026); Kriterien, die aus Aufgaben kommen, erklärt der Hinweis darunter */
 function nMaxBlock(s,k,m){const zl=nStdZiele(s,nStdAufg(s));const fs=nKritS(k.id).filter(c=>c.art==="punkte"&&!zl.has(c.id));if(!fs.length)return "";
@@ -3702,8 +3703,8 @@ function nErfassen(s,k,kids,m,L){const mx=f=>+m[f]||0;const nAbw=kids.filter(u=>
  const kopf=`<section class="panel"><header><h2>Erfassen</h2><span style="color:var(--muted);font-size:.85rem">${kids.length-nAbw} von ${kids.length} da</span></header>${nMaxBlock(s,k,m)}${(()=>{/* Statt fehlender Spalte: woher der Wert kommt (Christian 16. 12. 2026) */const zl=[...nStdZiele(s,al)];if(!zl.length)return "";const t=zl.map(f=>{const c=KR.find(x=>x.id===f)||nKrit(k.id,true,true).find(x=>x.id===f);const nr=al.filter(a=>nAufgZiel(a)===f).map(a=>a.nr?"Nr. "+a.nr:"„"+esc(a.titel)+"“");const n=c?(c.id==="hue"?L.hue:c.n):f;return `<b>${esc(n)}:</b> Der Wert kommt aus ${nr.length===1?"der Aufgabe":"den Aufgaben"} ${nr.length>1?nr.slice(0,-1).join(", ")+" und "+nr[nr.length-1]:nr[0]}`}).join(". ");return `<div class="body" style="padding-bottom:0"><div class="note info">${t}. Deshalb gibt es dafür hier keine Spalte, es zählt die Bewertung der Aufgabe.</div></div>`})()}`;
  if(nMobil()){const rt=["anw",...sp.map(x=>x[0]),"anm"].includes(st.nreiter)?st.nreiter:"anw";
   const zahlF=f=>kids.filter(u=>{const e=s["e_"+u.id]||{};return e.a!==0&&typeof e[f]==="number"}).length;const da=kids.length-nAbw;
-  /* Reiter mit Kurzformen (Christian 16. 12. 2026): „Anw. · MAT“, Punkte-Kriterien mit eigener Kurzform, „Anm.“ */const reiter=[["anw",["Anw.",...HK.map(c=>c.k)].join(" · ")],...sp.map(([f,,kurz])=>[f,`${kurz} ${zahlF(f)}/${da}`]),["anm","Anm."]];
-  const tabs=`<div class="tabs nhreiter" role="tablist">${reiter.map(([v,l])=>`<button role="tab" data-nreiter="${v}" aria-selected="${rt===v}">${l}</button>`).join("")}</div>`;
+  /* Reiter ausgeschrieben, wenn alle in eine Zeile passen, sonst alle mit Kurzform (Christian 17. 12. 2026, nReiterPassen) */const reiter=[["anw",["Anwesenheit",...HK.map(c=>c.n)].join(" · "),["Anw.",...HK.map(c=>c.k)].join(" · ")],...sp.map(([f,lang,kurz])=>[f,`${lang} ${zahlF(f)}/${da}`,`${kurz} ${zahlF(f)}/${da}`]),["anm","Anmerkung","Anm."]];
+  const tabs=`<div class="tabs nhreiter" role="tablist">${reiter.map(([v,l,kz])=>`<button role="tab" data-nreiter="${v}" aria-selected="${rt===v}" data-kurz="${esc(kz)}">${esc(l)}</button>`).join("")}</div>`;
   let liste="",knopf="";
   if(rt==="anw"){knopf=`<button class="btn small" data-nact="alle-da" data-s="${s.id}">Alle anwesend</button>`;
    liste=kids.map(u=>{const e=s["e_"+u.id]||{};const abw=e.a===0;const hb=HK.map(c=>{const verg=e[c.id]===0;const t=c.k;return `<button type="button" class="nmat${verg?" weg":""}" data-nset="${c.id}" data-ns="${s.id}" data-u="${u.id}" aria-pressed="${verg}" aria-label="${esc(c.n)} ${esc(u.vn)}: ${verg?"fehlt":"erfüllt"}" ${abw?"disabled":""}>${esc(t)} ${verg?"fehlt":"✓"}</button>`}).join("");return `<li class="${abw?"abw":""}${HK.length>1?" nhmehr":""}"><button type="button" class="nname nhname" data-nset="a" data-ns="${s.id}" data-u="${u.id}" aria-pressed="${!abw}">${avatar(u)}<b>${esc(u.nn)} ${esc(u.vn)}</b>${abw?`<span class="pill p-abs">abwesend</span>`:""}</button>${HK.length>1?`<span class="nhaken">${hb}</span>`:hb}</li>`}).join("")}
