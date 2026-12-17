@@ -312,6 +312,7 @@ label:has(+ .vh:focus-visible),.drop:has(+ .vh:focus-visible){outline:3px solid 
 
 .modal-bg{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:grid;place-items:center;z-index:50;padding:16px;overscroll-behavior:contain}html:has(#layer .modal){overflow:hidden}
 .modal{background:var(--surface);border-radius:14px;max-width:560px;width:100%;max-height:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px;display:flex;flex-direction:column;gap:16px}
+.modal.pdfv{max-width:720px;height:calc(100dvh - 32px);gap:12px;padding:14px}.pdfv-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px}.pdfv-kopf h2{margin:0;font-size:1.05rem}.pdfv-seiten{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--sunk,#f3f0eb);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:10px}.pdfv-seiten.gross{align-items:flex-start}.pdfv-seiten canvas{background:#fff;box-shadow:0 1px 4px rgb(0 0 0 / .18);border-radius:2px;flex:none}.modal.pdfv .actions{margin:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;max-width:min(520px,calc(100% - 32px));box-shadow:0 6px 24px rgb(0 0 0 / .2);overflow-wrap:anywhere}
 
 .bottom{display:none}.bottom.leer{display:none!important}
@@ -591,9 +592,25 @@ function kartenPdf(us){const W=595.28,H=841.89,M=28,G=14,cw=(W-2*M-G)/2,ch=176,p
 function iosApp(){return navigator.standalone===true}
 async function kartenPdfTeilen(us){const blob=kartenPdf(us);const name=`MATE-Zugangskaertchen${us.length===1?"-"+slug(us[0].vn+"-"+us[0].nn):""}.pdf`;await pdfTeilen(blob,name,"MATE Zugangskärtchen")}
 /* ---------- PDF im MATE-Design (Christian 17. 12. 2026): ersetzt „Drucken“; Inhalt wie die Seite, eigenes Layout ---------- */
+/* PDF am Handy: zuerst Vorschau in MATE, darunter Teilen oder Sichern (Christian, 17. 12. 2026); am PC Download */
+let PDFV=null;
 async function pdfTeilen(blob,name,titel){const file=new File([blob],name,{type:"application/pdf"});
  const mobil=(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- try{if(mobil&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:titel||name});return}}catch(e){if(e&&e.name==="AbortError")return}
+ if(mobil){pdfVorschau(file,titel||name);return}
+ pdfHerunterladen(blob,name)}
+async function pdfVorschauTeilen(){if(!PDFV)return;const file=PDFV.file;
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:PDFV.titel});return}}catch(e){if(e&&e.name==="AbortError")return}
+ pdfHerunterladen(file,file.name)}
+function pdfVorschau(file,titel){PDFV={file,titel};
+ modal(`<div class="pdfv-kopf"><h2>${esc(titel.replace(/^MATE /,""))}</h2><button type="button" class="btn small" data-close-btn>Schließen</button></div><div class="pdfv-seiten" id="pdfv-seiten"><p class="hint">PDF wird geladen …</p></div><div class="actions"><button type="button" class="btn primary" data-act="pdfv-teilen">Teilen oder sichern</button><button type="button" class="btn" data-act="pdfv-gross" hidden>Vergrößern</button></div>`,"pdfv");
+ (async()=>{const box=document.getElementById("pdfv-seiten");try{const pj=await spPdfJs();const pdf=await pj.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;
+  if(!box.isConnected)return;box.innerHTML="";const dpr=Math.min(window.devicePixelRatio||1,2);
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);if(!box.isConnected)return;const breite=Math.max(240,box.clientWidth-4);const v1=pg.getViewport({scale:1});const v=pg.getViewport({scale:Math.min(breite*2*dpr,2400)/v1.width});
+   const c=document.createElement("canvas");c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=breite+"px";c.dataset.b=breite;c.setAttribute("aria-label",`Seite ${i} von ${pdf.numPages}`);box.appendChild(c);
+   await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise}const gb=document.querySelector('[data-act="pdfv-gross"]');if(gb)gb.hidden=false}
+  catch(e){if(box&&box.isConnected)box.innerHTML=`<p class="hint">Die Vorschau hat nicht geklappt. Mit „Teilen oder sichern“ kannst du das PDF trotzdem öffnen oder speichern.</p>`}})()}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[data-act="pdfv-teilen"]')){e.preventDefault();pdfVorschauTeilen()}const g=e.target.closest&&e.target.closest('[data-act="pdfv-gross"]');if(g){e.preventDefault();const box=document.getElementById("pdfv-seiten");if(!box)return;const an=!box.classList.contains("gross");box.classList.toggle("gross",an);box.querySelectorAll("canvas").forEach(c=>c.style.width=(+c.dataset.b*(an?2:1))+"px");g.textContent=an?"Verkleinern":"Vergrößern"}});
+function pdfHerunterladen(blob,name){
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("PDF erstellt. Du findest es bei deinen Downloads.")}
 let mPdfLaden=null;
 function mPdf(){if(window.jspdf&&window.MATE_PDF_FONTS)return Promise.resolve(window.jspdf);if(!mPdfLaden)mPdfLaden=new Promise((res,rej)=>{const s=document.createElement("script");s.src="vorschau/mate-pdf.js";s.onload=()=>window.jspdf&&window.MATE_PDF_FONTS?res(window.jspdf):rej(new Error("PDF fehlt"));s.onerror=()=>{mPdfLaden=null;rej(new Error("PDF fehlt"))};document.head.appendChild(s)});return mPdfLaden}
@@ -1757,7 +1774,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612170330";
+const APP_VERSION="202612170345";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
