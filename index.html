@@ -1774,7 +1774,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612170415";
+const APP_VERSION="202612170430";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -1996,7 +1996,9 @@ async function edhuAnlegen(){const E=st.edhu,k=K(E.kurs);const ts=edhuWahl(E,k);
   const a=addA(k,{titel:t.titel,frist,sichtbar:start,abgabe:"keine",spaet:false,nachfrist:{art:"keine"},bew:t.bew,max:t.bew==="punkte"?(t.max||edhuMax(t)):100,fuer:"alle",auswahl:[],nachtrag:[...new Set(rows.map(r=>E.zuord[r.name]))],freigegeben:t.frei!==false,nr:naechsteNr(k.id),quelle:"edhu",...(nHN(k.id)==="hue"&&edhuArtVon(E,t)==="sue"?{art:"sue"}:{}),edhuId:t.id,edhuAm:jetzt,anhaenge:anh,beschreibung:t.beschr||"Aus EDHU übernommen (1. Semester)."});
   const sk=skala(k);rows.forEach(r=>{const s=getSub(a,E.zuord[r.name]);if(r.score!==null)s.score=a.bew==="punkte"?Math.min(r.score,a.max):a.bew==="symbole"?sk.stufen[r.score]:r.score;else if(r.krank)s.abwesend=true;if(r.abg)s.edhuAbgabe=r.abg;
    /* Feedback-Verlauf aus EDHU: nur zum Nachlesen, ohne „neu“-Markierung; nur wenn die LK etwas geschrieben hat (sonst wäre es nur die Abgabe) */
-   if(r.fv.some(m=>m.von==="l"))r.fv.forEach(m=>{const text=m.datei?(m.von==="s"?"Foto in EDHU abgegeben":"Datei in EDHU angehängt")+(m.text?"\n"+m.text:""):m.text;msgs(s).push(m.von==="s"?{von:"s",text,zeit:m.zeit||frist,edhu:true}:{von:"l",u:T1.id,text,bild:null,zeit:m.zeit||frist,edhu:true})})});n++}
+   if(r.fv.some(m=>m.von==="l"))r.fv.forEach(m=>{const text=m.datei?(m.von==="s"?"Foto in EDHU abgegeben":"Datei in EDHU angehängt")+(m.text?"\n"+m.text:""):m.text;msgs(s).push(m.von==="s"?{von:"s",text,zeit:m.zeit||frist,edhu:true}:{von:"l",u:T1.id,text,bild:null,zeit:m.zeit||frist,edhu:true})});
+   /* alte EDHU-Rückmeldungen gelten als gelesen und erledigt, sonst stehen sie auf der Kinder-Startseite (17. 12. 2026) */
+   if(r.fv.some(m=>m.von==="l")){s.erledigt=true;s.sNeu=false}});n++}
  st.edhu=null;closeModal();toast(`${n} ${n===1?"Aufgabe":"Aufgaben"} aus EDHU übernommen.${fehl.length?" Nicht angehängt: "+fehl.join(" "):""}`);render()}
 /* ---------- Import ---------- */
 function kontoImportOffen(rolle){st.kimp={rolle,text:"",zeilen:null};kontoImportModal()}
