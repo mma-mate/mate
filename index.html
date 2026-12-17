@@ -1774,7 +1774,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612170400";
+const APP_VERSION="202612170415";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -4159,7 +4159,7 @@ function nImportLesen(wb,k,X){const sh=n=>wb.Sheets[n];const M=sh("Mitarbeit"),U
  const heute=nHeute();const stunden=[];const excelDatum=v=>{if(typeof v==="number"){const d=X.SSF.parse_date_code(v);const z=n=>String(n).padStart(2,"0");return `${d.y}-${z(d.m)}-${z(d.d)}`}if(typeof v==="string"&&/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(v.trim())){const [t,m,j]=v.trim().split(".");return `${j}-${m.padStart(2,"0")}-${t.padStart(2,"0")}`}return null};
  for(let b=0;b<140;b++){const c=3+b*7;if(zahl(wert(M,5,c))!==1)continue;const datum=excelDatum(wert(M,1,c+3));if(!datum||datum>heute)continue;
   const ma=n=>{const v=zahl(wert(M,5,c+n));return v>0?v:0};const hueT=wert(M,2,c+2);const hueNr=wert(M,2,c);
-  const s={nr0:b+1,datum,inhalt:String(wert(M,3,c)||"").trim(),hue:hueT&&!/^keine/i.test(String(hueT))&&String(hueT).trim()!=="/"?`${hueNr&&hueNr!=="/"?hueNr+". ":""}${String(hueT).trim()}`:"",max:{wh:ma(2),ma:ma(3),hue:ma(4)},e:{}};
+  const s={nr0:null,datum,inhalt:String(wert(M,3,c)||"").trim(),hue:hueT&&!/^keine/i.test(String(hueT))&&String(hueT).trim()!=="/"?`${hueNr&&hueNr!=="/"?hueNr+". ":""}${String(hueT).trim()}`:"",max:{wh:ma(2),ma:ma(3),hue:ma(4)},e:{}};
   for(const kd of kinder){const r=6+kd.i;const e={};
    const an=hand(M,r,c);const anw=an!==undefined?zahl(an):zahl(wert(M,r,c));if(anw===0)e.a=0;
    const mat=hand(M,r,c+1);if(mat!==undefined&&zahl(mat)===0&&anw!==0)e.m=0;
@@ -4179,6 +4179,9 @@ function nImportLesen(wb,k,X){const sh=n=>wb.Sheets[n];const M=sh("Mitarbeit"),U
   const ex=[];["ni1","ni2"].forEach(f=>{if(s[f]===undefined)return;const v=nNiNorm(s[f]);if(v)s[f]=v;else{ex.push(`Noteninfo ${f[2]}. Sem. laut Excel: ${s[f]}`);delete s[f]}});
   ["n1","n2"].forEach(f=>{if(s[f]===undefined)return;const v=typeof s[f]==="number"?s[f]:nZahl(String(s[f]));if(nNoteOk(v))s[f]=v;else{ex.push(`Note ${f[1]}. Sem. laut Excel: ${typeof s[f]==="number"?nFmt(s[f],2):s[f]}`);delete s[f]}});
   if(ex.length)s.notiz=[s.notiz,...ex].filter(Boolean).join(" · ");if(Object.keys(s).length)sus[kd.i]=s;excel[kd.i]={score:zahl(wert(UE,r,col("CM"))),note:zahl(wert(UE,r,col("CO")))}}
+ /* Stunde laut Stundenplan (Christian, 17. 12. 2026): nur wenn der Kurs an dem Tag genau eine Stunde hat und die Excel genau einen Block, sonst leer */
+ const proTag={};stunden.forEach(x=>(proTag[x.datum]=proTag[x.datum]||[]).push(x));
+ Object.entries(proTag).forEach(([d,l])=>{const roh=spStundenAmRoh(k,d);l.forEach((x,i)=>{x.ord=i;x.nr0=l.length===1&&roh.length===1?roh[0]:null})});
  return {kurs:k.id,kinder,einst,stunden,leist,sus,excel}}
 function nImportFenster(){const m=st.nimp;if(!m)return;const k=K(m.kurs);const kids=nKids(k);const fehlt=m.kinder.filter(x=>!x.u);const doppelt=db.nstunden.filter(s=>s.kurs===m.kurs&&s.imp).length;
  modal(`<h2>Aus Excel-Klassendoku übernehmen</h2><p>${esc(m.datei)}: <b>${m.stunden.length} gehaltene Stunden</b>, ${m.leist.length} ${m.leist.length===1?"Arbeit":"Arbeiten"} (${nLabel(m.kurs).sa}/${nLabel(m.kurs).lzk}), ${m.kinder.length} Kinder.</p>
@@ -4191,8 +4194,8 @@ document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-nimp-ok]");if(!t||!st.nimp)return;const m=st.nimp;const k=K(m.kurs);if(!nDarf(k))return;
  /* Zuordnung neu anwenden (geänderte Auswahl): Einträge über Index der Kinder */
  const map={};m.kinder.forEach(x=>{if(x.u)map[x.i]=x.u});
- nInit();const alt=new Map(db.nstunden.filter(s=>s.kurs===k.id&&s.imp).map(s=>[s.datum+"|"+s.nr0,s]));db.nstunden=db.nstunden.filter(s=>!(s.kurs===k.id&&s.imp));
- for(const s of m.stunden){const o=alt.get(s.datum+"|"+s.nr0);const n={id:o?o.id:nId("ns"),kurs:k.id,datum:s.datum,nr0:s.nr0,imp:1,max:s.max,zeit:Date.now(),von:T1.id};if(s.inhalt)n.inhalt=s.inhalt;if(s.hue)n.hue=s.hue;
+ nInit();const altL0=db.nstunden.filter(s=>s.kurs===k.id&&s.imp).sort((a,b)=>a.datum.localeCompare(b.datum)||(a.nr0||0)-(b.nr0||0));const altZ={};const alt=new Map(altL0.map(s=>{const i=altZ[s.datum]=(altZ[s.datum]??-1)+1;return [s.datum+"|"+i,s]}));db.nstunden=db.nstunden.filter(s=>!(s.kurs===k.id&&s.imp));
+ for(const s of m.stunden){const o=alt.get(s.datum+"|"+(s.ord||0));const n={id:o?o.id:nId("ns"),kurs:k.id,datum:s.datum,imp:1,max:s.max,zeit:Date.now(),von:T1.id};if(s.nr0!=null)n.nr0=s.nr0;if(s.inhalt)n.inhalt=s.inhalt;if(s.hue)n.hue=s.hue;
   for(const [i,e] of Object.entries(s.e))if(map[i])n["e_"+map[i]]=e;db.nstunden.push(n)}
  const altL=db.nleist.filter(l=>l.kurs===k.id&&l.imp);db.nleist=db.nleist.filter(l=>!(l.kurs===k.id&&l.imp));const L=nLabel(k.id);
  for(const l of m.leist){const o=altL.find(x=>x.art===l.art&&x.nr===l.nr);const n={id:o?o.id:nId("nl"),kurs:k.id,art:l.art,nr:l.nr,titel:`${l.nr}. ${l.art==="sa"?L.sa1:L.lzk1}`,max:l.max,reflg:l.reflg,imp:1,zeit:Date.now(),von:T1.id};for(const [i,e] of Object.entries(l.e))if(map[i])n["e_"+map[i]]=e;db.nleist.push(n)}
