@@ -1782,7 +1782,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612170615";
+const APP_VERSION="202612170630";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2150,7 +2150,7 @@ function vAufgabenS(){const u=ME_S.id;const f=st.filter;let as=meineAufgaben(u);
  <section class="panel"><ul class="list">${as.map(a=>{const s=getSub(a,u);return taskRow(a,u,{from:"aufgaben",score:a.freigegeben&&s.score!==null,pill:f.status!=="offen"||status(a,u)!=="offen"})}).join("")||`<li class="empty">Keine Aufgaben für diesen Filter.</li>`}</ul></section>`}
 function vKurseS(){const ks=db.kurse.filter(k=>k.schueler.includes(ME_S.id)&&!k.archiv);const arch=db.kurse.filter(k=>k.schueler.includes(ME_S.id)&&k.archiv);
  const card=k=>{const offen=meineAufgaben(ME_S.id).filter(a=>a.kurs===k.id&&["offen","überfällig"].includes(status(a,ME_S.id))).length;const n=niveauOf(ME_S.id,k);
-  const nu=unterlagen(k).filter(istNeuU).length,bn=beschrNeu(k);const sd=standText(k,ME_S.id),snk=noteKurzS(k,ME_S.id);return `<li><button class="row click" data-open-kurs="${k.id}">${kursIcon(k,"m")}<span class="main"><b>${esc(kursKurz(k))}</b><span class="sub">${k.art} · ${k.lehrer.map(id=>esc(U(id).vn+" "+U(id).nn)).join(", ")}${n&&k.niveaus?" · "+n:""}</span>${snk?`<span class="stand snote">${snk}</span>`:""}${sd?`<span class="stand">${sd}</span>`:""}</span>${offen?`<span class="pill p-open">${offen} Aufgabe${offen>1?"n":""} offen</span>`:""}${(()=>{const mn=mitUngelesen(k,ME_S.id).length;return mn?`<span class="pill p-done">${mn} neue Mitteilung${mn>1?"en":""}</span>`:""})()}${nu?`<span class="pill p-done">${nu} neue Unterlage${nu>1?"n":""}</span>`:""}${bn?`<span class="pill p-done">Beschreibung geändert</span>`:""}</button></li>`};
+  const nu=unterlagen(k).filter(istNeuU).length,bn=beschrNeu(k);const sd=standText(k,ME_S.id),snk=noteKurzS(k,ME_S.id);return `<li><button class="row click" data-open-kurs="${k.id}">${kursIcon(k,"m")}<span class="main"><b>${esc(kursKurz(k))}</b><span class="sub">${k.art&&k.art!=="Unterrichtsfach"?k.art+" · ":""}${k.lehrer.map(id=>esc(U(id).vn+" "+U(id).nn)).join(", ")}${n&&k.niveaus?" · "+n:""}</span>${snk?`<span class="stand snote">${snk}</span>`:""}${sd?`<span class="stand">${sd}</span>`:""}</span>${offen?`<span class="pill p-open">${offen} Aufgabe${offen>1?"n":""} offen</span>`:""}${(()=>{const mn=mitUngelesen(k,ME_S.id).length;return mn?`<span class="pill p-done">${mn} neue Mitteilung${mn>1?"en":""}</span>`:""})()}${nu?`<span class="pill p-done">${nu} neue Unterlage${nu>1?"n":""}</span>`:""}${bn?`<span class="pill p-done">Beschreibung geändert</span>`:""}</button></li>`};
  return `<div class="head"><div><h1>Meine Kurse</h1><p>Schuljahr ${SJ} · Klasse ${ME_S.klasse}</p></div></div>
  <section class="panel"><ul class="list">${(st.sorts.ks={key:"name",dir:1},kurseSortieren(ks,"ks")).map(card).join("")}</ul></section>
 `}
