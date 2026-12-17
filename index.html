@@ -60,7 +60,7 @@ a{color:var(--blue-ink)}
 @media (max-width:640px){.mz{min-height:52px;padding:3px 2px}.mt{height:7px;padding:0;border-radius:4px;background:currentColor!important}.mt span{display:none}.mk{padding:6px 2px}}
 .erinnerungen{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}.erinnerung{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-left:5px solid var(--orange);background:var(--surface);border-radius:var(--r);padding:12px 14px;cursor:pointer;font:inherit;color:inherit}.erinnerung.pruefung{border-left-color:var(--red)}.erinnerung svg{width:22px;height:22px;flex:none;color:var(--muted)}.erinnerung span{display:flex;flex-direction:column}.erinnerung small{color:var(--muted)}
 .mb-me{display:flex;gap:8px;align-items:center;font:inherit;font-size:var(--fs-s);color:var(--muted);background:none;border:0;padding:4px;border-radius:999px;cursor:pointer}
-.kicon{display:inline-grid;place-items:center;flex:none;border-radius:10px;color:#fff;font-weight:800;font-family:var(--display);object-fit:cover;letter-spacing:.02em}.k-xs{width:20px;height:20px;border-radius:5px;font-size:var(--fs-xs)}.k-s{width:40px;height:40px;font-size:var(--fs-s)}.k-m{width:48px;height:48px;font-size:var(--fs-m);border-radius:12px}.k-l{width:64px;height:64px;font-size:var(--fs-l);border-radius:14px}
+.kicon{display:inline-grid;place-items:center;flex:none;border-radius:10px;color:#fff;font-weight:800;font-family:var(--display);object-fit:cover;letter-spacing:.02em}.k-xs{width:20px;height:20px;border-radius:5px;font-size:var(--fs-xs)}.k-xs.k-lang{width:auto;min-width:20px;padding:0 3px;font-size:.62rem;letter-spacing:0}.k-s{width:40px;height:40px;font-size:var(--fs-s)}.k-m{width:48px;height:48px;font-size:var(--fs-m);border-radius:12px}.k-l{width:64px;height:64px;font-size:var(--fs-l);border-radius:14px}
 .ufile{flex-wrap:wrap}.ufile .main{flex:1 1 160px}.ufile .actions{margin-left:auto}
 .uabs details{border:1px solid var(--line);border-radius:var(--r);padding:0 12px}.uabs details+details{margin-top:8px}.uabs summary{cursor:pointer;padding:10px 0;font-weight:700;list-style-position:inside}.uabs details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}.uabs details .files{padding-bottom:12px}.uabs .frueher{opacity:.75}
 .farben{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fw{position:relative;cursor:pointer}.fw input{position:absolute;opacity:0;width:1px;height:1px}.fw span{display:block;width:30px;height:30px;border-radius:8px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}.fw input:checked+span{outline:3px solid var(--fg);outline-offset:2px}.fw input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}.fw-auto span{width:auto;height:30px;padding:4px 10px;border:1px solid var(--btn-line);background:var(--surface);font-size:var(--fs-s);font-weight:700;display:flex;align-items:center;box-shadow:none}
@@ -989,7 +989,8 @@ const U=id=>db.users.find(u=>u.id===id);
 const K=id=>db.kurse.find(k=>k.id===id);
 const A=id=>db.aufgaben.find(a=>a.id===id);
 const kursName=k=>`${k.klassen.join("/")} ${k.fach}${k.zusatz?" "+k.zusatz:""} ${k.sj}`.trim();
-const kursKurz=k=>`${k.klassen.join("/")} ${k.fach}${k.zusatz?" · "+k.zusatz:""}${k.archiv||(k.sj&&k.sj!==SJ)?" "+k.sj:""}`;
+/* Kinder sehen die Klasse nicht im Kursnamen (Christian, 17. 12. 2026) */
+const kursKurz=k=>`${st.role==="schueler"?"":k.klassen.join("/")+" "}${k.fach}${k.zusatz?" · "+k.zusatz:""}${k.archiv||(k.sj&&k.sj!==SJ)?" "+k.sj:""}`;
 /* Sortierung der Kurslisten: nach Klasse (Standard) oder nach Fach; wird pro Gerät gemerkt */
 const KLSORT=c=>c==="FMS"?"9FMS":c;
 function kurseSortieren(ks,id){const so=sortState(id,"klasse");const kl=k=>[...k.klassen].map(KLSORT).sort().join("/"),f=k=>k.fach+(k.zusatz?" "+k.zusatz:"");
@@ -1322,7 +1323,7 @@ function kursFarbe(k){if(k.farbe!=null&&KFARBEN[k.farbe])return KFARBEN[k.farbe]
 function farbWahl(name,aktiv){return `<div class="farben" role="radiogroup" aria-label="Kursfarbe"><label class="fw fw-auto"><input type="radio" name="${name}" value="" ${aktiv==null?"checked":""}><span>Automatisch</span></label>${KFARBEN.map((c,i)=>`<label class="fw" title="${c[2]}"><input type="radio" name="${name}" value="${i}" ${aktiv===i?"checked":""}><span style="background:${c[0]}" aria-label="${c[2]}"></span></label>`).join("")}</div>`}
 function fachAb(k){const f=FAECHER.find(x=>x.n===k.fach);return (f&&f.ab||k.fach.slice(0,2)).replace(/[^A-Za-zÄÖÜäöü0-9]/g,"").slice(0,3)}
 function kursIcon(k,gr){const sz={xs:20,s:40,m:48,l:64}[gr||"s"];const kf0=kursFarbe(k);
- return k.bild?`<img class="kicon k-${gr||"s"}" src="${bsrc(k.bild)}" alt="" width="${sz}" height="${sz}">`:`<span class="kicon k-${gr||"s"}" aria-hidden="true" style="background:${kf0[0]};color:${kf0[1]}">${esc(fachAb(k))}</span>`}
+ return k.bild?`<img class="kicon k-${gr||"s"}" src="${bsrc(k.bild)}" alt="" width="${sz}" height="${sz}">`:`<span class="kicon k-${gr||"s"}${(gr==="xs"&&fachAb(k).length>1)?" k-lang":""}" aria-hidden="true" style="background:${kf0[0]};color:${kf0[1]}">${esc(fachAb(k))}</span>`}
 function kursLabel(k){return `<span class="klabel">${kursIcon(k,"xs")}${esc(kursKurz(k))}</span>`}
 const U_MAX=50,NEU_TAGE=7,NEU_KIND_TAGE=14;
 function unterlagen(k){return k.unterlagen||(k.unterlagen=[])}
@@ -1774,7 +1775,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612170445";
+const APP_VERSION="202612170500";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
