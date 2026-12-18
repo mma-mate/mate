@@ -1802,7 +1802,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612181830";
+const APP_VERSION="202612181845";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2184,7 +2184,8 @@ function meineNoteLokal(k,u,kvs,kvt){const e=(db.nkurse||[]).find(x=>x.id===k.id
  return Object.keys(m).filter(f=>f!=="arten").length||m.arten?m:null}
 function meineNoteHtml(k,u){const m=meineNote(k,u);if(!m)return"";const Z=[["ni1","Info 1. Semester"],["n1","Semesternote"],["ni2","Info 2. Semester"],["n2","Jahresnote"]].filter(([f])=>m[f]!==undefined&&m[f]!==null&&m[f]!=="");if(!Z.length&&!m.vs)return"";
  const zeile=(t,v,sub)=>`<li><div class="row"><span class="main"><b>${t}</b>${sub?`<span class="sub">${sub}</span>`:""}</span><span class="mn-wert">${esc(String(v))}</span></div></li>`;
- return `<section class="panel"><header><h2>Meine Note</h2></header><ul class="list">${Z.map(([f,t])=>zeile(t,m[f])).join("")}${m.vs?zeile("Notenvorschlag",m.vs,"MATE rechnet ihn automatisch aus deinen Leistungen bisher. Das ist noch keine Note."):""}</ul></section>`}
+ /* Neueste oben (Christian 18. 12. 2026): Notenvorschlag, dann Jahresnote … Info 1. Semester */
+ return `<section class="panel"><header><h2>Meine Note</h2></header><ul class="list">${m.vs?zeile("Notenvorschlag",m.vs,"MATE rechnet ihn automatisch aus deinen Leistungen bisher. Das ist noch keine Note."):""}${Z.slice().reverse().map(([f,t])=>zeile(t,m[f])).join("")}</ul></section>`}
 /* „Was sehen die Kinder?“ an einem Ort unter Allgemein, auch beim Kurs anlegen; mit Vorschau (Christian 18. 12. 2026) */
 function kindSichtPanel(k,ro,neu){const beurt=k?k.bew!=="keine":neu.beurt;const mitN=k?(nDarf(k)&&notenFrei()&&!nOhneNote(k.id)):!!(neu.nfach&&neu.nfach!=="ohne");
  const kvs=k?nE(k.id,"kvs")===true:!!kf.kvs,kvt=k?nE(k.id,"kvt")===true:!!kf.kvt;const p=k?"ne":"kf";const dk=k?` data-k="${k.id}"`:"";const dis=ro?" disabled":"";
