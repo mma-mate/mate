@@ -1802,7 +1802,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612181815";
+const APP_VERSION="202612181830";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2247,7 +2247,7 @@ function meineLeistHtml(k,u){const m=meineNote(k,u);if(!meineLeistDa(k,u))return
  const kopf=(n,v)=>`<div class="mn-tk"><b>${esc(n)}</b><span class="mn-p">${v} %</span></div><div class="mn-bar"><span style="width:${Math.max(0,Math.min(100,v))}%"></span></div>`;
  /* Viele Aufgaben (z. B. Mathe 80–100 HÜ): nur die 5 neuesten, Rest über die Aufgabenliste (Christian 18. 12. 2026) */
  const z=m.teile.map(([n,v])=>{const A=GA[n]||[],W=G[n]||[];const L=[...W,...A.slice(0,5)];const an=A.length+W.length;const mehr=A.length>5?`<li class="ml-mehr"><button type="button" class="btn ghost small" data-kfilter="alle" data-kziel="1">Alle ${A.length} Aufgaben in der Aufgabenliste ›</button></li>`:"";
-  const pp=PAP[n];const pz=pp?`<li><div class="row"><span class="main"><b>Aus den Stunden</b><span class="sub">Hausübungen ohne MATE, von deiner Lehrkraft eingetragen</span></span><span class="mn-wert">${nFmt(pp[0],2)} von ${nFmt(pp[1],2)}</span></div></li>`:"";if(pp)L.unshift(pz);
+  const pp=PAP[n];const pz=pp?`<li><div class="row"><span class="main"><b>Aus den Stunden</b><span class="sub">Aufgaben ohne MATE, von deiner Lehrkraft in der Stunde eingetragen</span></span><span class="mn-wert">${nFmt(pp[0],2)} von ${nFmt(pp[1],2)}</span></div></li>`:"";if(pp)L.unshift(pz);
   return L.length?`<li class="ml-b"><details><summary class="mn-teil">${kopf(n,v)}<span class="ml-n">${an+(pp?1:0)} ${an+(pp?1:0)===1?"Eintrag":"Einträge"} ›</span></summary>${A.length>5?`<p class="ml-h">Die 5 neuesten Aufgaben${W.length?" und alle Arbeiten":""}:</p>`:""}<ul class="list ml-l">${L.join("")}${mehr}</ul></details></li>`:`<li class="ml-b"><div class="mn-teil">${kopf(n,v)}<span class="ml-n">aus den Unterrichtsstunden</span></div></li>`}).join("");
  return `<section class="panel"><header><h2>Meine Leistungen</h2></header><div class="body" style="padding-bottom:0"><p class="hint" style="margin:0">So gut bist du bisher in jedem Bereich. Tipp auf einen Bereich, um zu sehen, was dort zählt.</p></div><ul class="list mn-teile">${z}</ul>${rest.length?`<details class="ml-rest"><summary>${ZL?"Aufgaben, die (noch) nicht in der Note zählen":"Weitere Aufgaben (zählen nicht in der Note)"} · ${rest.length}</summary><ul class="list ml-l">${rest.join("")}</ul></details>`:""}</section>`}
 /* Teile und Verlauf (nur wenn die LK „Kinder sehen auch die Teile und den Verlauf“ einschaltet): je Kriterium nur Stand in Prozent, ohne Gewichtung */
