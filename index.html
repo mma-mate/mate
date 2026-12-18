@@ -1313,7 +1313,7 @@ function aufgProzent(k,uId){const as=db.aufgaben.filter(a=>a.kurs===k.id&&!a.aus
 function standText(k,uId){if(!k.beurt||k.standZeigen===false)return"";{const m=meineNote(k,uId);if(m&&m.vs)return""}const p=aufgProzent(k,uId);return p===null?"":`Aufgaben: <b>${p} %</b>`}
 /* Nur die letztgültige Note: Noteninfo 1 → Note 1. Semester → Noteninfo 2 → Jahresnote; dazu der Vorschlag, wenn die LK ihn zeigt */
 function noteKurzS(k,uId){const m=meineNote(k,uId);if(!m)return[];const L=[["n2","Jahresnote"],["ni2","Info 2. Semester"],["n1","Semesternote"],["ni1","Info 1. Semester"]].find(([f])=>m[f]!==undefined&&m[f]!==null&&m[f]!=="");
- const t=[];if(L)t.push(`${L[1]}: <b>${esc(String(m[L[0]]))}</b>`);if(m.vs)t.push(`Notenvorschlag: <b>${esc(String(m.vs))}</b>`);return t}
+ const t=[];if(m.vs)t.push(`Notenvorschlag: <b>${esc(String(m.vs))}</b>`);if(L)t.push(`${L[1]}: <b>${esc(String(m[L[0]]))}</b>`);return t}
 function distBar(sym){const t=symSumme(sym);const n=sym.stufen.length;const farbe=i=>{const x=n===1?0:i/(n-1);return x<=.5?`color-mix(in srgb,var(--green) ${Math.round((1-x*2)*100)}%,var(--orange))`:`color-mix(in srgb,var(--orange) ${Math.round((2-x*2)*100)}%,var(--red))`};return `<span style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="dist" aria-hidden="true">${sym.stufen.map((l,i)=>`<i style="width:${sym.n[l]/t*100}%;background:${farbe(i)}"></i>`).join("")}</span><span>${symText(sym)}</span></span>`}
 
 function anhNorm(f){return typeof f==="string"?{n:f}:f}
@@ -1802,7 +1802,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612181845";
+const APP_VERSION="202612181900";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
