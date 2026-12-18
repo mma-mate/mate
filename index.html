@@ -1232,6 +1232,10 @@ function nfText(n){return n.art==="keine"?"keine verspätete Abgabe":n.art==="ta
 /* Eigene Frist auch nach eingetragener Bewertung, solange das Kind nichts abgegeben hat (Christian, 18. 12. 2026) */
 /* Bewertung ohne Abgabe eingetragen (s.ohneAbg, setzt die LK beim Eintragen): gibt das Kind danach noch ab, steht es bei „Zu korrigieren“ (Christian, 18. 12. 2026) */
 function spaetAbg(s){return !!(s&&s.ohneAbg&&s.files&&s.files.length)}
+/* Einmalig: schon eingetragene Bewertung ohne Abgabe mit eigener Frist bekommt den Marker, damit eine späte Abgabe bei „Zu korrigieren“ steht (Christian, 18. 12. 2026) */
+let _ohneAbgM=false;function ohneAbgMigration(){if(_ohneAbgM||st.role!=="lehrkraft"||!st.angemeldet||nurAns()||(window.MATE_SERVER&&!datenBereit))return;_ohneAbgM=true;let n=0;
+ for(const a of db.aufgaben){const k=K(a.kurs);if(!k||!k.lehrer.includes(T1.id)||!a.fristen)continue;for(const u of Object.keys(a.fristen)){const s=(a.subs||{})[u];if(s&&!leer(s.score)&&!(s.files&&s.files.length)&&!s.ohneAbg){s.ohneAbg=true;n++}}}
+ if(n){try{demoSpeichern()}catch(e){}if(window.MateSync&&MateSync.jetzt)MateSync.jetzt()}}
 function efNachBew(a,uId){const s=getSub(a,uId);return !leer(s.score)&&!s.files.length&&!s.abwesend&&!ausEdhu(a)&&a.abgabe!=="schule"&&a.abgabe!=="keine"&&!(a.fristen&&a.fristen[uId])&&NOW>fr(a,uId)}
 function status(a,uId){const s=getSub(a,uId);
   if(s.score!==null&&s.score!=="")return"bewertet";
@@ -1788,7 +1792,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612181615";
+const APP_VERSION="202612181630";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2881,7 +2885,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* Passt eine Tabelle nicht in die normale Breite, bekommt die Seite die ganze Bildschirmbreite */
 function breitPruefen(){const w=document.querySelector("#main .wrap");if(!w)return;w.classList.remove("breit");if(innerWidth<1100)return;if(w.querySelector(".abg-zwei .abg-foto")||[...w.querySelectorAll(".tablewrap")].some(t=>t.offsetParent&&t.scrollWidth>t.clientWidth+2))w.classList.add("breit")}
 addEventListener("resize",breitPruefen);
-function render(){if(rendering){renderAgain=true;return}NOW=new Date();if(st.role==="lehrkraft")setTimeout(nUeAktualisieren,2000);if(!window.MateApi||st.role==="lehrkraft")nrMigration();if(datenBereit&&st.angemeldet&&zielDa()&&zielOeffnen())return;if(ORT_START&&st.angemeldet&&(datenBereit||!window.MATE_SERVER)&&!zielDa()&&ortOeffnen())return;rendering=true;const fk=focusKey(document.activeElement);const ank=ankerVor();const inSide=fk&&document.getElementById("side").contains(document.activeElement);const sel=document.activeElement&&document.activeElement.selectionStart;
+function render(){if(rendering){renderAgain=true;return}NOW=new Date();if(st.role==="lehrkraft")setTimeout(nUeAktualisieren,2000);if(st.role==="lehrkraft")setTimeout(ohneAbgMigration,2500);if(!window.MateApi||st.role==="lehrkraft")nrMigration();if(datenBereit&&st.angemeldet&&zielDa()&&zielOeffnen())return;if(ORT_START&&st.angemeldet&&(datenBereit||!window.MATE_SERVER)&&!zielDa()&&ortOeffnen())return;rendering=true;const fk=focusKey(document.activeElement);const ank=ankerVor();const inSide=fk&&document.getElementById("side").contains(document.activeElement);const sel=document.activeElement&&document.activeElement.selectionStart;
  try{renderInner()}finally{rendering=false}
  pflichtMarken();breitPruefen();mhintTimer();klappNach();nInhaltHoehe();nReiterPassen();ankerNach(ank);
  if(fk){const scope=inSide?document.getElementById("side"):document.getElementById("main");const el=scope.querySelector(fk)||document.querySelector(fk);if(el&&el!==document.activeElement&&!(TOUCH()&&(el.tagName==="SELECT"||/^(date|time|datetime-local|month|week|color|file)$/.test(el.type)))){el.focus({preventScroll:true});if(typeof sel==="number"&&el.setSelectionRange&&/^(text|search|email)$/.test(el.type))try{el.setSelectionRange(sel,sel)}catch(e){}}}
