@@ -1802,7 +1802,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612181800";
+const APP_VERSION="202612181815";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2179,7 +2179,7 @@ function meineNote(k,u){if(window._VS&&_VS.k===k.id&&_VS.u===u)return _VS.m;if(w
 /* Lokal gerechnet, auch für die Vorschau der LK mit anderen Schaltern (Christian 18. 12. 2026) */
 function meineNoteLokal(k,u,kvs,kvt){const e=(db.nkurse||[]).find(x=>x.id===k.id);if(!e||e.fach==="ohne")return null;const s=e["s_"+u]||{};const m={};
  ["ni1","ni2"].forEach(f=>{const v=nNiNorm(s[f]);if(v&&v===s[f])m[f]=v});["n1","n2"].forEach(f=>{if(nNoteOk(s[f]))m[f]=s[f]});
- if(kvs){const r=nRechne(k,u);const v=nVorschlagStufe(k,r);if(v)m.vs=v;m.kvs=true;if(kvt){const x=nUeBerechnen(k);if(x&&x.kt&&x.kt[u]){m.teile=x.tn.map((n,i)=>[n,x.kt[u][i]]).filter(t=>t[1]!==null);m.verlauf=(x.v||{})[u]||{};m.schl=x.schl;m.kvt=true}if(x&&x.ar&&x.ar.length&&x.ka&&x.ka[u]){m.arbeiten=x.ar.map((a,i)=>[...a,x.ka[u][i]]);m.kvt=true}}}
+ if(kvs){const r=nRechne(k,u);const v=nVorschlagStufe(k,r);if(v)m.vs=v;m.kvs=true;if(kvt){const x=nUeBerechnen(k);if(x&&x.kt&&x.kt[u]){m.teile=x.tn.map((n,i)=>[n,x.kt[u][i]]).filter(t=>t[1]!==null);if(x.kz&&x.kz[u])m.zaehlt=x.tn.map((n,i)=>[n,...x.kz[u][i]]).filter((t,i)=>x.kt[u][i]!==null);m.verlauf=(x.v||{})[u]||{};m.schl=x.schl;m.kvt=true}if(x&&x.ar&&x.ar.length&&x.ka&&x.ka[u]){m.arbeiten=x.ar.map((a,i)=>[...a,x.ka[u][i]]);m.kvt=true}}}
  {const x=nUeBerechnen(k);if(x&&x.an)m.arten=x.an}
  return Object.keys(m).filter(f=>f!=="arten").length||m.arten?m:null}
 function meineNoteHtml(k,u){const m=meineNote(k,u);if(!m)return"";const Z=[["ni1","Info 1. Semester"],["n1","Semesternote"],["ni2","Info 2. Semester"],["n2","Jahresnote"]].filter(([f])=>m[f]!==undefined&&m[f]!==null&&m[f]!=="");if(!Z.length&&!m.vs)return"";
@@ -2235,18 +2235,21 @@ function meineBewHtml(k,u){if(!k.beurt||k.standZeigen===false||meineLeistDa(k,u)
 function meineLeistDa(k,u){const m=meineNote(k,u);return !!(m&&m.kvt&&Array.isArray(m.teile)&&m.teile.length)}
 function meineLeistHtml(k,u){const m=meineNote(k,u);if(!meineLeistDa(k,u))return"";const AN=Array.isArray(m.arten)?m.arten:[];const TN=m.teile.map(t=>String(t[0]));
  const teil=id=>{const x=AN.find(t=>t[0]===id);if(!x||!x[2])return null;const z=x[2]==="eigen"?x[1]:x[2][0]==="="?x[2].slice(1):x[2];return TN.includes(z)?z:null};
+ /* Nur was wirklich zählt (Christian 18. 12. 2026): die LK-App schickt je Bereich die gezählten Aufgaben und die HÜ-Punkte auf Papier mit */
+ const ZL=Array.isArray(m.zaehlt)?m.zaehlt:null;const zIn=id=>{if(!ZL)return undefined;const t=ZL.find(z=>Array.isArray(z[1])&&z[1].includes(id));return t?String(t[0]):null};const PAP={};if(ZL)ZL.forEach(z=>{if(z[3]>0)PAP[z[0]]=[z[2],z[3]]});
  const G={},GA={};const dazu=(n,h)=>{(G[n]=G[n]||[]).push(h)},dazuA=(n,h)=>{(GA[n]=GA[n]||[]).push(h)};const rest=[];
  if(m._bsp)m._bsp.forEach(([n,h])=>dazu(n,h));
  else{const as=db.aufgaben.filter(a=>a.kurs===k.id&&zielgruppe(a).includes(u)).sort((a,b)=>(b.nr||0)-(a.nr||0));
   for(const a of as){const w=aufgWert(a,u);if(w===null)continue;const s=getSub(a,u);const sub=(s.score===null||s.score===""||s.score===undefined)?"nicht abgegeben, zählt 0":scoreText(a,s)+(a.bew==="punkte"?" Punkte":"");
-   const h=`<li><button class="row click" data-open-task="${a.id}"><span class="main"><b>${aTitel(a)}</b><span class="sub">${esc(sub)}</span></span><span class="mn-wert">${Math.round(w)} %</span></button></li>`;const n=teil(a.art||"hue");if(n)dazuA(n,h);else rest.push(h)}}
+   const h=`<li><button class="row click" data-open-task="${a.id}"><span class="main"><b>${aTitel(a)}</b><span class="sub">${esc(sub)}</span></span><span class="mn-wert">${Math.round(w)} %</span></button></li>`;const zi=zIn(a.id);const n=zi===undefined?teil(a.art||"hue"):zi;if(n)dazuA(n,h);else rest.push(h)}}
  (Array.isArray(m.arbeiten)?m.arbeiten:[]).forEach(([art,t,d,e])=>{const sub=[d?nDatum(d):"",e?`${nFmt(e[0],2)} von ${nFmt(e[1],2)} Punkten`:"nicht geschrieben, zählt nicht",e&&e[3]?(e[3]==="A"?"Standard AHS":"Standard"):""].filter(Boolean).join(" · ");
   const h=`<li><div class="row"><span class="main"><b>${esc(String(t))}</b><span class="sub">${sub}</span></span><span class="mn-wert">${e?"Note "+nNoteHtml(e[2]):"–"}</span></div></li>`;const n=teil("_"+art)||TN.find(x=>/Schularb|Test/.test(x)&&art==="sa")||TN.find(x=>/Lernziel|LZK/.test(x)&&art==="lzk");if(n)dazu(n,h);else rest.push(h)});
  const kopf=(n,v)=>`<div class="mn-tk"><b>${esc(n)}</b><span class="mn-p">${v} %</span></div><div class="mn-bar"><span style="width:${Math.max(0,Math.min(100,v))}%"></span></div>`;
  /* Viele Aufgaben (z. B. Mathe 80–100 HÜ): nur die 5 neuesten, Rest über die Aufgabenliste (Christian 18. 12. 2026) */
  const z=m.teile.map(([n,v])=>{const A=GA[n]||[],W=G[n]||[];const L=[...W,...A.slice(0,5)];const an=A.length+W.length;const mehr=A.length>5?`<li class="ml-mehr"><button type="button" class="btn ghost small" data-kfilter="alle" data-kziel="1">Alle ${A.length} Aufgaben in der Aufgabenliste ›</button></li>`:"";
-  return L.length?`<li class="ml-b"><details><summary class="mn-teil">${kopf(n,v)}<span class="ml-n">${an} ${an===1?"Eintrag":"Einträge"} ›</span></summary>${A.length>5?`<p class="ml-h">Die 5 neuesten Aufgaben${W.length?" und alle Arbeiten":""}:</p>`:""}<ul class="list ml-l">${L.join("")}${mehr}</ul></details></li>`:`<li class="ml-b"><div class="mn-teil">${kopf(n,v)}<span class="ml-n">aus den Unterrichtsstunden</span></div></li>`}).join("");
- return `<section class="panel"><header><h2>Meine Leistungen</h2></header><div class="body" style="padding-bottom:0"><p class="hint" style="margin:0">So gut bist du bisher in jedem Bereich. Tipp auf einen Bereich, um zu sehen, was dort zählt.</p></div><ul class="list mn-teile">${z}</ul>${rest.length?`<details class="ml-rest"><summary>Weitere Aufgaben (zählen nicht in der Note) · ${rest.length}</summary><ul class="list ml-l">${rest.join("")}</ul></details>`:""}</section>`}
+  const pp=PAP[n];const pz=pp?`<li><div class="row"><span class="main"><b>Aus den Stunden</b><span class="sub">Hausübungen ohne MATE, von deiner Lehrkraft eingetragen</span></span><span class="mn-wert">${nFmt(pp[0],2)} von ${nFmt(pp[1],2)}</span></div></li>`:"";if(pp)L.unshift(pz);
+  return L.length?`<li class="ml-b"><details><summary class="mn-teil">${kopf(n,v)}<span class="ml-n">${an+(pp?1:0)} ${an+(pp?1:0)===1?"Eintrag":"Einträge"} ›</span></summary>${A.length>5?`<p class="ml-h">Die 5 neuesten Aufgaben${W.length?" und alle Arbeiten":""}:</p>`:""}<ul class="list ml-l">${L.join("")}${mehr}</ul></details></li>`:`<li class="ml-b"><div class="mn-teil">${kopf(n,v)}<span class="ml-n">aus den Unterrichtsstunden</span></div></li>`}).join("");
+ return `<section class="panel"><header><h2>Meine Leistungen</h2></header><div class="body" style="padding-bottom:0"><p class="hint" style="margin:0">So gut bist du bisher in jedem Bereich. Tipp auf einen Bereich, um zu sehen, was dort zählt.</p></div><ul class="list mn-teile">${z}</ul>${rest.length?`<details class="ml-rest"><summary>${ZL?"Aufgaben, die (noch) nicht in der Note zählen":"Weitere Aufgaben (zählen nicht in der Note)"} · ${rest.length}</summary><ul class="list ml-l">${rest.join("")}</ul></details>`:""}</section>`}
 /* Teile und Verlauf (nur wenn die LK „Kinder sehen auch die Teile und den Verlauf“ einschaltet): je Kriterium nur Stand in Prozent, ohne Gewichtung */
 function meineTeileHtml(k,u){const m=meineNote(k,u);if(!m||!m.kvt||!Array.isArray(m.teile)||!m.teile.length)return"";
  return `<section class="panel"><header><h2>Meine Leistungen je Bereich</h2></header><div class="body" style="padding-bottom:0"><p class="hint" style="margin:0">Wie gut du bisher in jedem Bereich bist, auf 5 % gerundet.</p></div><ul class="list mn-teile">${m.teile.map(([n,v])=>`<li><div class="mn-teil"><div class="mn-tk"><b>${esc(String(n))}</b><span class="mn-p">${v} %</span></div><div class="mn-bar"><span style="width:${Math.max(0,Math.min(100,v))}%"></span></div></div></li>`).join("")}</ul></section>`}
@@ -3358,17 +3361,17 @@ function nPunkteIn(kid,l,uid,lg){const e=l["e_"+uid];const p=e?nZahl(e.p):null;i
 /* Rechnung je Kind. Fehlstunden zählen nicht (weder Soll noch Ist). HÜ: abwesend zählt nur, wenn nachgereicht – außer „trotzdem machen“ ist eingeschaltet. */
 function nRechne(k,uid){const kid=k.id,std=nStunden(kid),hueNach=!!nE(kid,"hueNach"),sd=nStd(kid),hn=nHN(kid)==="hue";
  const KR=nKrit(kid,false,true),KS=KR.filter(c=>c.bez!=="abschnitt"),KA=KR.filter(c=>c.bez==="abschnitt"),HK=KS.filter(c=>c.art==="haken"),PK=KS.filter(c=>c.art==="punkte"),HKa=KR.filter(c=>c.art==="haken"),PKa=KR.filter(c=>c.art==="punkte"),hueAn=PKa.some(c=>c.id==="hue");const gez=new Set();
- const r={stunden:std.filter(nStdZaehlt).length,anw:0,fehl:0,ist:{},soll:{}};KR.forEach(c=>{r.ist[c.id]=0;r.soll[c.id]=0});
+ const r={stunden:std.filter(nStdZaehlt).length,anw:0,fehl:0,ist:{},soll:{},az:{},pap:[0,0]};const azu=(z,id)=>{(r.az[z]=r.az[z]||[]).push(id)};KR.forEach(c=>{r.ist[c.id]=0;r.soll[c.id]=0});
  for(const s of std){const m=s.max||{};const e=s["e_"+uid]||{};const da=e.a!==0;const hz=nZahl(e.hue);const al=nStdAufg(s);const zl=nStdZiele(s,al);const mh=hueAn&&!zl.has("hue")?(+m.hue||0):0;
   if(!nStdZaehlt(s)){}else if(da){r.anw++;for(const c of HK){r.soll[c.id]++;if(e[c.id]!==0)r.ist[c.id]++}
-   for(const c of PK){if(c.id==="hue"){if(mh){r.ist.hue+=hz>0?hz:0;r.soll.hue+=mh}continue}if(zl.has(c.id))continue;const mx=+m[c.id]||0;const v=nZahl(e[c.id]);r.ist[c.id]+=v>0?v:0;r.soll[c.id]+=mx}}
-  else{r.fehl++;if(mh>0&&(nAbwArt(kid,"hue")==="nach"||(hz!==null&&!isNaN(hz)))){r.ist.hue+=hz>0?hz:0;r.soll.hue+=mh}}
-  for(const a of al){gez.add(a.id);const z=nAufgZiel(a);if(!z)continue;const v=nAufgWert(a,uid);if(v===null)continue;if(!da&&!nAbwNach(a)&&!(scoreNorm(a,(a.subs||{})[uid]||{})!==null))continue;const H=+sd[z]||1;r.ist[z]+=v*H;r.soll[z]+=H}}
+   for(const c of PK){if(c.id==="hue"){if(mh){r.ist.hue+=hz>0?hz:0;r.soll.hue+=mh;r.pap[0]+=hz>0?hz:0;r.pap[1]+=mh}continue}if(zl.has(c.id))continue;const mx=+m[c.id]||0;const v=nZahl(e[c.id]);r.ist[c.id]+=v>0?v:0;r.soll[c.id]+=mx}}
+  else{r.fehl++;if(mh>0&&(nAbwArt(kid,"hue")==="nach"||(hz!==null&&!isNaN(hz)))){r.ist.hue+=hz>0?hz:0;r.soll.hue+=mh;r.pap[0]+=hz>0?hz:0;r.pap[1]+=mh}}
+  for(const a of al){gez.add(a.id);const z=nAufgZiel(a);if(!z)continue;const v=nAufgWert(a,uid);if(v===null)continue;if(!da&&!nAbwNach(a)&&!(scoreNorm(a,(a.subs||{})[uid]||{})!==null))continue;const H=+sd[z]||1;r.ist[z]+=v*H;r.soll[z]+=H;azu(z,a.id)}}
  /* Lernabschnitte: Kriterien je Lernabschnitt; „zählt nicht“ (e.a===0) fällt weg */
  r.la=0;for(const l of nLA(kid)){if(!KA.length||!nLAzaehlt(l))continue;const e=l["e_"+uid]||{};if(e.a===0)continue;r.la++;const m=l.max||{};
   for(const c of KA){if(c.art==="haken"){r.soll[c.id]++;if(e[c.id]!==0)r.ist[c.id]++}else{const v=nZahl(e[c.id]);r.ist[c.id]+=v>0?v:0;r.soll[c.id]+=+m[c.id]||0}}}
  /* Ohne Erfassung je Stunde: Aufgaben zählen direkt, nicht über eine Stunde */
- if(nErf(kid)!=="stunde")for(const a of nAufgKurs(kid)){if(gez.has(a.id))continue;const z=nAufgZiel(a);if(!z)continue;const v=nAufgWert(a,uid);if(v===null)continue;const H=+sd[z]||1;r.ist[z]+=v*H;r.soll[z]+=H}
+ if(nErf(kid)!=="stunde")for(const a of nAufgKurs(kid)){if(gez.has(a.id))continue;const z=nAufgZiel(a);if(!z)continue;const v=nAufgWert(a,uid);if(v===null)continue;const H=+sd[z]||1;r.ist[z]+=v*H;r.soll[z]+=H;azu(z,a.id)}
  const ded=r.soll.ma!==undefined?HKa.filter(c=>c.zu==="ma").reduce((x,c)=>x+nAbzug(kid,c)*(r.soll[c.id]-r.ist[c.id]),0):0;
  const p={};for(const c of PKa)p[c.id]=r.soll[c.id]>0?Math.max(0,r.ist[c.id]-(c.id==="ma"?ded:0))/r.soll[c.id]:null;for(const c of HKa)if(c.zu==="eigen")p[c.id]=r.soll[c.id]>0?r.ist[c.id]/r.soll[c.id]:null;
  r.mat=r.ist.m;r.matSoll=r.soll.m;
@@ -3383,14 +3386,14 @@ function nRechne(k,uid){const kid=k.id,std=nStunden(kid),hueNach=!!nE(kid,"hueNa
    Jede Fachlehrkraft speichert beim Arbeiten den berechneten Stand je Kind (nk.ue = {t, k:{Kind:[Prozent, Vorschlag]}}).
    KV (klassenadmins mit ist_kv) und Co-KV (Einstellung cokv) sehen ihn für alle Fächer ihrer Klasse, nur lesen. */
 function nUeBerechnen(k){if(!nStunden(k.id).length&&!(db.nleist||[]).some(l=>l.kurs===k.id))return null;const o={};if(nOhneNote(k.id)){const ke=nK0(k.id);for(const u of (k.schueler||[])){const r=nRechne(k,u);const s=ke["s_"+u]||{};const tn=s.tn2||s.tn1;o[u]=[r.stunden?Math.round(r.anw/r.stunden*1000)/10:null,tn?N_TN[tn]:"",null,"tn"]}return {t:Date.now(),k:o}}/* Für die Kinderansicht (Christian, 17. 12. 2026): Teile je Kind auf 5 % gerundet (kt, Namen in tn, ohne Gewichtung), Verlauf je Monat (v, bleibt erhalten), Notenschlüssel (schl), Aufgabenarten mit „zählt bei“ (an). Was die Kinder davon sehen, entscheidet der Server (kvs/kvt). */
- const kid=k.id,alt=(nK0(kid).ue)||{},w=nW(kid),B=[...nKritGew(kid).map(c=>c.id),"sa","lzk"].filter(b=>+w[b]>0),kt={},v=JSON.parse(JSON.stringify(alt.v||{})),d=new Date(),mo=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
- for(const u of (k.schueler||[])){const r=nRechne(k,u);if(r.gesamt===null||r.gesamt===undefined||isNaN(r.gesamt))continue;o[u]=[Math.round(r.gesamt*1000)/10,r.note,nTend(r.gesamt,kid)];kt[u]=B.map(b=>r.p[b]===null||r.p[b]===undefined||isNaN(r.p[b])?null:Math.min(100,Math.round(r.p[b]*100)));v[u]=v[u]||{};v[u][mo]=o[u][0]}
+ const kid=k.id,alt=(nK0(kid).ue)||{},w=nW(kid),B=[...nKritGew(kid).map(c=>c.id),"sa","lzk"].filter(b=>+w[b]>0),kt={},kz={},v=JSON.parse(JSON.stringify(alt.v||{})),d=new Date(),mo=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+ for(const u of (k.schueler||[])){const r=nRechne(k,u);if(r.gesamt===null||r.gesamt===undefined||isNaN(r.gesamt))continue;o[u]=[Math.round(r.gesamt*1000)/10,r.note,nTend(r.gesamt,kid)];kt[u]=B.map(b=>r.p[b]===null||r.p[b]===undefined||isNaN(r.p[b])?null:Math.min(100,Math.round(r.p[b]*100)));kz[u]=B.map(b=>[(r.az[b]||[]).slice(-300),b==="hue"&&r.pap[1]>0?Math.round(r.pap[0]*100)/100:null,b==="hue"&&r.pap[1]>0?Math.round(r.pap[1]*100)/100:null]);v[u]=v[u]||{};v[u][mo]=o[u][0]}
  const oa=!!nE(kid,"oaufg");const an=nAArten(kid).map(t=>{const z=oa?"":String(t.zu||"").startsWith("a_")?(B.includes(t.zu)?"="+nTeilName(kid,t.zu):""):B.includes(t.zu)?nTeilName(kid,t.zu):"";return [t.id,t.id==="hue"?nLabel(kid).hue:t.id==="sue"?"Schulübungen":t.n,z]}).concat(["sa","lzk"].filter(x=>B.includes(x)).map(x=>["_"+x,nTeilName(kid,x),nTeilName(kid,x)]));
  /* Schriftliche Arbeiten für die Kinderansicht (Christian, 17. 12. 2026): nur Arbeiten, bei denen schon Ergebnisse eingetragen sind */
  const L=nLabel(kid),neben=nOhneLG(kid),AR=["sa","lzk"].filter(x=>B.includes(x)).flatMap(x=>nLeist(kid,x)).filter(l=>+l.max>0&&(k.schueler||[]).some(u=>{const e=l["e_"+u];return e&&nZahl(e.p)!==null&&!isNaN(nZahl(e.p))})).sort((a,b)=>(a.datum||"").localeCompare(b.datum||""));
  const ar=AR.map(l=>[l.art,l.titel||`${l.nr}. ${l.art==="sa"?L.sa1:L.lzk1}`,l.datum||""]),ka={};
  for(const u of (k.schueler||[]))ka[u]=AR.map(l=>{const e=l["e_"+u]||{};const p=nZahl(e.p);if(p===null||isNaN(p))return null;const lg=neben?"":(e.lg||nLG(kid,u));const mx=nMaxIn(kid,l,lg||"S");if(!(mx>0))return null;return [Math.round(p*100)/100,Math.round(mx*100)/100,nNote(Math.min(p/mx,1),kid),lg]});
- return {t:Date.now(),k:o,tn:B.map(b=>nTeilName(kid,b)),kt,v,schl:[...nE(kid,"schl")].map(Number),an,ar,ka}}
+ return {t:Date.now(),k:o,tn:B.map(b=>nTeilName(kid,b)),kt,kz,v,schl:[...nE(kid,"schl")].map(Number),an,ar,ka}}
 let _ueT=0;
 /* Alte Standard-Lernzielkontrollen (früher 10 % in jedem Kurs) ohne eingetragene Arbeiten einmalig entfernen, Anteil anteilig verteilen (Christian 16. 12. 2026) */
 let _lzkAuf=false;
