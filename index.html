@@ -1236,8 +1236,8 @@ function spaetAbg(s){return !!(s&&s.files&&s.files.length&&(s.ohneAbg||(s.vbAb&&
 let _ohneAbgM=false;function ohneAbgMigration(){if(_ohneAbgM||st.role!=="lehrkraft"||!st.angemeldet||nurAns()||(window.MATE_SERVER&&!datenBereit))return;_ohneAbgM=true;let n=0;
  for(const a of db.aufgaben){const k=K(a.kurs);if(!k||!k.lehrer.includes(T1.id)||!a.fristen)continue;for(const u of Object.keys(a.fristen)){const s=(a.subs||{})[u];if(s&&!leer(s.score)&&!(s.files&&s.files.length)&&!s.ohneAbg){s.ohneAbg=true;n++}}}
  if(n){try{demoSpeichern()}catch(e){}if(window.MateSync&&MateSync.jetzt)MateSync.jetzt()}}
-/* Eigene Verbesserungsfrist (Christian, 18. 12. 2026): Kind hat abgegeben, Nachfrist vorbei → gleiche eigene Frist (a.fristen), bis dahin Verbesserung möglich */
-function vbFristMoeglich(a,uId){const s=getSub(a,uId);return !!(s.files&&s.files.length)&&!s.abwesend&&!ausEdhu(a)&&a.abgabe!=="schule"&&a.abgabe!=="keine"&&!(a.fristen&&a.fristen[uId])&&!nfMoeglich(a,uId)}
+/* Eigene Verbesserungsfrist (Christian, 18. 12. 2026): Kind hat abgegeben, ist bewertet, aber nicht voll, Nachfrist vorbei → gleiche eigene Frist (a.fristen), bis dahin Verbesserung möglich */
+function vbFristMoeglich(a,uId){const s=getSub(a,uId);return !!(s.files&&s.files.length)&&!leer(s.score)&&!isMax(a,s)&&!s.abwesend&&!ausEdhu(a)&&a.abgabe!=="schule"&&a.abgabe!=="keine"&&!(a.fristen&&a.fristen[uId])&&!nfMoeglich(a,uId)}
 function efNachBew(a,uId){const s=getSub(a,uId);return !leer(s.score)&&!s.files.length&&!s.abwesend&&!ausEdhu(a)&&a.abgabe!=="schule"&&a.abgabe!=="keine"&&!(a.fristen&&a.fristen[uId])&&NOW>fr(a,uId)}
 function status(a,uId){const s=getSub(a,uId);
   if(s.score!==null&&s.score!=="")return"bewertet";
@@ -1794,7 +1794,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612181645";
+const APP_VERSION="202612181700";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
