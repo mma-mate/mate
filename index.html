@@ -340,7 +340,7 @@ label:has(+ .vh:focus-visible),.drop:has(+ .vh:focus-visible){outline:3px solid 
   .pill,.tag{white-space:normal}
   .d-only{display:none!important}
   .m-only{display:inline-flex!important}
-  .abg-sortw.m-only{display:flex!important;flex-direction:column}
+  .abg-sortw.m-only{display:none!important}
   .abgtab thead .sortbtn span{display:none}
   .bottom .bi{position:relative;display:inline-flex}
   .bottom .bdg{position:absolute;top:-4px;right:-10px;background:var(--orange);color:var(--on-accent);font-size:var(--fs-xs);font-weight:700;border-radius:999px;padding:0 5px;line-height:15px;min-width:15px;text-align:center}
@@ -439,6 +439,8 @@ body.login .wrap>.head,body.login .wrap>.chips,body.login .wrap>.field,body.logi
 @media (max-width:640px){
   .abgtab,.abgtab tbody,.abgtab thead{display:block;min-width:0;width:100%}
   .abgtab thead tr{display:flex;flex-wrap:wrap;gap:0 16px;padding:6px 14px;border-bottom:1px solid var(--line)}
+  .abgtab thead{display:none!important}
+  .abg-sortw.m-only{display:flex!important;flex-direction:column}
   .abgtab th{display:block;padding:4px 0;border:0;background:none}
   .abgtab tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}
   .abgtab td{display:block;padding:0;border:0;min-width:0!important}
@@ -1795,7 +1797,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612191130";
+const APP_VERSION="202612191145";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
