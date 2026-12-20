@@ -1833,7 +1833,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612200930";
+const APP_VERSION="202612200945";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2779,7 +2779,7 @@ function loeschHinweis(){const vj=SJ_PREV;const d=loeschDatum(vj);const y=parseI
  if(jetzt>d&&jetzt<d+45*864e5)return `<div class="note info">Die Fotos und Dateien der Abgaben aus dem Schuljahr ${vj} wurden am ${datumLang(d)} gelöscht. Bewertungen und Feedback-Texte sind erhalten.</div>`;return ""}
 /* Baustellen: was in der Verwaltung offen ist (mit Link) */
 function baustellen(){const B=[];const lAkt=u=>u&&u.aktiv!==false;
- /* vorangelegte KVs: eigener Punkt „noch nicht aktiviert“ (Christian 20. 12. 2026) */const ohneKV=db.klassen.filter(c=>!klassenvorstand(c)||(!lAkt(klassenvorstand(c))&&!istVorab(klassenvorstand(c))));const kvVor=db.klassen.filter(c=>istVorab(klassenvorstand(c)));if(ohneKV.length)B.push({t:`${ohneKV.length===1?"Klasse":ohneKV.length+" Klassen"} ohne Klassenvorstand: ${ohneKV.join(", ")}`,go:"klassen"});if(kvVor.length)B.push({t:`Klassenvorstand noch nicht aktiviert: ${kvVor.join(", ")}`,go:"klassen"});
+ /* vorangelegte LK: ein Punkt „noch nicht aktiviert“ mit den KV-Klassen (Christian 20. 12. 2026) */const ohneKV=db.klassen.filter(c=>!klassenvorstand(c)||(!lAkt(klassenvorstand(c))&&!istVorab(klassenvorstand(c))));const kvVor=db.klassen.filter(c=>istVorab(klassenvorstand(c)));if(ohneKV.length)B.push({t:`${ohneKV.length===1?"Klasse":ohneKV.length+" Klassen"} ohne Klassenvorstand: ${ohneKV.join(", ")}`,go:"klassen"});const vorN=db.users.filter(istVorab).length;if(vorN)B.push({t:`${vorN===1?"1 Lehrkraft":vorN+" Lehrkräfte"} noch nicht aktiviert${kvVor.length?`, darunter ${kvVor.length===1?"der Klassenvorstand":"die Klassenvorstände"} von ${kvVor.join(", ")}`:""}`,go:"lehrer"});
  const ohneJit=JAHRGAENGE.filter(([j])=>db.klassen.some(c=>jahrgang(c)===j)&&!jitIds(j).length);if(ohneJit.length)B.push({t:`Ohne Jahrgangs-IT: ${ohneJit.map(x=>x[1]).join(", ")}`,go:"klassen"});
  const ohneKl=db.users.filter(u=>u.rolle==="s"&&u.aktiv!==false&&!db.klassen.includes(u.klasse));if(ohneKl.length)B.push({t:`${ohneKl.length} ${ohneKl.length===1?"Kind ist":"Kinder sind"} in keiner gültigen Schulklasse`,go:"schueler"});
  const ohneLK=db.kurse.filter(k=>!k.archiv&&!k.lehrer.some(i=>lAkt(U(i))));if(ohneLK.length)B.push({t:`${ohneLK.length} ${ohneLK.length===1?"Kurs":"Kurse"} ohne aktive Lehrkraft`,go:"kurse"});
