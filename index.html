@@ -1849,7 +1849,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612221800";
+const APP_VERSION="202612231600";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -4775,7 +4775,7 @@ if(act==="freigabe-ok"){const a=A(d.a);a.freigegeben=true;closeModal();toast("Be
  if(act==="abg-geh"){const vorher=st.p;VERLAUF_ERSETZEN=true;try{go("abgabe",{id:d.a,u:d.u,from:st.p.from,aFrom:st.p.aFrom,zr:st.p.zr,reihe:d.alle?null:st.p.reihe||null})}finally{VERLAUF_ERSETZEN=false}if(st.p!==vorher)ANH.fbl=[];return}
  if(act==="fbw-senden"||act==="fbw-weg"){const w=fbWeiter;fbWeiter=null;if(!w||st.view!=="abgabe"){closeModal();return}if(act==="fbw-senden"){const u=st.p.u,t=String(st.p.entwurf||"").trim(),fs=[...(ANH.fbl||[])];const s0=getSub(A(st.p.id),u);sendL(s0,t);if(fs.length)msgs(s0)[msgs(s0).length-1].files=fs;toast(`Feedback an ${U(u).vn} gesendet.`)}st.p.entwurf="";ANH.fbl=[];closeModal();go(w.view,w.p);window.scrollTo(0,0);return}
  if(act==="abg-zurueck"){const z=st.p.zr;if(z){go(z.view,z.p);window.scrollTo(0,0)}return}
- if(act==="zur-aufgabe"){closeModal();const ausReihe=st.view==="abgabe"&&!!st.p.reihe;go("aufgabe",{id:d.a,from:st.p.aFrom||"",hl:ausReihe?null:d.u});if(st.view!=="aufgabe")return;setTimeout(()=>{if(ausReihe){const b=document.getElementById("neu-fb");if(b)b.scrollIntoView({block:"start",behavior:"smooth"});return}const r=document.querySelector(`tr[data-urow="${d.u}"]`);if(r)r.scrollIntoView({block:"center",behavior:"smooth"})},60);return}
+ if(act==="zur-aufgabe"){closeModal();/* Christian 23. 12. 2026: zurück zur Aufgabe immer oben, kein Sprung zur Zeile des Kindes */go("aufgabe",{id:d.a,from:st.p.aFrom||""});window.scrollTo(0,0);return}
  if(act==="fb-l-erledigt"){const x=getSub(A(d.a),d.u);x.lOffen=false;x.lNeu=false;x.lErledigt=Date.now();x.lErlVon=T1.id;closeModal();toast("Als erledigt markiert. Du findest den Verlauf unter Feedback → Erledigt.");render();return}
  if(act==="null0"){const a=A(d.a);const ids=fehlende0(a);if(!ids.length){toast("Alle haben abgegeben, sind bewertet oder schon erinnert.");return}
   modal(`<h2>Fehlende mit 0 bewerten</h2><p style="color:var(--muted);margin-top:-8px">${aTitel(a)} · Wer bis zur Frist nichts abgegeben hat, zählt ${a.bew==="symbole"?"als schwächste Stufe":"mit 0"}, sobald die Bewertungen freigegeben sind. Als abwesend Vermerkte und Kinder mit eigener, noch laufender Frist sind nicht dabei.</p>
