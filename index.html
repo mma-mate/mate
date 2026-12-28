@@ -1880,7 +1880,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612281400";
+const APP_VERSION="202612281415";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -5240,7 +5240,7 @@ if(act==="freigabe-ok"){const a=A(d.a);a.freigegeben=true;closeModal();toast("Be
   if(m.von==="s"){if(fs.length)s.verbesserung=true;else if(hatte){const L=msgs(s);const lt=Math.max(0,...L.filter(x=>x.von==="l"&&!x.sys).map(x=>x.zeit));if(!L.some(x=>x!==m&&x.von==="s"&&x.zeit>=lt&&((x.files&&x.files.length)||(x.sys&&/Verbesserung/.test(x.text||"")))))s.verbesserung=false}}
   st.msgEdit=null;ANH.msge=[];toast("Nachricht geändert.");msgNeu(d.a,d.u);return}
  if(act==="msg-del-ok"){const s=getSub(A(d.a),d.u);const L=msgs(s);const m=L[+d.m];if(!m||!msgUngelesen(s,m)){st.msgEdit=null;toast("Die Nachricht wurde inzwischen gelesen und lässt sich nicht mehr löschen.");msgNeu(d.a,d.u);return}
-  L.splice(+d.m,1);if(m.von==="l"){s.sNeu=L.some(x=>x.von==="l"&&msgUngelesen({...s,sNeu:true},x))}else{const rest=L.filter(x=>x.von==="s"&&msgUngelesen({...s,lNeu:true},x));if(!rest.length){s.lNeu=false;s.lOffen=false}if(s.verbesserung&&!rest.some(x=>x.files&&x.files.length))s.verbesserung=false}
+  L.splice(+d.m,1);if(m.von==="l"){s.sNeu=L.some(x=>x.von==="l"&&msgUngelesen({...s,sNeu:true},x))}else{const rest=L.filter(x=>x.von==="s"&&msgUngelesen({...s,lNeu:true},x));if(!rest.length){s.lNeu=false;s.lOffen=false}if(s.verbesserung&&m.files&&m.files.length){const lt=Math.max(0,...L.filter(x=>x.von==="l"&&!x.sys).map(x=>x.zeit));if(!L.some(x=>x.von==="s"&&x.zeit>=lt&&((x.files&&x.files.length)||(x.sys&&/Verbesserung/.test(x.text||"")))))s.verbesserung=false}}
   st.msgEdit=null;toast("Nachricht gelöscht.");msgNeu(d.a,d.u);return}
  if(act==="abg-oeffnen"){abgOeffnen(d.a,d.u);return}
  /* Weiterklicken zwischen Abgaben: aktuellen Verlaufsschritt ersetzen statt neuen anlegen (sonst blendet Safari am iPhone bei jedem Wechsel seine Leiste neu ein und das Bild springt); go() scrollt schon nach oben. */
