@@ -1880,7 +1880,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612290430";
+const APP_VERSION="202612290500";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -2004,11 +2004,16 @@ window.addEventListener("popstate",e=>{VERLAUF_ZEIT=Date.now();const z=e.state;i
  /* Rückwärts überspringen: geschlossener Editor, dieselbe Seite doppelt, gelöschter Raum oder gelöschte Unterlage */
  const zid=z.p&&z.p.id||null;if(weg>0&&nr>1&&(z.v==="dredit"||(DR_VIEWS.includes(z.v)&&z.v===st.view&&zid===(st.p&&st.p.id||null))||(DR.d&&((z.v==="draum"&&!drR(zid))||(z.v==="drdok"&&!drE(zid)))))){history.back();return}
  if($("#layer .modal"))closeModal();VERLAUF_POP=true;try{if(z.role&&z.role!==st.role&&!(NUR_SCHUELER&&z.role==="admin")){st.role=z.role;loginSetzen(st.role)}go(z.v,z.p||{});if(z.v==="kurs"&&z.tab){st.tab=z.tab;render()}if(st.view===z.v&&DR_VIEWS.includes(z.v)){const y=z.y||0,hin=()=>{if(st.view===z.v&&st.p===z.p)window.scrollTo(0,y)};hin();requestAnimationFrame(hin)}}finally{VERLAUF_POP=false}});
-/* Wischen vom linken Rand nach rechts = zurück (in der installierten App am iPhone gibt es keine eigene Geste) */
-(()=>{let x0=null,y0=0,t0=0;/* Nicht auf Eingaben und nicht, wenn die berührte Leiste oder Tabelle selbst noch nach rechts geschoben werden kann */
+/* Wischen vom linken Rand nach rechts = zurück. Das iPhone hat in der installierten App meist selbst so eine Geste, und sein Zurück kommt erst kurz nach dem Loslassen.
+   Deshalb wartet MATE und geht nur dann selbst zurück, wenn vom Gerät nichts kommt, sonst wären es zwei Schritte (Christian, 29. 12. 2026).
+   Hat sich die Geste des Geräts einmal gezeigt, bleibt die eigene aus */
+(()=>{let x0=null,y0=0,t0=0,warte=0,geraet=false;try{geraet=localStorage.getItem("mate-wisch")==="geraet"}catch(e){}
+ const merke=()=>{geraet=true;try{localStorage.setItem("mate-wisch","geraet")}catch(e){}};
+ window.addEventListener("popstate",e=>{if(warte||e.hasUAVisualTransition===true){clearTimeout(warte);warte=0;if(navigator.standalone===true)merke()}});
+ /* Nicht auf Eingaben und nicht, wenn die berührte Leiste oder Tabelle selbst noch nach rechts geschoben werden kann */
  const eigen=n=>{if(n&&n.nodeType!==1)n=n.parentElement;if(!n)return false;if(n.closest("input,textarea,select,[contenteditable]"))return true;for(;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement)if(n.scrollLeft>0)return true;return false};
- document.addEventListener("touchstart",e=>{const t=e.touches[0];x0=(e.touches.length===1&&t.clientX<40&&!$("#layer .modal")&&!eigen(e.target))?t.clientX:null;y0=t.clientY;t0=Date.now()},{passive:true});
- document.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;if(dx>60&&dy<Math.max(50,dx*.6)&&Date.now()-t0<1500&&VERLAUF_ZEIT<t0&&navigator.standalone===true&&history.state&&history.state.mate)history.back()},{passive:true})})();
+ document.addEventListener("touchstart",e=>{clearTimeout(warte);warte=0;const t=e.touches[0];x0=(!geraet&&e.touches.length===1&&t.clientX<40&&!$("#layer .modal")&&!eigen(e.target))?t.clientX:null;y0=t.clientY;t0=Date.now()},{passive:true});
+ document.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;if(dx>60&&dy<Math.max(50,dx*.6)&&Date.now()-t0<1500&&VERLAUF_ZEIT<t0&&navigator.standalone===true&&history.state&&history.state.mate)warte=setTimeout(()=>{warte=0;history.back()},700)},{passive:true})})();
 
 /* ---------- Rahmen ---------- */
 function navAkt(v,l,cur){if(st.role==="schueler"&&v==="tplan")return cur==="tplan"||cur==="termine";if(v==="datenraum")return DR_VIEWS.includes(st.view)&&!["drneu","drbau"].includes(st.view);if(v.startsWith("b:"))return v.slice(2)===bereichL();if(v==="termine"&&st.role==="admin")return false;if(v==="nklasse")return st.view==="nklasse";if(v==="noten")return N_VIEWS.includes(st.view)&&st.view!=="nklasse";if(v==="nliste")return N_VIEWS.includes(st.view)&&!["noten","nklasse"].includes(st.view);if(v==="kurse"&&cur==="kurse"){const k=st.view==="kurs"&&K(st.p.id);return !(k&&k.archiv)}if(v==="karchiv"){const k=st.view==="kurs"&&K(st.p.id);return cur==="karchiv"||!!(k&&k.archiv)}return cur===v}
