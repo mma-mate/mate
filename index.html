@@ -1167,7 +1167,7 @@ function zielDa(){try{return sessionStorage.getItem("mate-ziel")}catch(e){return
 function zielSeite(z){const [art,id]=z.split("/");const weg=()=>{modal(`<h2>Seite nicht gefunden</h2><p>Dieser Link führt zu einer Seite, die es für dein Konto nicht gibt. Prüfe, ob du mit dem richtigen Konto angemeldet bist.</p><div class="actions"><button class="btn primary" data-close-btn>OK</button></div>`);return false};
  if(art==="kurs"){const k=K(id);if(!k||(st.role==="schueler"?!k.schueler.includes(ME_S.id):!(k.lehrer.includes(T1.id)||T1.admin)))return weg();go("kurs",{id});return true}
  if(art==="termin"){if(!T_(id))return weg();go("termin",{id,from:"termine"});return true}
- if(art==="raum"||art==="unterlage"){if(st.role==="schueler"||!drFrei())return weg();drLaden().then(()=>{if(art==="raum"?drR(id):drE(id))go(art==="raum"?"draum":"drdok",{id});else weg()});return false}
+ if(art==="raum"||art==="unterlage"){if(st.role==="schueler"||!drFrei())return weg();const zz=VERLAUF_ZEIT;drLaden().then(()=>{if(VERLAUF_ZEIT!==zz)return;/* inzwischen zurückgegangen */if(art==="raum"?drR(id):drE(id))go(art==="raum"?"draum":"drdok",{id});else weg()});return false}
  return weg()}
 function zielOeffnen(){const id=zielDa();try{sessionStorage.removeItem("mate-ziel")}catch(e){}if(!id)return false;if(id.includes("/"))return zielSeite(id);const a=A(id);
  const fremd=()=>{modal(`<h2>Aufgabe nicht gefunden</h2><p>Diese Aufgabe gehört nicht zu deinen Kursen. Prüfe, ob du mit dem richtigen Konto angemeldet bist.</p><div class="actions"><button class="btn primary" data-close-btn>OK</button></div>`);return false};
@@ -1880,7 +1880,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612290300";
+const APP_VERSION="202612290330";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
