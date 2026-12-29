@@ -511,6 +511,7 @@ details.warum>div>.fmt>*:first-child{margin-top:0}details.warum>div>.fmt>*:last-
 /* Datenraum (11. 12. 2026) */
 .dr-kn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.dr-liste{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0}.dr-liste .check{display:flex;margin:0;padding:6px 0}
 .dr-vgl p{margin:0;padding:6px 10px;overflow-wrap:anywhere}.dr-vgl .k{font-weight:600}.dr-vgl .neu,.dr-vgl .anders{border-left:3px solid var(--blue)}.dr-vgl .weg{border-left:3px solid var(--line)}.dr-vgl ins{background:var(--tint-blue);text-decoration:underline;text-underline-offset:3px}.dr-vgl del{color:var(--muted);text-decoration:line-through}.dr-vgl del+ins{margin-left:.25em}.dr-vgl .dr-vl{color:var(--muted);font-size:var(--fs-s);border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);margin:6px 0}
+.dr-zug summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;list-style:none}.dr-zug summary::-webkit-details-marker{display:none}.dr-zug summary::before{content:"▸";color:var(--muted)}.dr-zug[open] summary::before{content:"▾"}.dr-zug ul{margin:2px 0 8px;padding-left:20px;color:var(--muted)}.dr-zug li{display:list-item;list-style:disc;padding:2px 0;border:0}
 .dr-mehr{margin:0 0 14px}.dr-mehr>summary{cursor:pointer;color:var(--blue-ink);font-size:var(--fs-s);padding:6px 0;width:max-content}.dr-mehr .actions{margin-top:6px}
 .dr-seite{line-height:1.6;overflow-wrap:anywhere}.dr-seite>:first-child{margin-top:0}.dr-seite h2{font-size:1.3em;margin:1.1em 0 .4em}.dr-seite h3{font-size:1.08em;margin:1em 0 .3em}.dr-seite p{margin:0 0 .7em}.dr-seite ul,.dr-seite ol{margin:0 0 .8em;padding-left:1.5em}.dr-seite a{color:var(--blue-ink);text-decoration:underline}.dr-seite table{margin:0 0 1em;width:auto;min-width:50%}.dr-seite td,.dr-seite th{border:1px solid var(--line);vertical-align:top;text-transform:none;letter-spacing:0;font-size:inherit;white-space:normal;min-width:4em}.dr-seite th{background:var(--tint-orange);color:var(--text)}.dr-seite mark,.sub mark{background:var(--tint-orange);color:inherit}
 .dr-edp{overflow:visible}.dr-edb{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:var(--surface);border-bottom:1px solid var(--line);border-radius:inherit}.dr-edb button{flex:none;min-height:40px;min-width:40px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-s);cursor:pointer}.dr-edb .dr-edok{margin-left:auto;background:var(--orange);border-color:var(--orange);color:var(--on-accent);font-weight:600}.dr-edb .dr-mehrk{display:none}@media (max-width:700px){.dr-edb:not(.mehr) .dr-zus{display:none}.dr-edb .dr-mehrk{display:inline-block}.dr-edb button{padding:4px 8px}}
@@ -1880,7 +1881,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612290545";
+const APP_VERSION="202612290615";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -3685,20 +3686,24 @@ const DR_ZU={mitglied_dazu:"als Mitglied eingetragen",mitglied_weg:"als Mitglied
 const DR_ZU_VON={mitglied_dazu:"eingetragen",mitglied_weg:"entfernt",ausnahme_dazu:"eingetragen",ausnahme_weg:"entfernt",raum_angelegt:"angelegt",raum_geaendert:"geändert",raum_archiviert:"archiviert",raum_wiederhergestellt:"wiederhergestellt",raum_geloescht:"gelöscht"};
 function drZuordTeile(z,l){const obj=x=>{try{const o=JSON.parse(x);return o&&typeof o==="object"?o:{}}catch(e){return{}}},n=obj(z.neu),a=obj(z.alt),r=drR(z.raum)||{},art=["Raum","Kategorie","Raum","Unterraum"][r.ebene||0],rn=id=>drR(id)?`„${drR(id).name}“`:"einem anderen Raum";
  if(/^(mitglied|ausnahme)_/.test(z.aktion))return[[`${drKonto(z.neu||z.alt)} ${DR_ZU[z.aktion]}`]];
- if(z.aktion==="raum_angelegt")return[[art+" angelegt",n.haupt?`Hauptverantwortliche Person: ${drKonto(n.haupt)}.`:""]];
+ if(z.aktion==="raum_angelegt")return[[art+" angelegt",n.haupt?`Hauptverantwortlich: ${drKonto(n.haupt)}.`:""]];
  if(z.aktion!=="raum_geaendert")return[[(DR_ZU[z.aktion]||z.aktion).replace(/^Raum/,art)]];
  const T=[],anders=k=>k in n&&String(n[k]??"")!==String(a[k]??"");
- /* Der Raum darüber wird nur genannt, wenn der Unterraum seither nicht verschoben wurde */
- const ober=r.ebene===3&&drR(r.eltern)&&!l.some(y=>y.raum===z.raum&&/"eltern_id"/.test(y.neu||""))?`vom Raum „${drR(r.eltern).name}“`:"vom Raum darüber";
- if(anders("haupt"))T.push(n.haupt?["Hauptverantwortliche Person: "+drKonto(n.haupt),a.haupt?`Vorher: ${drKonto(a.haupt)}.`:r.ebene===3?`Vorher galt die Person ${ober}.`:"Vorher war niemand eingetragen."]:["Hauptverantwortliche Person entfernt",`Vorher: ${drKonto(a.haupt)}.${r.ebene===3?` Jetzt gilt die Person ${ober}.`:""}`]);
+ if(anders("haupt"))T.push(n.haupt?[drKonto(n.haupt)+" ist hauptverantwortlich.",a.haupt?`Vorher: ${drKonto(a.haupt)}.`:""]:[drKonto(a.haupt)+" ist nicht mehr hauptverantwortlich."]);
  if(anders("name"))T.push([`Umbenannt in „${n.name}“`,a.name?`Vorher: „${a.name}“.`:""]);
  if(anders("eltern_id"))T.push([`Verschoben nach ${rn(n.eltern_id)}`,a.eltern_id?`Vorher in ${rn(a.eltern_id)}.`:""]);
  if(anders("nur_mitglieder"))T.push(+n.nur_mitglieder?["Nur noch für Mitglieder lesbar","Vorher für alle Lehrkräfte lesbar."]:["Für alle Lehrkräfte lesbar","Vorher nur für Mitglieder lesbar."]);
  if(anders("quelle"))T.push(n.quelle==="hand"?["Mitglieder werden von Hand eingetragen",a.quelle?`Vorher aus dem Stundenplan: ${drQuelleText(a)}.`:""]:["Mitglieder kommen aus dem Stundenplan",`Das sind ${drQuelleText(n)}.`]);
  if("auch_in" in n){const li=x=>{try{return JSON.parse(x||"[]")||[]}catch(e){return[]}},v=li(a.auch_in),w=li(n.auch_in),d=w.filter(x=>!v.includes(x)),g=v.filter(x=>!w.includes(x)&&x!==n.eltern_id);if(d.length)T.push([`Zusätzlich angezeigt in ${d.map(rn).join(", ")}`]);if(g.length)T.push([`Nicht mehr zusätzlich angezeigt in ${g.map(rn).join(", ")}`])}
  return T.length?T:[[art+" gespeichert, nichts geändert"]]}
-function drZuordHtml(l,mitRaum){return l.map(z=>{let alt={};try{alt=JSON.parse(z.alt)||{}}catch(e){}const T=drZuordTeile(z,l),nichts=/nichts geändert$/.test(T[0][0]);
- return `<li><div class="row"><span class="main">${T.map(([t,u])=>`<b style="display:block">${esc(t)}</b>${u?`<span class="sub" style="display:block">${esc(u)}</span>`:""}`).join("")}<span class="sub" style="display:block">${mitRaum?esc(z.name||alt.name||"gelöschter Raum")+" · ":""}${tm(z.zeit)}, ${fmtTime(z.zeit)} · ${z.k?`${nichts?"gespeichert":DR_ZU_VON[z.aktion]||"geändert"} von ${esc(drKonto(z.k))}`:"automatisch aus dem Stundenplan"}</span></span></div></li>`}).join("")||`<li class="empty">Noch keine Einträge.</li>`}
+/* Zu welchem Raum ein Eintrag gehört: Unterräume mit dem Raum davor */
+function drZuordOrt(z){const r=drR(z.raum);let alt={};try{alt=JSON.parse(z.alt)||{}}catch(e){}const nm=z.name||alt.name;if(!r)return z.name?z.name:nm?nm+" (gelöscht)":"Gelöschter Raum";const o=r.ebene===3&&drR(r.eltern);return(o?o.name+" › ":"")+r.name}
+/* Baustelle: Ort zuerst; gleiche Änderungen derselben Person innerhalb von zwei Minuten sind ein Eintrag zum Aufklappen (Christian, 29. 12. 2026) */
+function drZuordHtml(l,mitRaum){const G=[];l.forEach(z=>{const T=drZuordTeile(z,l),key=JSON.stringify([z.aktion,z.k,T]),g=mitRaum&&G.find(x=>x.key===key&&Math.abs(x.bis-z.zeit)<12e4);if(g){g.z.push(z);g.bis=z.zeit}else G.push({key,T,z:[z],bis:z.zeit})});
+ const viele=zz=>{const E=new Set(zz.map(z=>(drR(z.raum)||{}).ebene));return zz.length+" "+(E.size>1?"Räume und Unterräume":E.has(3)?"Unterräume":E.has(1)?"Kategorien":"Räume")};
+ return G.map(({T,z:zz})=>{const z=zz[0],nichts=/nichts geändert$/.test(T[0][0]),n=new Set(zz.map(x=>x.raum||x.name)).size;
+ const ort=!mitRaum?"":n>1?`<details class="dr-zug" data-dr-klapp="zug-${z.zeit}-${esc(z.raum||"")}"${DR.klapp["zug-"+z.zeit+"-"+(z.raum||"")]?" open":""}><summary><b>${viele(zz)}</b></summary><ul>${[...new Set(zz.map(drZuordOrt))].sort((a,b)=>a.localeCompare(b,"de")).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:`<b style="display:block">${esc(drZuordOrt(z))}</b>`;
+ return `<li><div class="row"><span class="main">${ort}${T.map(([t,u])=>`${mitRaum?`<span style="display:block">${esc(t)}</span>`:`<b style="display:block">${esc(t)}</b>`}${u?`<span class="sub" style="display:block">${esc(u)}</span>`:""}`).join("")}<span class="sub" style="display:block">${tm(z.zeit)}, ${fmtTime(z.zeit)} · ${z.k?`${nichts?"gespeichert":DR_ZU_VON[z.aktion]||"geändert"} von ${esc(drKonto(z.k))}`:"automatisch aus dem Stundenplan"}</span></span></div></li>`}).join("")||`<li class="empty">Noch keine Einträge.</li>`}
 
 /* Prototyp: gleiche Aufrufe wie am Server, alles nur im Speicher */
 async function drDemoApi(pfad,b){const d=DR.d,t=Date.now(),p=pfad.split("/");DR.demoS=DR.demoS||{};const f=k=>b instanceof FormData?b.get(k):b[k];const e=p[1]==="eintrag"?drE(p[2]):null;
