@@ -1883,7 +1883,7 @@ let NUR_SCHUELER=false;try{const q=new URLSearchParams(location.search);const ap
  if(q.has("alle")){sessionStorage.removeItem("mate-modus");localStorage.removeItem("mate-modus-app")}
  NUR_SCHUELER=sessionStorage.getItem("mate-modus")==="schueler"||(app&&localStorage.getItem("mate-modus-app")==="schueler")}catch(e){NUR_SCHUELER=new URLSearchParams(location.search).has("schueler")}
 
-const APP_VERSION="202612291030";
+const APP_VERSION="202612291100";
 function versionText(){return /^\d{12}$/.test(APP_VERSION)?`${APP_VERSION.slice(6,8)}.${APP_VERSION.slice(4,6)}.${APP_VERSION.slice(0,4)}, ${APP_VERSION.slice(8,10)}:${APP_VERSION.slice(10,12)}`:"Prototyp"}
 const DEMO_V=8,DEMO_KEY="mate-demo",FEEDBACK_MAIL="christian.pranz@edu.magwien.gv.at";
 let speicherOk=false,_saveT=null;
@@ -3777,10 +3777,12 @@ function bereichCfg(n){const x=(db.bereiche||{})[n];if(x&&typeof x==="object")re
 function istKAirgend(u){return !!u&&(Object.values(db.kv||{}).includes(u.id)||Object.values(db.cokv||{}).includes(u.id))}
 /* Kurse automatisch dabei: Admin, Aufgaben, Unterricht & Noten, Jahrgangs-IT */
 function kurseAuto(u){return !!u.admin||bereichFreiFuer("aufgaben",u)||bereichFreiFuer("noten",u)||jitKlassen(u).length>0}
+/* Admins haben das immer (Christian 29. 12. 2026); abwählbar bleiben Unterricht & Noten, Excel-Übernahme und „Klassentermine aller Klassen sehen“ */
+const ADMIN_IMMER=["kurse","aufgaben","datenraum","tschule","tklasse"];
 /* Rolle hat ein Recht immer (Christian 29. 12. 2026): Häkchen gesperrt mit Hinweis statt wirkungslos abwählbar */
-function rolleImmer(n,r){if(r==="admin"&&["kurse","tschule","tklasse"].includes(n))return "immer";if(n==="kurse"){const d=[["aufgaben","Aufgaben"],["noten","Unterricht & Noten"]].filter(([b])=>{const x=bereichCfg(b);return x.alle||x.rollen.includes(r)}).map(x=>"„"+x[1]+"“");if(d.length)return "automatisch durch "+d.join(" und ")}return ""}
+function rolleImmer(n,r){if(r==="admin"&&ADMIN_IMMER.includes(n))return "immer";if(n==="kurse"){const d=[["aufgaben","Aufgaben"],["noten","Unterricht & Noten"]].filter(([b])=>{const x=bereichCfg(b);return x.alle||x.rollen.includes(r)}).map(x=>"„"+x[1]+"“");if(d.length)return "automatisch durch "+d.join(" und ")}return ""}
 /* unabhängig von der Einstellung: Kurse (siehe oben), Terminrechte für Admins (29. 12. 2026) */
-function autoFrei(n,u){return n==="kurse"?kurseAuto(u):(n==="tschule"||n==="tklasse")&&!!u.admin}
+function autoFrei(n,u){return (!!u.admin&&ADMIN_IMMER.includes(n))||(n==="kurse"&&kurseAuto(u))}
 function bereichFreiFuer(n,u){if(!u||u.rolle==="s")return false;if(autoFrei(n,u))return true;const x=bereichCfg(n);return x.alle||x.konten.includes(u.id)||x.rollen.some(r=>r==="admin"?!!u.admin:r==="kadmin"?istKAirgend(u):funktionen(u).includes(r))}
 function bereichFrei(n){if(st.role==="schueler"||NUR_SCHUELER||!st.angemeldet)return false;if(BEREICHE_PFLICHT.includes(n))return true;if(window.MATE_SERVER){const z=db.bZugang||{};return n in z?!!z[n]:n==="noten"?!!db.nZugang:n!=="tschule"&&n!=="talle"}return bereichFreiFuer(n,T1)}
 /* Terminrechte (Christian 29. 12. 2026): über Admin → Benutzer → Rechte je Rolle und Person */
@@ -5039,7 +5041,7 @@ function vBereicheA(){if((st.bq||"").trim())return vBenutzer(st.bTab||"schueler"
  <section class="panel"><header><h2>Immer für alle</h2></header><div class="body"><p style="margin:0">Startseite und Termine (lesen) hat jede:r im Schulteam. Wer Termine anlegen darf, stellst du oben unter „Termine“ ein. Termine im eigenen Kurs legt jede Lehrkraft an. „Aufgaben“ und „Unterricht & Noten“ bringen „Kurse“ mit. Sonst setzt kein Bereich einen anderen voraus: Ohne „Aufgaben“ trägt man zum Beispiel Hausübungen in „Unterricht & Noten“ selbst ein.</p></div></section>`}
 document.addEventListener("change",e=>{const t=e.target;const n=t.dataset&&t.dataset.bfrei;if(!n||!istAdmin())return;const x=bereichCfg(n);const teil=t.dataset.bteil;
  if(teil==="wahl"){if(t.value==="alle")x.alle=true;else if(t.value==="niemand"){x.alle=false;x.rollen=[];x.konten=[]}else{x.alle=false;if(!x.rollen.length&&!x.konten.length)x.rollen=["admin"]}}else if(teil==="alle")x.alle=t.checked;else{const k=teil==="rolle"?"rollen":"konten";x[k]=x[k].filter(v=>v!==t.value);if(t.checked)x[k].push(t.value)}
- db.bereiche={...(db.bereiche||{}),[n]:x};nSpeichern();const fk=FUNK_FREI.some(b=>b[0]===n);const t2=([...BEREICHE_FREI,...FUNK_FREI].find(b=>b[0]===n)||[])[1]||n;const w=fk?"die Funktion":"den Bereich";toast(x.alle?`Das ganze Schulteam ${fk?"hat":"sieht"} jetzt ${w} „${t2}“.`:!x.rollen.length&&!x.konten.length?(n==="tschule"||n==="tklasse"?`„${t2}“ haben jetzt nur noch Admins${n==="tklasse"?" und das KV-Team für die eigene Klasse":""}.`:n==="kurse"?"„Kurse“ haben jetzt nur noch Admins und alle, die sie automatisch bekommen.":`Niemand ${fk?"hat":"sieht"} jetzt ${w} „${t2}“.`):`Freigabe für „${t2}“ gespeichert.`);render()});
+ db.bereiche={...(db.bereiche||{}),[n]:x};nSpeichern();const fk=FUNK_FREI.some(b=>b[0]===n);const t2=([...BEREICHE_FREI,...FUNK_FREI].find(b=>b[0]===n)||[])[1]||n;const w=fk?"die Funktion":"den Bereich";toast(x.alle?`Das ganze Schulteam ${fk?"hat":"sieht"} jetzt ${w} „${t2}“.`:!x.rollen.length&&!x.konten.length?(n==="tschule"||n==="tklasse"?`„${t2}“ haben jetzt nur noch Admins${n==="tklasse"?" und das KV-Team für die eigene Klasse":""}.`:n==="kurse"?"„Kurse“ haben jetzt nur noch Admins und alle, die sie automatisch bekommen.":ADMIN_IMMER.includes(n)?`Den Bereich „${t2}“ sehen jetzt nur noch Admins.`:`Niemand ${fk?"hat":"sieht"} jetzt ${w} „${t2}“.`):`Freigabe für „${t2}“ gespeichert.`);render()});
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener("click",e=>{const kl=e.target.closest&&e.target.closest("a[data-ku-link]");if(st.bmenu&&!(e.target.closest&&e.target.closest(".bwrap"))){st.bmenu=false;renderChrome()}if(st.tfmenu&&!(e.target.closest&&e.target.closest(".tfwrap"))){st.tfmenu=false;render()}if(kl){unterlageGesehen(K(kl.dataset.kuLink),kl.dataset.uid);demoSpeichern();setTimeout(render,50);return}const t=e.target.closest("button,[data-close],label,tr.clickrow");if(!t)return;
