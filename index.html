@@ -525,7 +525,7 @@ details.warum>div>.fmt>*:first-child{margin-top:0}details.warum>div>.fmt>*:last-
 .dr-filter{align-items:center;margin-bottom:12px}.dr-suche{flex:1;min-width:200px;margin:0}.dr-fuss>.btn{width:auto!important;flex:0 0 auto!important;display:inline-flex}
 .row.dr-unter{padding-left:42px}.dr-mitu{display:flex;align-items:stretch}.dr-mitu>.row.click{border-top:0;flex:1 1 auto;width:auto;min-width:0}.dr-auf{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 18px 0 10px;border:0;background:none;color:var(--blue-ink);font:inherit;font-size:var(--fs-s);cursor:pointer;white-space:nowrap}@media (hover:hover){.dr-auf:hover{background:var(--sunk)}}@media (max-width:640px){.dr-mitu{display:block}.dr-mitu>.row.click{width:100%;padding-bottom:0}.dr-auf{min-height:44px;width:100%;padding:0 14px 0 44px}}.row.dr-unter svg{width:16px;height:16px;color:var(--muted)}
 .dr-fuss{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;padding:10px 18px;border-top:1px solid var(--line)}
-.dr-wer{margin:0 0 14px}.dr-wer ul{list-style:none;margin:0;padding:0}.dr-wer li{padding:9px 0;border-bottom:1px solid var(--line)}.dr-wer li:first-child{padding-top:2px}.dr-wer li p{margin:2px 0 0;color:var(--text)}.dr-wer li p.wer{color:var(--muted)}.dr-wer .tag{margin-left:6px;white-space:nowrap;display:inline-block}.dr-wer .fuss{margin:9px 0 0;color:var(--text)}
+.dr-wer{margin:0 0 14px}.dr-wer ul{list-style:none;margin:0;padding:0}.dr-wer li{padding:9px 0;border-bottom:1px solid var(--line)}.dr-wer li:first-child{padding-top:2px}.dr-wer li p{margin:2px 0 0;color:var(--text)}.dr-wer li p.wer{color:var(--muted)}.dr-wer h3{margin:14px 0 6px;font-size:var(--fs-s);color:var(--muted)}.dr-wer .du{margin:0;font-weight:600}.dr-wer li:last-child{border-bottom:0}.dr-wer .fuss{margin:9px 0 0;color:var(--text)}
 details.warum.dr-wer>div{background:var(--surface);color:var(--text);border:1px solid var(--line);padding:12px 14px;max-width:640px}
 .dr-pdf{width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff}
 .dr-warten{display:flex;gap:12px;align-items:flex-start;padding:18px 4px;min-height:120px}.dr-spin{flex:0 0 22px;width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:drspin 1s linear infinite;margin-top:2px}@keyframes drspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.dr-spin{animation-duration:3s}}.dr-bild{max-width:100%;border-radius:8px;border:1px solid var(--line);background:#fff}
@@ -3207,18 +3207,25 @@ function drKlappOffen(k,std){const x=drKlappAlle()[T1.id]||{};return k in x?!!x[
 function drKlappMerken(k,offen){try{const x=drKlappAlle();x[T1.id]={...(x[T1.id]||{}),[k]:offen?1:0};localStorage.setItem("mate-dr-klapp",JSON.stringify(x))}catch(e){}}
 
 /* Seite „Räume“: je Kategorie ein aufklappbares Panel, Zeigen: Meine Räume / Alle Räume, Suche */
-/* Wer darf was: jede Stufe darf alles von der Stufe darüber mit (Rechte wie am Server, dr_darf_* und dr_ist_*). Namen aus konten.fn */
-function drWerDarfWas(){const d=DR.d,ich=T1.id,akt=d.raeume.filter(r=>r.ebene>1&&r.status==="aktiv"),h=akt.filter(r=>r.haupt===ich).length,m=akt.filter(r=>r.haupt!==ich&&drMitglied(r)).length,zr=n=>n===1?"in 1 Raum":`in ${n} Räumen`;
- const namen=f=>drPersonen().filter(k=>f((k.fn||[]))).map(k=>esc(k.vn+" "+k.nn)).join(", ");
- const dir=namen(f=>f.includes("dir")),adm=namen(f=>f.includes("admin")),verw=namen(f=>f.includes("verw")&&!f.includes("dir")&&!f.includes("admin"));
- const z=(titel,darf,wer,du)=>`<li><b>${titel}</b>${du?`<span class="tag">${du}</span>`:""}<p>${darf}</p>${wer?`<p class="wer">${wer}</p>`:""}</li>`;
- return `<details class="warum dr-wer" data-dr-klapp="wer"${DR.klapp.wer?" open":""}><summary>Wer darf was?</summary><div><ul>
- ${z("Alle im Datenraum","Räume und Unterlagen lesen","Ausnahme: Räume „nur für Mitglieder“",!h&&!m&&!d.ich.verwaltung?"Du":"")}
- ${z("Mitglieder eines Raums","+ Unterlagen hochladen, ändern und archivieren","Wer dabei ist, steht im Raum unter „Wer ist dabei“.",m?"Du, "+zr(m):"")}
- ${z("Hauptverantwortliche eines Raums","+ Unterräume anlegen, ändern und löschen<br>+ Mitglieder eintragen (außer sie kommen aus dem Stundenplan)","Der Name steht in der Liste beim Raum.",h?"Du, "+zr(h):"")}
- ${z("Verwaltung","+ Räume anlegen, ändern und löschen<br>+ alles von oben, in jedem Raum",verw||"noch niemand",d.ich.verwaltung&&!d.ich.direktion?"Du":"")}
- ${z("Direktion und Admins","+ Kategorien anlegen, ändern und löschen",[dir&&"Direktion: "+dir,adm&&"Admins: "+adm].filter(Boolean).join("<br>"),d.ich.direktion?"Du":"")}
- </ul><p class="fuss">Löschen geht nur, wenn nichts mehr drin ist. Sonst wird archiviert.</p><p class="fuss"><b>An wen wende ich mich?</b> Zu einem Raum an die hauptverantwortliche Person, sonst an Verwaltung oder Direktion.</p></div></details>`}
+/* Wer darf was: nach Sache geordnet, jede Zeile nennt alle Berechtigten (Rechte wie am Server, dr_darf_* und dr_ist_*). Namen aus konten.fn */
+function drWerDarfWas(){const d=DR.d,ich=T1.id,akt=d.raeume.filter(r=>r.ebene>1&&r.status==="aktiv"),h=akt.filter(r=>r.haupt===ich).length,m=akt.filter(r=>r.haupt!==ich&&drMitglied(r)).length,zr=n=>n===1?"1 Raum":`${n} Räume`;
+ const namen=f=>drPersonen().filter(k=>f(k.fn||[])).map(k=>esc(k.vn+" "+k.nn)).join(", ")||"noch niemand";
+ const du=d.ich.direktion?"Du darfst alles.":d.ich.verwaltung?"Du darfst alles außer Kategorien anlegen, ändern und löschen.":h||m?`Du bist ${[h?`für ${zr(h)} hauptverantwortlich`:"",m?`in ${m===1?"1 Raum":m+" Räumen"} Mitglied`:""].filter(Boolean).join(" und ")}. Alles andere kannst du lesen.`:"Du kannst lesen. Mitglied bist du noch in keinem Raum.";
+ const z=(was,wer,hin)=>`<li><b>${was}</b><p>${wer}</p>${hin?`<p class="wer">${hin}</p>`:""}</li>`;
+ return `<details class="warum dr-wer" data-dr-klapp="wer"${DR.klapp.wer?" open":""}><summary>Wer darf was?</summary><div><p class="du">${du}</p><h3>Anlegen, ändern, löschen</h3><ul>
+ ${z("Kategorien","Direktion, Admins")}
+ ${z("Räume","Direktion, Verwaltung, Admins")}
+ ${z("Unterräume","Direktion, Verwaltung, Admins und wer für den Raum hauptverantwortlich ist")}
+ </ul><h3>Im Raum</h3><ul>
+ ${z("Mitglieder eintragen","Direktion, Verwaltung, Admins und wer für den Raum hauptverantwortlich ist","Kommen die Mitglieder aus dem Stundenplan: nur Direktion, Verwaltung und Admins.")}
+ ${z("Unterlagen hochladen und ändern","Mitglieder und Hauptverantwortliche des Raums, Direktion, Verwaltung, Admins")}
+ ${z("Lesen","Alle, die den Datenraum haben","Ausnahme: Räume „nur für Mitglieder“.")}
+ </ul><h3>Wer ist das?</h3><ul>
+ ${z("Hauptverantwortliche","Der Name steht in der Liste beim Raum.")}
+ ${z("Direktion",namen(f=>f.includes("dir")))}
+ ${z("Verwaltung",namen(f=>f.includes("verw")))}
+ ${z("Admins",namen(f=>f.includes("admin")))}
+ </ul><p class="fuss">Löschen geht nur, wenn nichts mehr drin ist. Räume mit Inhalt werden archiviert.</p></div></details>`}
 function vDatenraum(){const s=drStand();if(s)return `<div class="head"><div><h1>Räume</h1></div></div>`+s;const d=DR.d,q=DR.suche.trim().toLowerCase();
  if(!WAHL_SET.drzeigen)WAHL_SET.drzeigen=v=>{DR.zeigen=v};
  const handy=matchMedia("(max-width:820px)").matches;
