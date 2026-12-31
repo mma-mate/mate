@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Misst auf allen Seiten den Abstand zwischen den Blöcken (Handy und Computer) und vergleicht mit BAUSTEINE.md.
+/* Misst auf allen Seiten den Abstand zwischen den Blöcken (Handy, Tablet und Computer) und vergleicht mit BAUSTEINE.md.
    node werkzeuge/abstaende-pruefen.js   (braucht Playwright) */
 const pfad = require("path");
 let pw; try { pw = require("playwright"); } catch (e) { pw = require("/opt/node-tools/node_modules/playwright"); }
@@ -24,6 +24,7 @@ function messen() {
   for (const g of w ? w.querySelectorAll(":scope>.grid2,.abg-zwei>.grid2,:scope>form.f") : []) {
     let o = null;
     for (const e of g.children) { const b = e.getBoundingClientRect(); if (!b.height) continue; const k = /panel/.test(e.className); if (o && k && b.top >= o.bottom - 1) aus.push(["Kasten", "Kasten in " + nm(g), Math.round(b.top - o.bottom)]); o = k ? b : null; }
+    const h = g.querySelector(":scope>.pfh+.actions"); if (h) aus.push(["p.pfh", "div.actions", Math.round(h.getBoundingClientRect().top - h.previousElementSibling.getBoundingClientRect().bottom)]);
   }
   for (const e of w ? w.children : []) {
     const b = e.getBoundingClientRect();
@@ -83,8 +84,8 @@ function ansichten(r) {
 
 (async () => {
   const b = await pw.chromium.launch(), falsch = {}; let n = 0;
-  await Promise.all([390, 1280].flatMap((breite) => ["schueler", "lehrkraft", "admin"].map(async (r) => {
-    const p = await (await b.newContext({ viewport: { width: breite, height: 900 } })).newPage();
+  await Promise.all([390, 700, 1280].flatMap((breite) => ["schueler", "lehrkraft", "admin"].map(async (r) => {
+    const p = await (await b.newContext({ viewport: { width: breite, height: 900 }, hasTouch: breite < 821, isMobile: breite < 821 })).newPage();
     p.on("pageerror", (e) => { falsch["Skriptfehler " + e.message.slice(0, 100)] = [r]; });
     await p.clock.install({ time: new Date("2026-12-16T10:00:00") });
     await p.addInitScript(() => { localStorage.setItem("mate-intro", "1"); localStorage.setItem("mate-menuhint", "1"); });

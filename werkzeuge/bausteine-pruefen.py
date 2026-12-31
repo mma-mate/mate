@@ -19,8 +19,10 @@ def ohne_kommentare(t):
 REGELN = [
     ("Feste Formatierung style=\"…\"", r"style=\\?[\"'][^\"'$]*[\"']", 0, "Hilfsklasse u-… oder Baustein"),
     ("Berechnete Formatierung style=\"${…}\"", r"style=[\"'][^\"']*\$", 13, "nur für berechnete Werte wie Balkenlänge oder Kursfarbe"),
-    ("Fester Teil in berechneter Formatierung", r"style=\\?[\"'](?=(?:[^\"'$]|\$\{[^}]*\})*\$\{)(?:(?:[^\"'$;]|\$\{[^}]*\})*;)*[a-z-]+:[^\"'$;]+[;\"']", 0, "feste Eigenschaften in eine Klasse, nur Berechnetes in style"),
-    ("Feste Formatierung im Skript", r"\.style\.(?:margin|padding|color|background|font|gap|border)\w*\s*=\s*[\"'][^\"']+[\"']", 0, "Hilfsklasse u-…"),
+    ("Fester Teil in berechneter Formatierung", r"style=\\?[\"'](?=(?:[^\"'$]|\$\{[^}]*\})*\$\{)(?:(?:[^\"'$;]|\$\{[^}]*\})*;)*\s*[a-z-]+\s*:[^\"'$;]+[;\"']", 0, "feste Eigenschaften in eine Klasse, nur Berechnetes in style"),
+    ("Feste Formatierung im Skript", r"\.style\.(?:margin|padding|color|background|font|gap|border)\w*\s*=\s*[\"'`][^\"'`$]+[\"'`]", 0, "Hilfsklasse u-…"),
+    ("Formatierung im Skript über cssText oder setAttribute", r"\.style\.cssText|setAttribute\(\s*[\"'`]style|\.style\.setProperty\(\s*[\"'`](?!--)", 1, "Hilfsklasse u-…"),
+    ("Feste Formatierung ohne Anführungszeichen", r"<[a-z][^<>]*\sstyle=[a-z-]+:", 0, "Hilfsklasse u-…"),
     ("Überschrift über Kästen von Hand", r'<h2 class="gruppe"', 1, "gruppe()"),
     ("Kastenkopf von Hand", r"<header[^>`]*><h2", 1, "kastenKopf()"),
     ("Kastenkopf zum Aufklappen von Hand", r"<summary[^>`]*><h2", 3, "klappKopf()"),

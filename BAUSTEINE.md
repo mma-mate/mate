@@ -27,7 +27,7 @@ Stehen nur an einer Stelle im CSS („Abstände zwischen den Blöcken“ in `ind
 
 Im Kasten beginnen Titel, Text, Zeilen, Tabellen und Knöpfe an derselben Kante: immer `var(--innen)` (Computer 18, Handy 14), nie eine eigene Zahl. Knöpfe und Felder haben zu jeder Linie mindestens 8 Abstand. Auch das misst `abstaende-pruefen.js`.
 
-Im Fenster stehen alle Teile 16 auseinander (`.modal` macht das selbst), 8 nur zwischen Titel und Text (`u-mt-eng`). Knöpfe, Pillen und Felder stehen überall mindestens 8 auseinander, nur die Leiste zum Formatieren und das Klassenraster sind enger. Das misst `node werkzeuge/fenster-pruefen.js`: Es klickt auf allen Seiten die Knöpfe an und prüft jedes Fenster (etwa eine Minute, auch vor jedem Commit).
+Im Fenster stehen alle Teile 16 auseinander (`.modal` macht das selbst), 8 nur zwischen Titel und Text (`u-mt-eng`). Knöpfe, Pillen und Felder stehen überall mindestens 8 auseinander, nur die Leisten zum Formatieren (Text und Datenraum-Seite) und das Klassenraster sind enger. Das misst `node werkzeuge/fenster-pruefen.js`: Es klickt auf allen Seiten die Knöpfe an und prüft jedes Fenster, auch Fenster in Fenstern, am Handy und am Computer (etwa eine Minute, auch vor jedem Commit).
 
 ## Kasten
 | Baustein | Wofür | Regel |
