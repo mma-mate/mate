@@ -12,13 +12,15 @@ dateien = [pathlib.Path(x) for x in sys.argv[1:]] or [d for d in (haupt, hier.pa
 
 def ohne_kommentare(t):
     """Kommentare zählen nicht (Länge bleibt, damit die Zeilennummern stimmen)"""
-    return re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m[0]), t, flags=re.S)
+    return re.sub(r"(?<![\w\"'=/])/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m[0]), t, flags=re.S)
 
 
 # (Name, Muster, erlaubte Anzahl = der Baustein selbst oder eine begründete Ausnahme, was stattdessen)
 REGELN = [
     ("Feste Formatierung style=\"…\"", r"style=\\?[\"'][^\"'$]*[\"']", 0, "Hilfsklasse u-… oder Baustein"),
     ("Berechnete Formatierung style=\"${…}\"", r"style=[\"'][^\"']*\$", 13, "nur für berechnete Werte wie Balkenlänge oder Kursfarbe"),
+    ("Fester Teil in berechneter Formatierung", r"style=\\?[\"'](?=(?:[^\"'$]|\$\{[^}]*\})*\$\{)(?:(?:[^\"'$;]|\$\{[^}]*\})*;)*[a-z-]+:[^\"'$;]+[;\"']", 0, "feste Eigenschaften in eine Klasse, nur Berechnetes in style"),
+    ("Feste Formatierung im Skript", r"\.style\.(?:margin|padding|color|background|font|gap|border)\w*\s*=\s*[\"'][^\"']+[\"']", 0, "Hilfsklasse u-…"),
     ("Überschrift über Kästen von Hand", r'<h2 class="gruppe"', 1, "gruppe()"),
     ("Kastenkopf von Hand", r"<header[^>`]*><h2", 1, "kastenKopf()"),
     ("Kastenkopf zum Aufklappen von Hand", r"<summary[^>`]*><h2", 3, "klappKopf()"),

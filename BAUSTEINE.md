@@ -20,7 +20,7 @@ Stehen nur an einer Stelle im CSS („Abstände zwischen den Blöcken“ in `ind
 
 | Abstand | Wann |
 |---|---|
-| 24 | zwischen zwei Blöcken, auch nach Kopf und Reitern |
+| 24 | zwischen zwei Blöcken, auch nach Kopf und Reitern und zwischen Kästen in Spalten (`.grid2`) und Formularen |
 | 16 | von Text, Filter, Umschalter, Suche oder Überschrift zum Block, zu dem sie gehören |
 | 8 | zwischen zwei Texten (auch „Änderungen werden sofort gespeichert.“), nach dem Zurück-Link |
 | 32 | vor einer Überschrift über mehreren Kästen |
@@ -61,4 +61,4 @@ Gefüllt ist nur der Knopf, der etwas abschließt (Speichern, Senden, Anlegen im
 ## Formatierung
 Hilfsklassen `u-…` statt `style="…"`. Sie stehen am Ende des CSS in `index.html`. Abstände nur 4, 8, 12, 16 (`u-mt8`, `u-mb12`, `u-pt8`), häufig: `u-grau`, `u-klein`, `u-rot`, `u-fett`, `u-reihe`, `u-neben`, `u-stapel`, `u-linie`, `u-liste`, `u-bild`, `u-mini`, `u-blass`, `u-zahl`. `style="…"` nur für berechnete Werte (Balkenlänge, Kursfarbe, Seitenverhältnis). Größen, Farben und Ecken nur aus den Variablen in `:root`.
 
-Die Regeln gelten auch für Code außerhalb von `index.html`, der Seiten ergänzt. Solcher Code sucht Stellen nie über Klassen oder `style`, sondern über Überschriften oder IDs. Die Prüfung nimmt weitere Dateien als Angabe an.
+Die Regeln gelten auch für Code außerhalb von `index.html`, der Seiten ergänzt. Solcher Code sucht Stellen nie über Klassen oder `style`, sondern über Überschriften oder IDs. Die Prüfung nimmt weitere Dateien als Angabe an. Ändert sich `mate-server.js`, muss beim Einspielen auch die Nummer `?v=` dahinter hochgezählt werden.
