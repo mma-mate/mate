@@ -19,6 +19,7 @@ Vor jedem Commit: `python3 werkzeuge/bausteine-pruefen.py`. Meldet jede Stelle, 
 |---|---|---|
 | `kastenKopf(titel, rechts, {zahl})` | Kopf eines Kastens | Titel ohne Zahl, graue Zahl rechts, Farbe nur bei „zu tun“ oder „neu“, Knöpfe klein |
 | `klappKopf(titel, rechts, {zahl})` | aufklappbarer Kasten | wie oben |
+| `gruppe(titel)` | Überschrift über mehreren Kästen | nur wenn Kästen zusammengehören |
 | `zaehler(n, farbe)`, `kopfZahl(n)` | Zahlen | 0 wird nicht gezeigt |
 
 ## Formular
@@ -46,4 +47,6 @@ Gefüllt ist nur der Knopf, der etwas abschließt (Speichern, Senden, Anlegen im
 - Nachname zuerst nur in Listen, die nach Namen sortiert sind
 
 ## Formatierung
-Hilfsklassen `u-…` statt `style="…"`: Abstände nur 4, 8, 12, 16 (`u-mt8`, `u-mb12`), dazu `u-grau`, `u-klein`, `u-rot`, `u-fett`, `u-reihe`, `u-neben`, `u-stapel`, `u-linie`, `u-liste`, `u-bild`, `u-mini`. Größen, Farben und Ecken nur aus den Variablen in `:root`.
+Hilfsklassen `u-…` statt `style="…"`. Sie stehen am Ende des CSS in `index.html`. Abstände nur 4, 8, 12, 16 (`u-mt8`, `u-mb12`, `u-pt8`), häufig: `u-grau`, `u-klein`, `u-rot`, `u-fett`, `u-reihe`, `u-neben`, `u-stapel`, `u-linie`, `u-liste`, `u-bild`, `u-mini`, `u-blass`, `u-zahl`. `style="…"` nur für berechnete Werte (Balkenlänge, Kursfarbe, Seitenverhältnis). Größen, Farben und Ecken nur aus den Variablen in `:root`.
+
+Die Regeln gelten auch für Code außerhalb von `index.html`, der Seiten ergänzt. Solcher Code sucht Stellen nie über Klassen oder `style`, sondern über Überschriften oder IDs. Die Prüfung nimmt weitere Dateien als Angabe an.

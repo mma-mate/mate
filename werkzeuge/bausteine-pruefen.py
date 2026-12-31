@@ -4,14 +4,22 @@
 Endet mit Fehler, sobald eine Stelle ohne Baustein dazukommt."""
 import re, sys, pathlib
 
-datei = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).parent.parent / "index.html"
-s = datei.read_text(encoding="utf8")
-# Kommentare zählen nicht (Länge bleibt, damit die Zeilennummern stimmen)
-o = re.sub(r"(?m)/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m[0]), s, flags=re.S)
+hier = pathlib.Path(__file__).resolve().parent.parent
+haupt = hier / "index.html"
+# ohne Angabe: die App und, falls daneben ausgecheckt, das Skript vom Server
+dateien = [pathlib.Path(x) for x in sys.argv[1:]] or [d for d in (haupt, hier.parent / "mate-server/public/mate-server.js") if d.exists()]
+
+
+def ohne_kommentare(t):
+    """Kommentare zählen nicht (Länge bleibt, damit die Zeilennummern stimmen)"""
+    return re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m[0]), t, flags=re.S)
+
 
 # (Name, Muster, erlaubte Anzahl = der Baustein selbst oder eine begründete Ausnahme, was stattdessen)
 REGELN = [
-    ("Eigene Formatierung style=\"…\"", r'style="', 106, "Hilfsklasse u-… oder Baustein"),
+    ("Feste Formatierung style=\"…\"", r"style=[\"'][^\"'$]*[\"']", 0, "Hilfsklasse u-… oder Baustein"),
+    ("Berechnete Formatierung style=\"${…}\"", r"style=[\"'][^\"']*\$", 13, "nur für berechnete Werte wie Balkenlänge oder Kursfarbe"),
+    ("Überschrift über Kästen von Hand", r'<h2 class="gruppe"', 1, "gruppe()"),
     ("Kastenkopf von Hand", r"<header[^>`]*><h2", 1, "kastenKopf()"),
     ("Kastenkopf zum Aufklappen von Hand", r"<summary[^>`]*><h2", 3, "klappKopf()"),
     ("Seitenkopf von Hand", r'<div class="head[ "$]', 1, "seitenKopf()"),
@@ -28,13 +36,29 @@ REGELN = [
     ("SuS im Text", r"\bSuS\b(?!-Doku)", 0, "Kinder oder Schüler·innen"),
     ("Co-KV im Text", r"\bCo-KV\b", 3, "Co-Klassenvorstand"),
 ]
+# Aktionsnamen (data-act), die nur so aussehen wie Hilfsklassen
+ERLAUBTE_NAMEN = {"u-edit", "u-import", "u-kopie", "u-runter", "u-weg", "u-weg-ok"}
+
 fehler = 0
-for name, muster, erlaubt, statt in REGELN:
-    z = [o.count("\n", 0, m.start()) + 1 for m in re.finditer(muster, o)]
-    if len(z) > erlaubt:
+for datei in dateien:
+    o = ohne_kommentare(datei.read_text(encoding="utf8"))
+    app = datei.name == "index.html"
+    for name, muster, erlaubt, statt in REGELN:
+        if not app:
+            erlaubt = 0  # die Bausteine selbst stehen nur in index.html
+        z = [o.count("\n", 0, m.start()) + 1 for m in re.finditer(muster, o)]
+        if len(z) > erlaubt:
+            fehler += 1
+            print(f"FEHLT  {datei.name}, {name}: {len(z)} statt höchstens {erlaubt}. Verwende: {statt}. Zeilen: {', '.join(map(str, z[:60]))}")
+        elif len(z) < erlaubt:
+            print(f"Hinweis  {name}: nur noch {len(z)}, erlaubte Anzahl von {erlaubt} auf {len(z)} senken.")
+    # Jede verwendete Hilfsklasse muss es geben
+    stil = haupt.read_text(encoding="utf8").split("</style>")
+    da = set(re.findall(r"\.(u-[a-z0-9-]+)", "".join(stil[:-1])))
+    benutzt = {k for m in re.finditer(r"class=[\"'][^<>]*?[\"']|[\"' ](?:u-[a-z0-9-]+ ?)+[\"']", o) for k in re.findall(r"(?<![\w-])u-[a-z0-9-]*[a-z0-9]", m[0])}
+    unbekannt = sorted(k for k in benutzt - da if k not in ERLAUBTE_NAMEN)
+    if unbekannt:
         fehler += 1
-        print(f"FEHLT  {name}: {len(z)} statt höchstens {erlaubt}. Verwende: {statt}. Zeilen: {', '.join(map(str, z[:60]))}")
-    elif len(z) < erlaubt:
-        print(f"Hinweis  {name}: nur noch {len(z)}, erlaubte Anzahl von {erlaubt} auf {len(z)} senken.")
-print("Alles aus Bausteinen gebaut." if not fehler else f"{fehler} Regeln verletzt.")
+        print(f"FEHLT  {datei.name}, Hilfsklassen ohne Regel im CSS: {', '.join(unbekannt)}")
+print(f"Alles aus Bausteinen gebaut ({', '.join(d.name for d in dateien)})." if not fehler else f"{fehler} Regeln verletzt.")
 sys.exit(1 if fehler else 0)
