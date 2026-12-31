@@ -34,6 +34,35 @@ function messen() {
   return aus;
 }
 
+/* Im Kasten: Knöpfe und Felder brauchen Luft zu jeder Linie, alle Inhalte beginnen an derselben Kante (--innen) */
+function imKasten() {
+  const aus = new Set(), soll = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--innen"));
+  const nm = (e) => e.tagName.toLowerCase() + [...e.classList].filter((c) => !c.startsWith("u-")).map((c) => "." + c).join("");
+  const da = (e) => { const b = e.getBoundingClientRect(); return b.height > 2 && b.width > 2 && e.checkVisibility({ checkVisibilityCSS: true, opacityProperty: true }); };
+  for (const P of document.querySelectorAll("main .panel")) {
+    const p = P.getBoundingClientRect(); if (P.parentElement.closest(".panel") || !p.height || p.width < 200) continue;
+    const alle = [...P.querySelectorAll("*")].filter(da), linien = [[p.top, "Kastenrand"], [p.bottom, "Kastenrand"]];
+    for (const e of alle) {
+      const b = e.getBoundingClientRect(), c = getComputedStyle(e); if (b.width < p.width * 0.93) continue;
+      const strich = (s) => parseFloat(c[`border${s}Width`]) >= 1 && c[`border${s}Style`] !== "none" && !/, 0\)$/.test(c[`border${s}Color`]);
+      if (strich("Top")) linien.push([b.top, "Linie über " + nm(e)]); if (strich("Bottom")) linien.push([b.bottom, "Linie unter " + nm(e)]);
+    }
+    for (const e of alle) {
+      if (!e.matches("button,.btn,input,select,textarea,.chip,img,.kicon,.avatar") || !(parseFloat(getComputedStyle(e).borderTopWidth) >= 1 || e.matches("img,.kicon,.avatar"))) continue;
+      const b = e.getBoundingClientRect(); if (b.width > p.width * 0.93 || (e.closest("table") && innerWidth > 820)) continue;
+      for (const [y, n] of linien) { const d = y <= b.top + 1 ? b.top - y : y >= b.bottom - 1 ? y - b.bottom : 0; if (d < 7) aus.add(`${nm(e)} in ${nm(e.parentElement)}: nur ${Math.round(d)} bis zu „${n}“`); }
+    }
+    for (const t of P.querySelectorAll(":scope>*,:scope>ul>li>*,:scope>.tablewrap tr")) {
+      if (!da(t) || t.matches(".sp-woche")) continue;
+      const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let links = Infinity, n;
+      while ((n = w.nextNode())) { if (!n.data.trim() || !da(n.parentElement)) continue; const g = document.createRange(); g.selectNodeContents(n); links = Math.min(links, g.getBoundingClientRect().left); }
+      for (const k of t.querySelectorAll("button,.btn,input,img,.avatar,.kicon")) { const b = k.getBoundingClientRect(); if (da(k) && b.width < p.width * 0.93) links = Math.min(links, b.left); }
+      const d = Math.round(links - p.left - P.clientLeft); if (d > 0 && d < soll - 1) aus.add(`${nm(t)}: linke Kante ${d} statt ${soll}`);
+    }
+  }
+  return [...aus];
+}
+
 function ansichten(r) {
   anmeldenAls(r === "schueler" ? ME_S : T1, r === "schueler" ? "schueler" : "lehrkraft");
   if (r === "admin") st.role = "admin";
@@ -69,6 +98,7 @@ function ansichten(r) {
       /* Kommt statt der Seite nur die Startseite, wäre sie gar nicht geprüft */
       const inhalt = await p.evaluate(() => document.querySelector("main .wrap").textContent);
       if (v === "start" && !pp.als) start = inhalt; else if (inhalt === start) (falsch[`Seite „${v}“ zeigt nur die Startseite`] ||= []).push(r);
+      for (const f of await p.evaluate(imKasten)) (falsch[f] ||= []).push(`${r} ${v} Reiter ${t + 1}, ${breite} px`);
       for (const [x, y, d] of await p.evaluate(messen)) { const s = soll(x, y); if (Math.abs(d - s) > 1) (falsch[`${x} → ${y}: ${d} statt ${s}`] ||= []).push(`${r} ${v} Reiter ${t + 1}, ${breite} px`); }
       if (t + 1 >= reiter) break;
     }

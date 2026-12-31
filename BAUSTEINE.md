@@ -25,6 +25,8 @@ Stehen nur an einer Stelle im CSS („Abstände zwischen den Blöcken“ in `ind
 | 8 | zwischen zwei Texten (auch „Änderungen werden sofort gespeichert.“), nach dem Zurück-Link |
 | 32 | vor einer Überschrift über mehreren Kästen |
 
+Im Kasten beginnen Titel, Text, Zeilen, Tabellen und Knöpfe an derselben Kante: immer `var(--innen)` (Computer 18, Handy 14), nie eine eigene Zahl. Knöpfe und Felder haben zu jeder Linie mindestens 8 Abstand. Auch das misst `abstaende-pruefen.js`.
+
 ## Kasten
 | Baustein | Wofür | Regel |
 |---|---|---|
