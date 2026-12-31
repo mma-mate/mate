@@ -3,6 +3,7 @@
 Jede Seite wird aus diesen Bausteinen gebaut, nie frei im Code der Seite. Eine Abweichung gibt es nur, wenn kein Baustein passt; dann zuerst überlegen, ob der Baustein erweitert werden soll. Alle stehen in `index.html` vor `function render()`, wenn nichts anderes dabeisteht.
 
 Vor jedem Commit: `python3 werkzeuge/bausteine-pruefen.py`. Meldet jede Stelle, die ohne Baustein dazugekommen ist. Die erlaubten Anzahlen dort nur senken, nie ohne Grund erhöhen.
+Danach: `node werkzeuge/abstaende-pruefen.js`. Misst auf allen Seiten (Kinder, Schulteam, Admin; Handy und Computer) die Abstände zwischen den Blöcken. Es muss „Alle Abstände passen“ kommen. Neue Seiten dort in `ansichten()` eintragen.
 
 ## Seite
 | Baustein | Wofür | Regel |
@@ -14,12 +15,23 @@ Vor jedem Commit: `python3 werkzeuge/bausteine-pruefen.py`. Meldet jede Stelle, 
 | `nInfo(titel, text)`, `warum()`, `chint()` | aufklappbare Erklärung | Titel sagt, worum es geht |
 | `SOFORT` | Einstellungen ohne Speichern-Knopf | graue Zeile oben, jede Änderung meldet „Gespeichert.“ |
 
+## Abstände zwischen den Blöcken einer Seite
+Stehen nur an einer Stelle im CSS („Abstände zwischen den Blöcken“ in `index.html`). Eigene Außenabstände eines Blocks (`u-mb…`, `margin`) gelten auf dieser Ebene nicht.
+
+| Abstand | Wann |
+|---|---|
+| 24 | zwischen zwei Blöcken, auch nach Kopf und Reitern |
+| 16 | von Text, Filter, Umschalter, Suche oder Überschrift zum Block, zu dem sie gehören |
+| 8 | zwischen zwei Texten (auch „Änderungen werden sofort gespeichert.“), nach dem Zurück-Link |
+| 32 | vor einer Überschrift über mehreren Kästen |
+
 ## Kasten
 | Baustein | Wofür | Regel |
 |---|---|---|
 | `kastenKopf(titel, rechts, {zahl})` | Kopf eines Kastens | Titel ohne Zahl, graue Zahl rechts, Farbe nur bei „zu tun“ oder „neu“, Knöpfe klein |
 | `klappKopf(titel, rechts, {zahl})` | aufklappbarer Kasten | wie oben |
 | `gruppe(titel)` | Überschrift über mehreren Kästen | nur wenn Kästen zusammengehören |
+| `ul.kz-liste` | Liste aus Kürzel und Name | immer ein Eintrag pro Zeile, nie als Fließtext mit „·“; am Computer mehrere Spalten |
 | `zaehler(n, farbe)`, `kopfZahl(n)` | Zahlen | 0 wird nicht gezeigt |
 
 ## Formular

@@ -17,7 +17,7 @@ def ohne_kommentare(t):
 
 # (Name, Muster, erlaubte Anzahl = der Baustein selbst oder eine begründete Ausnahme, was stattdessen)
 REGELN = [
-    ("Feste Formatierung style=\"…\"", r"style=[\"'][^\"'$]*[\"']", 0, "Hilfsklasse u-… oder Baustein"),
+    ("Feste Formatierung style=\"…\"", r"style=\\\\?[\"'][^\"'$]*[\"']", 0, "Hilfsklasse u-… oder Baustein"),
     ("Berechnete Formatierung style=\"${…}\"", r"style=[\"'][^\"']*\$", 13, "nur für berechnete Werte wie Balkenlänge oder Kursfarbe"),
     ("Überschrift über Kästen von Hand", r'<h2 class="gruppe"', 1, "gruppe()"),
     ("Kastenkopf von Hand", r"<header[^>`]*><h2", 1, "kastenKopf()"),
